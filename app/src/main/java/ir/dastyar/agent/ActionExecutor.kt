@@ -169,7 +169,7 @@ class ActionExecutor(private val service: AgentService) {
         }
     } catch (_: Exception) { null }
 
-    fun newTask(id: Long, request: String = "") { if (System.currentTimeMillis() - editAt > EDIT_KEEP_MS) { edit = null; editSources = emptyList() }; taskStartedMs = System.currentTimeMillis(); scope.newTask(id); files.taskId = id; transferName = null; transferConfirmed = false; transferDeclined = false; refusal = null; music.lastVerified = null; calls.newTask(request); comm.nextUncertain = false; synchronized(taskTexts) { taskTexts.clear(); if (request.isNotBlank()) taskTexts.add(request) } }
+    fun newTask(id: Long, request: String = "") { criticDone = false; if (System.currentTimeMillis() - editAt > EDIT_KEEP_MS) { edit = null; editSources = emptyList() }; taskStartedMs = System.currentTimeMillis(); scope.newTask(id); files.taskId = id; transferName = null; transferConfirmed = false; transferDeclined = false; refusal = null; music.lastVerified = null; calls.newTask(request); comm.nextUncertain = false; synchronized(taskTexts) { taskTexts.clear(); if (request.isNotBlank()) taskTexts.add(request) } }
 
     /** ۲.۳۲.۱۲ §28: متن‌های خود کاربر برای همین کار (درخواست، کار نیمه‌کاره‌ی ادامه‌داده‌شده، جواب سؤال) — منبع قطعیت پیام */
     private val taskTexts = ArrayList<String>()
@@ -814,9 +814,23 @@ class ActionExecutor(private val service: AgentService) {
         AudioDiag.log("hands", "edit_plan (§144): ${clips.size} clips${if (auto) " (newest)" else ""}, music ${music?.let { "${it.bpm.toInt()} bpm conf ${"%.2f".format(it.confidence)}" } ?: "none"} → " +
             "${p.style.name.lowercase()} ${p.seconds}s ${p.aspect}, ${p.cuts.size - 1} pieces, question ${p.question?.q?.key ?: "none"}, answers ${answers.keys}")
         val df = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
-        return "${clips.size} کلیپ${if (auto) " (تازه‌ترین‌ها، خودم انتخاب کردم)" else ""}: ${clips.joinToString(", ") { c -> "${c.id} ${"%.1f".format(java.util.Locale.US, c.seconds)}s" +
+        val out = "${clips.size} کلیپ${if (auto) " (تازه‌ترین‌ها، خودم انتخاب کردم)" else ""}: ${clips.joinToString(", ") { c -> "${c.id} ${"%.1f".format(java.util.Locale.US, c.seconds)}s" +
             (found.firstOrNull { it.id == c.id }?.let { f -> " «${f.name}» ${df.format(java.util.Date(f.modified))}" } ?: "") }}\n" +
             EditDirector.text(p, announced = answers.isNotEmpty()) + "\n" + EditCheck.IMPORT_AND_GATE
+        // 2.32.49 §148: before the plan runs, ONE opposing-view model call reviews it (once per task; fails open)
+        return planCritic(m.request, out, answers.isEmpty())
+    }
+
+    /** 2.32.49 §148 planner critic: real misread or risk ⇒ the plan is fixed, or the owner is asked once; no new voice, no new tool. */
+    private var criticDone = false
+    private suspend fun planCritic(request: String, plan: String, first: Boolean): String {
+        if (!first || criticDone) return plan
+        criticDone = true
+        val ans = try { GeminiClient(service.prefs).quickText(PlanCritic.prompt(request, plan), maxTokens = 300, timeoutMs = PlanCritic.TIMEOUT_MS) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        val v = PlanCritic.parse(ans)
+        AudioDiag.log("hands", PlanCritic.log(v) + if (ans == null) " (no answer — plan unchanged)" else "")
+        return PlanCritic.apply(plan, v)
     }
 
     /** 2.32.46 §145: the model watches/reads a tutorial once; its steps become one WORKFLOW entry of the app (§136). */

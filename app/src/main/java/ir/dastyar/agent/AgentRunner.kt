@@ -671,6 +671,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
                 service.waitForUiIdle(400, 1200, needEvent = true)
                 state = service.readScreen()
             }
+            if (!quick) outcomeSee(state)
             val inOwnApp = !quick && state.packageName == service.packageName
             // اسکرین‌شات فقط بعد از اقدامی که صفحه را عوض کرده یا بعد از خطا؛ قدم اول فقط وقتی کار درباره‌ی خود صفحه است
             val fp = state.snap.fingerprint()
@@ -847,6 +848,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
                             }
                             FinishGate.Verdict.DOWNGRADE -> {
                                 if (call.args.optBoolean("end_conversation", false)) service.requestSessionEnd()
+                                outcomeFail("finish_gate")
                                 memEnd(memOn, "مطمئن نیستم کامل انجام شده باشه.", success = false, args = call.args)
                                 service.onReply("مطمئن نیستم کامل انجام شده باشه؛ نشونه‌ش رو روی صفحه ندیدم. یه نگاه بنداز.",
                                     "مُطمَئِن نیستَم کامِل اَنجام شُدِه باشه؛ نِشونه‌ش رو رویِ صَفحه نَدیدَم. یه نِگاه بِنداز.", success = false)
@@ -918,8 +920,15 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
                 if (call.name == "say") {
                     val st = call.args.optString("text")
                     if (spoken.alreadySaid(st)) { results.add(call to "گفته شد."); continue }
+                    // 2.32.49 §148: «انجام شد/فرستادم» in a say line is a claim before any evidence ⇒ not spoken
+                    if (sayClaims(st)) { results.add(call to "گفته نشد: say فقط برای «دارم انجام می‌دم» است؛ «انجام شد» فقط در جواب آخر و فقط با شاهد (§148)."); continue }
                     spoken.noteSaid(st)
                     narrator.noteSaid(st, System.currentTimeMillis())
+                }
+                // 2.32.49 §148 (I-02): the same no-effect tap again / blind taps ⇒ not executed, ask instead
+                if (!quick && call.name != "say") {
+                    val loop = loopCheck(call, state, memOn)
+                    if (loop != null) { if (loop.isEmpty()) return; results.add(call to loop); stopBatch = true; continue }
                 }
                 val res = try {
                     // ۲.۲۴: لمس/تایپ وسط کار قطع نمی‌شود؛ لغو/اصلاحِ کاربر بعد از همین قدم (مرز امن) اعمال می‌شود
@@ -988,6 +997,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
                     narrator.finalStarted()
                     val line = QuickTurn.failedLine(results.map { it.first.name to it.second })
                     AudioDiag.log("turn", "tool outcome FAILED → «${TurnText.clip(line)}» (no model call)")
+                    outcomeFail("quick_failed")
                     memEnd(memOn, line, success = false)
                     service.onReply(line, if (line == ToolOutcome.FAILED_LINE) ToolOutcome.FAILED_SPOKEN else null, success = false)
                     return
@@ -1037,6 +1047,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
             if (lastName.isNotEmpty()) Settle.after(lastName).let { (q, cap, ev) -> service.waitForUiIdle(q, cap, needEvent = ev) }
         }
         narrator.finalStarted()
+        outcomeFail("max_steps")
         memEnd(memOn, StepLabels.maxReached.first, success = false)
         service.onReply(StepLabels.maxReached.first, StepLabels.maxReached.second, success = false)
     }
@@ -1355,7 +1366,82 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
     private var goalRejects = 0
 
     /** کار تازه: هدف‌ها، ابزارها و شمارنده پاک می‌شوند */
-    private fun goalsNewTask() { goalRejects = 0; taskTools.clear(); taskStartedAt = System.currentTimeMillis(); AppKnowledgeHub.newTask() }
+    private fun goalsNewTask() { goalRejects = 0; taskTools.clear(); taskStartedAt = System.currentTimeMillis(); AppKnowledgeHub.newTask(); outcomeNewTask() }
+
+    // 2.32.49 §148: OutcomeContract (one table: §118/§146/§147 rows + SETTING/CREATE/DRAFT/ACTION), EvidenceWatcher (values before/after,
+    // screens along the task), LoopGuard (I-02). Helpers stay outside runInner (§118 note: the big coroutine must not grow try/catch).
+    @Volatile private var taskContract: OutcomeContract.Contract = OutcomeContract.Contract("", GoalGate.NONE, emptyList())
+    private val watcher = EvidenceWatcher()
+    private var loopGuard = LoopGuard()
+
+    private fun outcomeNewTask() {
+        loopGuard = LoopGuard()
+        val before = try { EvidenceProbe.read(service) } catch (_: Throwable) { emptyMap() }
+        watcher.start(before)
+    }
+
+    /** every screen the task reads: the watcher's signatures/labels and the loop guard's «after» */
+    private fun outcomeSee(state: ScreenState) {
+        try { val fp = state.snap.fingerprint(); watcher.see(fp, state.elements.map { it.label }); loopGuard.observe(fp) } catch (_: Exception) {}
+    }
+
+    /** the contract plus what this reply claims */
+    private fun outcomeContract(reply: String): OutcomeContract.Contract =
+        try { OutcomeContract.withClaims(taskContract, reply) } catch (_: Exception) { taskContract }
+
+    /** a failure that is not a held claim (max steps, FinishGate «not sure», a failed quick tool): one `outcome` report, no speech text */
+    private fun outcomeFail(where: String) {
+        Reporter.problem("outcome", "where=$where contract=${taskContract.clauses.joinToString("+").ifBlank { "-" }} tools=${taskTools.size} actions=$phoneActions")
+    }
+
+    /**
+     * §148 I-02: before a hand action, the same no-effect action on the same screen (or a run of blind actions) is not executed:
+     * the first time the model is told to ask ONE question; the second time Velora stops and asks itself (returns «» = turn ended).
+     */
+    private suspend fun loopCheck(call: FunctionCall, state: ScreenState, memOn: Boolean): String? {
+        val args = HashMap<String, Any?>()
+        try { call.args.keys().forEach { k -> args[k] = call.args.opt(k) } } catch (_: Exception) {}
+        val key = LoopGuard.key(call.name, args, targetOf(call, state)) ?: return null
+        val kind = loopGuard.check(key, state.snap.fingerprint()) ?: return null
+        AudioDiag.log("turn", "loop (§148): ${kind.name} ${call.name} in ${state.packageName} → not executed (loop ${loopGuard.loops})")
+        Reporter.problem("outcome", "where=loop kind=${kind.name} tool=${call.name} n=${loopGuard.loops} pkg=${state.packageName.take(60)}")
+        if (loopGuard.loops >= 2) {
+            narrator.finalStarted(); memEnd(memOn, LoopGuard.STOP_TEXT, success = false)
+            service.onReply(LoopGuard.STOP_TEXT, LoopGuard.STOP_SPEECH, success = false)
+            return ""
+        }
+        return LoopGuard.text(kind)
+    }
+
+    /** §148: a `say` line that already claims the result is not spoken (true = blocked) */
+    private fun sayClaims(text: String): Boolean {
+        if (!ClaimLinter.blocksSay(text)) return false
+        AudioDiag.log("turn", "claim lint (§148): say line claims a result before any evidence → not spoken")
+        return true
+    }
+
+    /** §148 at the claim: the phone's values now (SETTING; up to 2.5 s for a switch to settle) and the screen now (CREATE/ACTION) */
+    private suspend fun outcomeLook(c: OutcomeContract.Contract) {
+        val settings = c.fresh.filter { it.type == OutcomeContract.Type.SETTING }
+        if (settings.isNotEmpty()) {
+            val before = watcher.view(GoalGate.Evidence(emptyList(), 0L)).before
+            var now: Map<OutcomeContract.Knob, Int>? = null
+            val t0 = System.currentTimeMillis()
+            while (true) {
+                val cur = try { EvidenceProbe.read(service) } catch (_: Throwable) { null }
+                now = cur
+                val done = cur != null && settings.all { s -> val k = s.knob ?: return@all true; OutcomeContract.valueMeets(k, s.target ?: OutcomeContract.Target.Changed, before[k], cur[k]) != false }
+                if (done || System.currentTimeMillis() - t0 > 2500) break
+                delay(500)
+            }
+            watcher.measured(now)
+            AudioDiag.log("turn", "evidence (§148): values before ${EvidenceProbe.line(before)} → now ${EvidenceProbe.line(now)}")
+        }
+        if (phoneActions && c.fresh.any { it.type == OutcomeContract.Type.CREATE || it.type == OutcomeContract.Type.ACTION }) {
+            val s = try { service.readScreen() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            if (s != null) outcomeSee(s)
+        }
+    }
 
     /** 2.32.41 §136: what earlier runs learned about the app on screen — every step while it is on screen, bounded (outside runInner: §118 note). */
     private fun appNotes(state: ScreenState): String = try {
@@ -1364,36 +1450,54 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
 
     /** هدف‌ها از متن خود کاربر (درخواست اول + جواب سؤال همان کار)؛ خروجی: یادداشت برای اولین نگاه مدل («» = چیزی نیست یا ادامه‌ی کار) */
     private fun goalsRead(continuing: Boolean, taskText: String?, request: String): String {
-        taskGoals = try { GoalGate.of(if (continuing) listOfNotNull(taskText, request).joinToString("\n") else request) } catch (_: Exception) { GoalGate.NONE }
+        val goalText = if (continuing) listOfNotNull(taskText, request).joinToString("\n") else request
+        taskGoals = try { GoalGate.of(goalText) } catch (_: Exception) { GoalGate.NONE }
+        // 2.32.49 §148: the one contract (the §118/§146/§147 goals are its legacy rows; an unknown order is ACTION, never «nothing»)
+        taskContract = try { OutcomeContract.of(goalText, taskGoals) } catch (_: Exception) { OutcomeContract.Contract(goalText, taskGoals, emptyList()) }
+        if (taskContract.fresh.isNotEmpty()) AudioDiag.log("turn", "contract (§148): ${taskContract.clauses.joinToString("+")}")
         if (taskGoals.wanted.isNotEmpty() || taskGoals.negated.isNotEmpty())
             AudioDiag.log("turn", "goals (§118): wanted=${taskGoals.wanted.joinToString("+") { it.name }.ifBlank { "-" }} refused=${taskGoals.negated.joinToString("+") { it.name }.ifBlank { "-" }}")
         if (continuing) return ""
-        return GoalGate.note(taskGoals).let { if (it.isBlank()) "" else "\n$it" }
+        val notes = listOf(GoalGate.note(taskGoals), OutcomeContract.note(taskContract)).filter { it.isNotBlank() }
+        return if (notes.isEmpty()) "" else "\n" + notes.joinToString("\n")
     }
 
     private fun noteTaskTool(name: String, res: String) { if (name != "say") taskTools.add(name to res) }
 
-    /** §118: تصمیم GoalGate برای یک ادعای موفقیت (پخش فقط وقتی لازم است با AudioManager سنجیده می‌شود) */
-    private suspend fun goalDecision(claimed: Boolean, claimText: String = ""): Pair<GoalGate.Decision, GoalGate.Evidence> {
+    /**
+     * §118 → §148: the decision for a success claim, through the ONE contract ([OutcomeContract.decide]). [judgeFresh] the §148 rows are
+     * judged (the reply is a completion claim, or success was claimed after phone actions). The app's own looks (browser download §127,
+     * playback, edit output §146, ARTIFACT_NEW §147, values and screen §148) run first.
+     */
+    private suspend fun goalDecision(claimed: Boolean, claimText: String, judgeFresh: Boolean, where: String): Pair<OutcomeContract.Decision, OutcomeContract.View> {
         var ev = GoalGate.Evidence(taskTools.toList(), taskStartedAt)
-        // 2.32.48 §147 c: «ویدیو رو ساختم» needs the EDIT evidence even when the request's words did not give the EDIT goal
-        val taskGoals = if (claimed) GoalGate.withClaim(this.taskGoals, claimText, goalRequestText()).also {
-            if (it !== this.taskGoals) AudioDiag.log("turn", "goal gate (§147): reply claims a made video → EDIT evidence required")
-        } else this.taskGoals
-        if (claimed && GoalGate.Goal.DOWNLOAD in taskGoals.required && !GoalGate.satisfied(GoalGate.Goal.DOWNLOAD, ev)) ev = goalBrowserLook(ev)
-        if (claimed && GoalGate.Goal.PLAY in taskGoals.required && !GoalGate.satisfied(GoalGate.Goal.PLAY, ev))
+        val contract = outcomeContract(claimText)
+        val taskGoals = contract.goals
+        if (taskGoals !== this.taskGoals && GoalGate.Goal.ARTIFACT in taskGoals.wanted && GoalGate.Goal.ARTIFACT !in this.taskGoals.wanted)
+            AudioDiag.log("turn", "goal gate (§147): reply claims a made video → EDIT evidence required")
+        val look = claimed || judgeFresh
+        val types = contract.types
+        if (look && OutcomeContract.Type.DOWNLOAD in types && !GoalGate.satisfied(GoalGate.Goal.DOWNLOAD, ev)) ev = goalBrowserLook(ev)
+        if (look && OutcomeContract.Type.PLAY in types && !GoalGate.satisfied(GoalGate.Goal.PLAY, ev))
             ev = ev.copy(playingNow = try { service.actions.music.waitPlaying(1500) } catch (e: CancellationException) { throw e } catch (_: Exception) { false })
         if (claimed && GoalGate.Goal.EDIT in taskGoals.required) ev = goalEditLook(ev)
         if (claimed && GoalGate.Goal.ARTIFACT in taskGoals.required && GoalGate.Goal.EDIT !in taskGoals.required && !ArtifactCheck.proven(ev.tools, taskGoals.artifact?.kind))
             ev = goalArtifactLook(ev, taskGoals.artifact?.kind ?: ArtifactCheck.Kind.VIDEO)
-        val d = GoalGate.decide(taskGoals, ev, claimed, goalRejects)
-        // 2.32.48 §147 e: a success claim for a media-producing request without ARTIFACT_NEW ⇒ blocked + one claim_blocked report per task
-        if (d.verdict != FinishGate.Verdict.ACCEPT && goalRejects == 0 && d.unmet.any { it == GoalGate.Goal.ARTIFACT || it == GoalGate.Goal.EDIT })
-            Reporter.problem(ArtifactCheck.REPORT_TAG, "unmet ${d.unmet.joinToString("+") { it.name }} kind=${taskGoals.artifact?.kind?.name ?: "-"} verb=${taskGoals.artifact?.verb?.name ?: "-"} " +
-                "evidence=${ev.tools.lastOrNull { it.first == ArtifactCheck.TOOL || it.first == GoalGate.EDIT_TOOL }?.second?.substringBefore(':')?.take(24) ?: "none"}")
-        if (d.verdict != FinishGate.Verdict.ACCEPT) AudioDiag.log("turn", "goal gate (§118): required=${taskGoals.required.joinToString("+") { it.name }} unmet=${d.unmet.joinToString("+") { it.name }} → ${d.verdict}")
-        if (d.verdict == FinishGate.Verdict.DOWNGRADE) Reporter.problem("goalgate", "unmet ${d.unmet.joinToString("+") { it.name }}")
-        return d to ev
+        if (judgeFresh && contract.fresh.isNotEmpty()) outcomeLook(contract)
+        val v = watcher.view(ev)
+        val d = OutcomeContract.decide(contract, v, claimed, judgeFresh, goalRejects)
+        if (!d.accepted) {
+            // 2.32.48 §147 e: a success claim for a media-producing request without ARTIFACT_NEW ⇒ one claim_blocked report per task
+            if (goalRejects == 0 && d.legacyUnmet.any { it == GoalGate.Goal.ARTIFACT || it == GoalGate.Goal.EDIT })
+                Reporter.problem(ArtifactCheck.REPORT_TAG, "unmet ${d.legacyUnmet.joinToString("+") { it.name }} kind=${taskGoals.artifact?.kind?.name ?: "-"} verb=${taskGoals.artifact?.verb?.name ?: "-"} " +
+                    "evidence=${ev.tools.lastOrNull { it.first == ArtifactCheck.TOOL || it.first == GoalGate.EDIT_TOOL }?.second?.substringBefore(':')?.take(24) ?: "none"}")
+            // 2.32.49 §148: every held claim ⇒ one `outcome` report (types, codes, numbers — never the reply or the request)
+            val line = OutcomeContract.report(contract, d, v, where)
+            AudioDiag.log("turn", "outcome (§148): $line")
+            Reporter.problem("outcome", line)
+            if (d.verdict == FinishGate.Verdict.DOWNGRADE && d.legacyUnmet.isNotEmpty()) Reporter.problem("goalgate", "unmet ${d.legacyUnmet.joinToString("+") { it.name }}")
+        }
+        return d to v
     }
 
     /**
@@ -1437,14 +1541,17 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
 
     private suspend fun goalFinish(call: FunctionCall, claimed: Boolean, results: MutableList<Pair<FunctionCall, String>>, memOn: Boolean, request: String): Int {
         val claimText = call.args.optString("message") + " " + call.args.optString("speech")
-        val (goal, ev) = goalDecision(claimed, claimText)
-        val taskGoals = if (claimed) GoalGate.withClaim(this.taskGoals, claimText, goalRequestText()) else this.taskGoals
+        // §148: the §148 rows are judged when the reply claims a result, or when success is claimed after phone actions (unless the
+        // message itself is an honest «couldn't»)
+        val judgeFresh = ClaimLinter.completes(claimText) || (claimed && phoneActions && !ClaimLinter.negative(claimText))
+        val (goal, v) = goalDecision(claimed, claimText, judgeFresh, "finish")
+        val contract = outcomeContract(claimText)
         return when (goal.verdict) {
             FinishGate.Verdict.ACCEPT -> 0
-            FinishGate.Verdict.RETRY -> { goalRejects++; results.add(call to GoalGate.feedback(taskGoals, goal.unmet)); 1 }
+            FinishGate.Verdict.RETRY -> { goalRejects++; results.add(call to OutcomeContract.feedback(contract, goal, v)); 1 }
             FinishGate.Verdict.DOWNGRADE -> {
                 if (call.args.optBoolean("end_conversation", false)) service.requestSessionEnd()
-                val t = GoalGate.honest(goal.unmet, taskGoals, ev, request = goalRequestText())
+                val t = OutcomeContract.honest(contract, goal, v)
                 memEnd(memOn, t, success = false, args = call.args)
                 service.onReply(t, success = false, userText = request)
                 2
@@ -1455,17 +1562,19 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
     /** جواب متنی بی ابزار بعد از کار روی گوشی: null = پذیرفته؛ «» = جواب صادق داده شد؛ وگرنه متن کم‌بود برای قدم بعد */
     private suspend fun goalTextOnly(text: String, memOn: Boolean, request: String): String? {
         if (text.isBlank() || GoalGate.isQuestion(text)) return null
-        val taskGoals = GoalGate.withClaim(this.taskGoals, text, goalRequestText())
         // 2.32.48 §147 c: a text-only «ساختم» counts as a claim even with no phone action (QUICK path / chat answer)
-        // only a reply that really claims a made/saved file is checked when nothing was done on the phone (an honest «نمی‌تونم…» passes)
-        if (!phoneActions && (ArtifactCheck.claimedKind(text) == null && !MakeVideo.claimsMadeVideo(text, goalRequestText()))) return null
-        val (goal, ev) = goalDecision(true, text)
+        // 2.32.49 §148: so does any completion claim the ClaimLinter finds («روشنایی رو صد کردم»، «فرستادم»، a bare «باشه» to an order);
+        // an honest «نمی‌تونم…» or an answer in words passes
+        val completes = ClaimLinter.completes(text)
+        if (!phoneActions && ArtifactCheck.claimedKind(text) == null && !MakeVideo.claimsMadeVideo(text, goalRequestText()) && !completes) return null
+        val (goal, v) = goalDecision(true, text, completes, "text")
+        val contract = outcomeContract(text)
         return when (goal.verdict) {
             FinishGate.Verdict.ACCEPT -> null
-            FinishGate.Verdict.RETRY -> { goalRejects++; GoalGate.feedback(taskGoals, goal.unmet).replaceFirst("finish پذیرفته نشد", "جوابت پذیرفته نشد") }
+            FinishGate.Verdict.RETRY -> { goalRejects++; OutcomeContract.feedback(contract, goal, v).replaceFirst("finish پذیرفته نشد", "جوابت پذیرفته نشد") }
             FinishGate.Verdict.DOWNGRADE -> {
                 narrator.finalStarted()
-                val t = GoalGate.honest(goal.unmet, taskGoals, ev, request = goalRequestText())
+                val t = OutcomeContract.honest(contract, goal, v)
                 memEnd(memOn, t, success = false)
                 service.onReply(t, success = false, userText = request)
                 ""
@@ -1476,9 +1585,23 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
     /** مسیر سریع: جواب محلی («صفحه باز شد») وقتی هدفی هنوز شاهد ندارد ⇒ ادامه در مسیر کار */
     private fun quickNext(results: List<Pair<FunctionCall, String>>): QuickTurn.Next {
         val n = QuickTurn.next(results.map { it.first.name to it.second }, quickHandoff)
-        if (n != QuickTurn.Next.REPLY_LOCAL || !GoalGate.holdsQuickReply(taskGoals, GoalGate.Evidence(taskTools.toList(), taskStartedAt))) return n
-        AudioDiag.log("turn", "goal gate (§118): quick reply held — ${taskGoals.required.joinToString("+") { it.name }} not done yet → task")
-        return QuickTurn.Next.TASK
+        if (n != QuickTurn.Next.REPLY_LOCAL) return n
+        if (GoalGate.holdsQuickReply(taskGoals, GoalGate.Evidence(taskTools.toList(), taskStartedAt))) {
+            AudioDiag.log("turn", "goal gate (§118): quick reply held — ${taskGoals.required.joinToString("+") { it.name }} not done yet → task")
+            return QuickTurn.Next.TASK
+        }
+        // 2.32.49 §148: a quick «انجام شد» for a phone value needs the value itself (Blolabel 1), else the task route continues with the screen
+        val settings = taskContract.fresh.filter { it.type == OutcomeContract.Type.SETTING }
+        if (settings.isNotEmpty() && results.lastOrNull()?.second?.startsWith(FinishGate.VERIFIED) != true) {
+            watcher.measured(try { EvidenceProbe.read(service) } catch (_: Throwable) { null })
+            val v = watcher.view(GoalGate.Evidence(taskTools.toList(), taskStartedAt))
+            val miss = settings.filter { !OutcomeContract.judge(it, v).ok }
+            if (miss.isNotEmpty()) {
+                AudioDiag.log("turn", "outcome (§148): quick reply held — ${miss.joinToString("+")} not measured yet → task")
+                return QuickTurn.Next.TASK
+            }
+        }
+        return n
     }
     /** «آنچه در همین کار امتحان شده» */
     private var tried = TriedLog()
