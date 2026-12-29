@@ -166,7 +166,9 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
             ModelQuota.AllOut.DAY -> GeminiException(prefix + ModelQuota.TODAY_TEXT, quotaToday = true)
             ModelQuota.AllOut.MINUTE -> GeminiException(prefix + ModelQuota.MINUTE_TEXT)
             // ۲.۳۲.۱۴ §49: همه از کار افتاده (5xx/بی‌پاسخی) ⇒ یک جمله‌ی کوتاه و صادق، نه متن خطای فنی
-            ModelQuota.AllOut.BUSY -> if (last == null || last.message.orEmpty().startsWith("خطای 5")) GeminiException(prefix + ModelRace.DOWN_SHOWN) else last
+            ModelQuota.AllOut.BUSY -> (if (last == null || last.message.orEmpty().startsWith("خطای 5")) GeminiException(prefix + ModelRace.DOWN_SHOWN) else last)
+                // 2.32.40 §131: every model of the chain failed (5xx / no answer) — a non-fatal report (stack of this call, cause = last error)
+                .also { Reporter.nonFatal("model.chain", it) }
         }
 
     /** چرا هر مدل کنار رفته (برای گزارش صدا؛ فقط در حافظه) */
@@ -187,6 +189,8 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
                 // ۲.۲۴: دومین 429 (غیردقیقه‌ای) امروز = سهمیه‌ی روزانه تمام شد؛ تا نیمه‌شب PT دوباره امتحان نمی‌شود
                 val hits = if (!timeout && ModelQuota.isQuotaError(code, body)) noteQuotaHit(model) else 0
                 if (ModelQuota.exhaustedAfterHits(hits)) { skipWhy[model] = "$why x$hits today, until PT midnight"; markExhausted(model, "$why x$hits today → daily quota memo") }
+                // 2.32.39 §130: the n-th 5xx of this model today rests it longer (5 → 15 → 45 min); still last in the chain, never dropped
+                else if (!timeout && code >= 500) { val n = note5xx(model); markCooldown(model, ServerBusyBackoff.cooldownMs(n), if (n > 1) "$why x$n today" else why) }
                 else markCooldown(model, ModelQuota.skipFor(code, body, timeout)!!.second, why)
             }
             null -> {}
@@ -202,6 +206,12 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
         val (j, n) = ModelQuota.noteQuotaHit(kv.get(ModelQuota.K_QUOTA_HITS), model, today())
         kv.put(ModelQuota.K_QUOTA_HITS, j); n
     } catch (_: Exception) { 0 }
+
+    /** 2.32.39 §130: count of 5xx answers of [model] in this PT day (same store format as the 429 memo) */
+    @Synchronized private fun note5xx(model: String): Int = try {
+        val (j, n) = ModelQuota.noteQuotaHit(kv.get(ServerBusyBackoff.K_5XX_HITS), model, today())
+        kv.put(ServerBusyBackoff.K_5XX_HITS, j); n
+    } catch (_: Exception) { 1 }
 
     @Synchronized private fun countCall(model: String) {
         try { kv.put(ModelQuota.K_USAGE, ModelQuota.addUsage(kv.get(ModelQuota.K_USAGE), today(), model)) } catch (_: Exception) {}
@@ -249,6 +259,27 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
         chain.firstOrNull()?.takeIf { it != models.firstOrNull() }?.let { logThinking("model: $it not used first (${skipWhy[it] ?: "unavailable today"}) → ${models.firstOrNull() ?: "none"}") }
         // ۲.۳۲.۱۴ §49 (ModelRace): گام کار — زنجیره‌ی پلکانی با سقف کل؛ مدل خنک‌شده فقط وقتی مدل تازه‌ای در جریان نیست
         if (!quick && models.size > 1) return race(chain, models, coolingNow(), systemInstruction, contents, tools, think, maxOutputTokens)
+        // ۲.۳۲.۱۷ §94 (QuickHedge): مسیر سریع — درخواست دوم زود و به مدل دیگر (line 10–15: همان مدل بعد از ۲٫۸ ثانیه، 503، کل ۷ ثانیه)
+        val second = if (quick && models.size > 1) QuickHedge.second(models, models[0], coolingNow()) else null
+        if (quick && second != null) {
+            val qr = quickRace(models[0], second, models.last(), systemInstruction, contents, tools, think, maxOutputTokens)
+            if (qr.turn != null) return qr.turn
+            if (qr.quota) quotaHit = true
+            if (qr.err != null) lastErr = qr.err
+            for (m in models.filter { it != models[0] && it != second }) {
+                logThinking("fallback: using $m after $second (${skipWhy[second] ?: lastErr?.message?.take(60) ?: "failed"})")
+                val c = JSONArray(contents.toString()).also { ModelHistory.forOtherModel(it) }
+                val o = try { generateOn(systemInstruction, c, tools, m, think, maxOutputTokens, fallback = true, last = m == models.last()) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: GeminiException) { Outcome.Failed(e) }
+                when (o) {
+                    is Outcome.Ok -> { lastModel = m; return o.turn }
+                    Outcome.Quota -> quotaHit = true
+                    Outcome.Unavailable -> {}
+                    is Outcome.Failed -> { lastErr = o.e; skipWhy[m] = "error: ${o.e.message?.take(60)}" }
+                }
+            }
+            throw allOutError(chain, quotaHit, lastErr)
+        }
         for ((i, m) in models.withIndex()) {
             if (i > 0) logThinking("fallback: using $m after ${models[i - 1]} (${skipWhy[models[i - 1]] ?: lastErr?.message?.take(60) ?: "failed"})")
             // امضای فکر مدل دیگر برای این مدل معتبر نیست
@@ -320,6 +351,62 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
                 }
             }
             throw allOutError(chain, quotaHit, lastErr)
+        } finally { jobs.forEach { it.cancel() } }
+    }
+
+    private class QuickRace(val turn: ModelTurn?, val quota: Boolean, val err: GeminiException?)
+
+    /**
+     * ۲.۳۲.۱۷ §94: مدل اول؛ اگر تا [QuickHedge.at] جواب نداد یا زود شکست خورد، [second] هم‌زمان. اولین جواب درست برنده و دیگری لغو.
+     */
+    private suspend fun quickRace(primary: String, second: String, lastOfChain: String, systemInstruction: String, contents: JSONArray, tools: JSONArray,
+                                  think: ThinkingPolicy.Want, maxOutputTokens: Int?): QuickRace = coroutineScope {
+        val t0 = System.currentTimeMillis()
+        val names = listOf(primary, second)
+        val startedAt = LongArray(2)
+        val results = kotlinx.coroutines.channels.Channel<Pair<Int, Outcome>>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+        val jobs = ArrayList<kotlinx.coroutines.Job>()
+        fun start(i: Int) {
+            startedAt[i] = System.currentTimeMillis()
+            val c = if (i > 0) JSONArray(contents.toString()).also { ModelHistory.forOtherModel(it) } else contents
+            jobs.add(launch {
+                val o = try { generateOn(systemInstruction, c, tools, names[i], think, maxOutputTokens, fallback = i > 0, last = names[i] == lastOfChain) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: GeminiException) { Outcome.Failed(e) }
+                results.trySend(i to o)
+            })
+        }
+        val hedgeAt = QuickHedge.at(SttLatency.quick.p75(primary))
+        var started = 1; var done = 0
+        var quota = false; var err: GeminiException? = null
+        try {
+            start(0)
+            while (true) {
+                val elapsed = System.currentTimeMillis() - t0
+                if (elapsed >= ModelRace.STEP_CAP_MS) { logThinking("quick: step cap ${ModelRace.STEP_CAP_MS}ms reached → giving up"); break }
+                val wait = (if (started < 2) hedgeAt - elapsed else ModelRace.STEP_CAP_MS - elapsed).coerceAtLeast(1L)
+                val r = withTimeoutOrNull(wait) { results.receive() }
+                if (r == null) {
+                    if (started < 2) { logThinking("quick: no answer from $primary after ${System.currentTimeMillis() - t0}ms → hedged on $second (§94)"); start(1); started = 2 }
+                    continue
+                }
+                done++
+                when (val o = r.second) {
+                    is Outcome.Ok -> {
+                        val ms = System.currentTimeMillis() - startedAt[r.first]
+                        SttLatency.quick.record(names[r.first], ms)
+                        if (r.first == 1) SttLatency.quick.recordLoss(primary, System.currentTimeMillis() - t0)
+                        lastModel = names[r.first]
+                        persistLatency()
+                        return@coroutineScope QuickRace(o.turn, quota, err)
+                    }
+                    Outcome.Quota -> quota = true
+                    Outcome.Unavailable -> {}
+                    is Outcome.Failed -> { err = o.e; skipWhy[names[r.first]] = "error: ${o.e.message?.take(60)}" }
+                }
+                if (started < 2) { logThinking("quick: $primary failed after ${System.currentTimeMillis() - t0}ms (${skipWhy[primary] ?: "unavailable"}) → $second now (§94)"); start(1); started = 2; continue }
+                if (done >= started) break
+            }
+            QuickRace(null, quota, err)
         } finally { jobs.forEach { it.cancel() } }
     }
 
@@ -516,6 +603,25 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
             (if (!wakeWord.isNullOrBlank()) " The assistant's name is «$wakeWord»" + (if (WakeMatcher.aliases(wakeWord).contains("Velora")) " (Velora)" else "") +
                 "; only if the speaker clearly says that exact name, write it exactly as «$wakeWord». Never insert it otherwise, and keep similar-sounding words or other names exactly as they were said." else "")
         transcribeHedged(key, wav, prompt, structured = false)
+    }
+
+    /**
+     * ۲.۳۲.۱۹ §102 (SttSecondOpinion): نظر دوم روی مدلی غیر از مدلِ رونویسی اول ([firstPath] = lastSttPath، «gemini:<مدل>…»)، با پرامپت
+     * سادهٔ بی‌زمینه (مستقل از رونویسی با زمینه) و فقط یک درخواست. null = مدل دیگری نیست، یا خطا/مهلت.
+     */
+    suspend fun transcribeSecond(wav: ByteArray, wakeWord: String?, firstPath: String, otherVoices: Boolean = false): String? = withContext(Dispatchers.IO) {
+        val key = prefs.apiKey
+        if (key.isBlank()) return@withContext null
+        val first = firstPath.removePrefix("gemini:").substringBefore('+').trim()
+        val m = SttSecondOpinion.pickModel(usable(ModelQuota.quickChain(prefs.quickModel)), first) ?: return@withContext null
+        val prompt = "Transcribe exactly what is said, in its original language and script (usually colloquial Persian). " +
+            "Output only the transcript, nothing else. If there is no clear speech, output an empty string." + SttScript.PROMPT_RULE +
+            (if (!wakeWord.isNullOrBlank()) " The assistant's name is «$wakeWord»; only if the speaker clearly says that exact name, write it exactly as «$wakeWord». Never insert it otherwise." else "") +
+            MainSpeaker.rule(otherVoices)
+        val audio = android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)
+        val limit = SttPolicy.deadlineMs((wav.size - 44).coerceAtLeast(0) / 32L)
+        try { withTimeoutOrNull(limit) { TurnFallback.cleanTranscript(transcribeWith(key, m, audio, prompt, false, FRESH_HTTP)) } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
     }
 
     /**
@@ -717,6 +823,35 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { return QuickResult.Fail }
         }
         return QuickResult.Fail
+    }
+
+    /**
+     * 2.32.46 §145: one call with a media part (a YouTube link as fileData, a video as inlineData, or nothing for text) + [prompt]: the
+     * model watches/reads a tutorial once and returns its steps. Lite chain like [quickText]; longer timeouts (a video takes a while).
+     * null = no key / every model failed.
+     */
+    suspend fun mediaText(prompt: String, media: JSONObject?, maxTokens: Int = 2048, timeoutMs: Long = 150_000L): String? = withTimeoutOrNull(timeoutMs) {
+        withContext(Dispatchers.IO) {
+            val key = prefs.apiKey
+            if (key.isBlank()) return@withContext null
+            val parts = JSONArray().apply { if (media != null) put(media); put(JSONObject().put("text", prompt)) }
+            val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
+                .put("generationConfig", JSONObject().put("temperature", 0.0).put("maxOutputTokens", maxTokens)).toString()
+            val client = http.newBuilder().readTimeout(140, TimeUnit.SECONDS).writeTimeout(60, TimeUnit.SECONDS).callTimeout(150, TimeUnit.SECONDS).build()
+            for (model in usable(ModelQuota.quickChain(prefs.quickModel))) {
+                val req = Request.Builder().url("${base()}/models/$model:generateContent").header("x-goog-api-key", key).post(body.toRequestBody(json)).build()
+                countCall(model)
+                try {
+                    client.newCall(req).await().use { resp ->
+                        val raw = resp.body?.string().orEmpty()
+                        if (ModelQuota.isQuotaError(resp.code, raw) || resp.code >= 500) { skip(model, resp.code, raw, false, "media ${resp.code}"); null }
+                        else if (!resp.isSuccessful) { logThinking("media: http ${resp.code} on $model"); null }
+                        else answerText(raw)
+                    }?.let { if (it.isNotBlank()) return@withContext it }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}
+            }
+            null
+        }
     }
 
     /** فهرست مدل‌هایی که generateContent دارند، برای دکمه‌ی «تست اتصال». */

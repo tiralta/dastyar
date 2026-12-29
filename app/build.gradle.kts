@@ -14,6 +14,19 @@ val ksProps = Properties().apply {
 }
 fun prop(key: String, env: String): String? = ksProps.getProperty(key) ?: System.getenv(env)
 
+/** ۲.۳۲.۱۸: ABI اضافه فقط برای APK آزمون شبیه‌ساز (CI)؛ بی این متغیرها APK همان arm64/armv7 همیشگی است */
+object EmuAbi {
+    val extra: List<String> = (System.getenv("VELORA_EXTRA_ABIS") ?: "").split(',').map { it.trim() }.filter { it == "x86_64" }
+    val jniDir: String? = System.getenv("VELORA_EXTRA_JNI")?.takeIf { extra.isNotEmpty() && it.isNotBlank() }
+}
+
+/**
+ * ۲.۳۲.۴۰ §131: توکن گزارش خودکار مشکلات (fine-grained، فقط Contents: Read and write روی veloratrade/hamzad-reports) از secret
+ * DASTYAR_REPORTS_TOKEN که build.yml فقط به بیلد ریلیزِ push/اجرای دستیِ feat/execution-core می‌دهد. هرگز در کد نیست؛ چیزی جز یک
+ * توکن ساده نادیده گرفته می‌شود. خالی ⇒ گزارش خاموش (debug، PR، بیلد محلی).
+ */
+val reportsToken: String = (System.getenv("DASTYAR_REPORTS_TOKEN") ?: "").trim().let { if (Regex("[A-Za-z0-9_]{20,255}").matches(it)) it else "" }
+
 android {
     namespace = "ir.dastyar.agent"
     compileSdk = 34
@@ -22,9 +35,12 @@ android {
         applicationId = "ir.dastyar.agent"
         minSdk = 26
         targetSdk = 34
-        versionCode = (System.getenv("VERSION_CODE") ?: "105").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "2.32.15"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        versionCode = (System.getenv("VERSION_CODE") ?: "139").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "2.32.49"
+        // ۲.۳۲.۱۸: APK تحویلی فقط arm64-v8a/armeabi-v7a. VELORA_EXTRA_ABIS=x86_64 فقط در CI یک APK دوم برای شبیه‌ساز x86_64 می‌سازد
+        // (همان کد/dex/منابع، فقط lib/x86_64 اضافه): Vosk و sherpa-onnx بازو زیر مترجم ARM→x86 شبیه‌ساز کرش می‌کنند
+        // (SIGILL vosk-load، SIGSEGV sherpa-onnx-jni؛ اجراهای 50834188818، 50848120630، 50860978009). راهنما: docs/HANDOFF-2.32.18.md
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + EmuAbi.extra }
     }
 
     signingConfigs {
@@ -40,7 +56,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "REPORTS_TOKEN", "\"\"")
+        }
         release {
+            buildConfigField("String", "REPORTS_TOKEN", "\"$reportsToken\"")
             isMinifyEnabled = false
             val rel = signingConfigs.getByName("release")
             signingConfig = if (rel.storeFile != null) rel else signingConfigs.getByName("debug")
@@ -52,6 +72,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { buildConfig = true }
+    // ۲.۳۲.۱۸: sherpa-onnx x86_64 (از sherpa-onnx-static-link-onnxruntime-2.0.4.aar رسمی، sha256 ثابت در build.yml) فقط برای APK شبیه‌ساز
+    EmuAbi.jniDir?.let { sourceSets["main"].jniLibs.srcDir(it) }
     // تست‌های واحد JVM (منطق خالص: SafetyGuard، بله/نه، کلمه‌های توقف، دامنه‌ی تأیید، تطبیق اپ، تشخیص موزیک محلی…)
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -87,6 +109,8 @@ dependencies {
     // ۲.۲۸: پایگاه کارهای زمان‌بندی‌شده (ستون‌های حساس با کلید Keystore رمزگذاری می‌شوند؛ SQLCipher نه)
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
+    // ۲.۳۲.۴۰ §131: ارسال گزارش خودکار مشکلات با شرط شبکه و backoff (بی معافیت باتری)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
     testImplementation("junit:junit:4.13.2")

@@ -74,6 +74,8 @@ object SettingsCatalog {
             i("bell.notif", "اجازه‌ی اعلان", "پیوند کوتاه به همان مجوز"),
         ), listOf(Group("", listOf("bell.tasks", "bell.exact", "bell.done", "bell.notif")))),
         Section("lock", "lock", "حریم خصوصی و امنیت", "صدای من، ضد پخش ضبط، قفل صفحه، حافظه", listOf(
+            i("lock.mute", "میکروفون خاموش", "ولورا اصلاً گوش نمی‌دهد"),
+            i("lock.mutekeep", "خاموش ماندن پس از راه‌اندازی", "وگرنه دوباره روشن می‌شود"),
             i("lock.speaker", "فقط به صدای من جواب بده", "تا ثبت صدای شما خاموش است"),
             i("lock.enroll", "ثبت یا آزمایش صدای من", "چند جمله برای شناختن صدای شما"),
             i("lock.replay", "ضد پخش صدای ضبط‌شده", "صدای پخش‌شده از بلندگو دستور نیست"),
@@ -83,7 +85,7 @@ object SettingsCatalog {
             i("lock.memview", "دیدن و ویرایش حافظه", "حذف تکی، افزودن و زمینه"),
             i("lock.memclear", "پاک کردن همه‌ی حافظه", "همه‌ی چیزهای ذخیره‌شده پاک شود"),
             i("lock.log", "گزارش اقدام‌ها", "آنچه ولورا انجام داد، بی‌محتوا"),
-        ), listOf(Group("صدا و قفل", listOf("lock.speaker", "lock.enroll", "lock.replay", "lock.strict")), Group("حافظه و گزارش", listOf("lock.mem", "lock.memview", "lock.memclear", "lock.log")))),
+        ), listOf(Group("میکروفون", listOf("lock.mute", "lock.mutekeep")), Group("صدا و قفل", listOf("lock.speaker", "lock.enroll", "lock.replay", "lock.strict")), Group("حافظه و گزارش", listOf("lock.mem", "lock.memview", "lock.memclear", "lock.log")))),
         Section("info", "info", "درباره و عیب‌یابی", "نسخه، عیب‌یابی صدا و گزارش خطا", listOf(
             i("info.version", "نسخه‌ی ولورا", "نسخه‌ی شخصی"),
             i("info.diag", "عیب‌یابی صدا", "میکروفون فعال، سطح صدا و رخدادها"),
@@ -134,6 +136,8 @@ data class SettingsEnv(
     val versionName: String, val versionCode: Int, val crash: Boolean,
     /** ۲.۳۲.۱۴ §58 */
     val turnLog: Boolean = false,
+    /** 2.32.47 §146 e */
+    val micMuted: Boolean = false, val micMuteKeep: Boolean = false,
 ) {
     companion object {
         /** داده‌ی نمونه‌ی پیش‌نمایش تأییدشده (settings_preview.py → CTRL) برای رندر CI و مقایسه‌ی پیکسلی */
@@ -178,6 +182,8 @@ object SettingsState {
         "voice.wake" -> if (!e.micNotif) Ctrl.Need else Ctrl.Sw(e.wakeOn)
         "voice.phrase" -> Ctrl.Value(e.wakePhrase.ifBlank { "ولورا" }, dim = !e.wakeOn)
         "voice.off" -> Ctrl.Sw(e.wakeScreenOff, dim = !e.wakeOn)
+        "lock.mute" -> Ctrl.Sw(e.micMuted)
+        "lock.mutekeep" -> Ctrl.Sw(e.micMuteKeep, dim = !e.micMuted)
         "voice.sens" -> Ctrl.Slider(e.wakeSens, sensLabel(e.wakeSens), dim = !e.wakeOn)
         "voice.verify" -> Ctrl.Sw(e.wakeVerify, dim = !e.wakeOn)
         "voice.sound" -> Ctrl.Sw(e.wakeFeedback, dim = !e.wakeOn)

@@ -26,8 +26,13 @@ import java.util.Locale
 class FileActions(private val service: AgentService) {
     data class Found(val id: String, val name: String, val uri: Uri, val mime: String, val size: Long, val modified: Long, val path: String?, val folder: String)
 
+    /** this process's cache of the rows listed so far; the ids and records themselves are persistent (§121 [FileRefStore]) */
     private val found = LinkedHashMap<String, Found>()
-    private var seq = 0
+    /** 2.32.34 §121: the task that lists/picks files (ActionExecutor.newTask) */
+    @Volatile var taskId: Long = 0L
+
+    /** 2.32.34 §121: the persistent references (ids «f<n>» are never reused and survive a restart) */
+    private val refs: FileRefStore? get() = try { DastyarApp.app.memory.files } catch (_: Throwable) { null }
 
     private fun kindMime(kind: String, ext: String): String? = when {
         ext.isNotBlank() -> android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.lowercase().trimStart('.'))
@@ -48,18 +53,18 @@ class FileActions(private val service: AgentService) {
     private suspend fun ensureAccess(kind: String, ext: String): Boolean {
         if (hasFullAccess()) return true
         if (Build.VERSION.SDK_INT >= 33) mediaOnly(kind, ext)?.let { p ->
-            return HelperActivity.ensure(service, "ولورا برای پیدا کردن فایل به اجازه‌ی دسترسی نیاز دارد", p)
+            return HelperActivity.ensure(service, "${Identity.APP_NAME} برای پیدا کردن فایل به اجازه‌ی دسترسی نیاز دارد", p)
         }
-        if (Build.VERSION.SDK_INT < 30) return HelperActivity.ensure(service, "ولورا برای پیدا کردن فایل‌ها به اجازه‌ی حافظه نیاز دارد", Manifest.permission.READ_EXTERNAL_STORAGE)
+        if (Build.VERSION.SDK_INT < 30) return HelperActivity.ensure(service, "${Identity.APP_NAME} برای پیدا کردن فایل‌ها به اجازه‌ی حافظه نیاز دارد", Manifest.permission.READ_EXTERNAL_STORAGE)
         if (Build.VERSION.SDK_INT < 33 && mediaOnly(kind, ext) != null)
-            return HelperActivity.ensure(service, "ولورا برای پیدا کردن فایل به اجازه‌ی حافظه نیاز دارد", Manifest.permission.READ_EXTERNAL_STORAGE)
+            return HelperActivity.ensure(service, "${Identity.APP_NAME} برای پیدا کردن فایل به اجازه‌ی حافظه نیاز دارد", Manifest.permission.READ_EXTERNAL_STORAGE)
         // اسناد (PDF، Word…) در اندروید ۱۱+: فقط با «دسترسی به همه‌ی فایل‌ها»
         val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${service.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val opened = try { service.startActivity(i); true } catch (_: Exception) {
             try { service.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false }
         }
         if (!opened) return false
-        service.runOnMain { android.widget.Toast.makeText(service, "برای پیدا کردن فایل، «اجازه‌ی دسترسی برای مدیریت همه‌ی فایل‌ها» را برای ولورا روشن کنید", android.widget.Toast.LENGTH_LONG).show() }
+        service.runOnMain { android.widget.Toast.makeText(service, "برای پیدا کردن فایل، «اجازه‌ی دسترسی برای مدیریت همه‌ی فایل‌ها» را برای ${Identity.APP_NAME} روشن کنید", android.widget.Toast.LENGTH_LONG).show() }
         service.speaker.speak("بَرایِ پِیدا کَردَنِ فایل، اِجازه‌یِ دَسترِسی بِه فایل‌ها رو روشَن کُن.")
         val t0 = System.currentTimeMillis()
         while (System.currentTimeMillis() - t0 < 60_000) {
@@ -72,9 +77,13 @@ class FileActions(private val service: AgentService) {
         return false
     }
 
-    private fun register(name: String, uri: Uri, mime: String, size: Long, modified: Long, path: String?, folder: String): Found {
+    /** A listed/picked file: one persistent [FileRef] (same URI or path ⇒ same id), cached here for this process. */
+    private fun register(name: String, uri: Uri, mime: String, size: Long, modified: Long, path: String?, folder: String,
+                         source: FileRef.Source = FileRef.Source.FOUND, persist: Boolean = true): Found {
         found.values.firstOrNull { it.uri == uri || (path != null && it.path == path) }?.let { return it }
-        val f = Found("f${++seq}", name, uri, mime, size, modified, path, folder)
+        val id = refs?.add(name, uri.toString(), mime, size, source, taskId, FileRef.Verification.UNVERIFIED, path = path, folder = folder,
+            createdAt = modified, persist = persist)?.id ?: "p${found.size + 1}"
+        val f = Found(id, name, uri, mime, size, modified, path, folder)
         found[f.id] = f
         return f
     }
@@ -96,6 +105,12 @@ class FileActions(private val service: AgentService) {
         val top = results.take(limit.coerceIn(1, 8))
         return "${results.size} فایل پیدا شد (تازه‌ترین اول):\n" + fmt(top) +
             "\nبرای فرستادن، share_file با شناسه (مثلاً ${top[0].id}) بزن. اگر کاربر دقیقاً نگفته کدام و بیش از یکی مناسب است، اول با ask_user بپرس."
+    }
+
+    /** 2.32.46 §144: the newest files of a kind (registered ids), or null when access was refused. */
+    suspend fun recent(kind: String, days: Int, limit: Int): List<Found>? {
+        if (!ensureAccess(kind, "")) return null
+        return withContext(Dispatchers.IO) { queryStore(emptyList(), "", kind, days) }.take(limit)
     }
 
     private fun fmt(list: List<Found>): String {
@@ -123,7 +138,7 @@ class FileActions(private val service: AgentService) {
                     val path = c.getString(5)
                     val mime = c.getString(4) ?: kindMime("", name.substringAfterLast('.', "")) ?: "application/octet-stream"
                     out.add(register(name, android.content.ContentUris.withAppendedId(uri, id), mime, c.getLong(2), c.getLong(3) * 1000, path,
-                        path?.let { File(it).parentFile?.name } ?: "?"))
+                        path?.let { File(it).parentFile?.name } ?: "?", persist = false))
                 }
             }
         } catch (_: Exception) {}
@@ -141,12 +156,14 @@ class FileActions(private val service: AgentService) {
                         (days <= 0 || f.lastModified() >= System.currentTimeMillis() - days * 86_400_000L) && f.length() > 0 &&
                         (ext.isNotBlank() || kindMime(kind, "") == null || (kindMime("", f.extension) ?: "").startsWith(kindMime(kind, "")!!.substringBefore("*")))) {
                         if (out.none { it.path == f.absolutePath })
-                            out.add(register(f.name, Uri.fromFile(f), kindMime("", f.extension) ?: "application/octet-stream", f.length(), f.lastModified(), f.absolutePath, d.name))
+                            out.add(register(f.name, Uri.fromFile(f), kindMime("", f.extension) ?: "application/octet-stream", f.length(), f.lastModified(), f.absolutePath, d.name, persist = false))
                     }
                 }
             }
             roots.forEach { if (it.exists()) walk(it, 0) }
         }
+        // §121: one write for the whole listing
+        try { refs?.save() } catch (_: Exception) {}
         return out.sortedByDescending { it.modified }
     }
 
@@ -156,11 +173,24 @@ class FileActions(private val service: AgentService) {
         val u = HelperActivity.pick(service, mime.ifBlank { "*/*" }) ?: return "NOT_FOUND: کاربر فایلی انتخاب نکرد."
         var name = "file"; var size = 0L
         try { service.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c -> if (c.moveToFirst()) { name = c.getString(0) ?: name; size = c.getLong(1) } } } catch (_: Exception) {}
-        val f = register(name, u, service.contentResolver.getType(u) ?: mime.ifBlank { "application/octet-stream" }, size, System.currentTimeMillis(), null, "انتخاب کاربر")
+        val f = register(name, u, service.contentResolver.getType(u) ?: mime.ifBlank { "application/octet-stream" }, size, System.currentTimeMillis(), null, "انتخاب کاربر", FileRef.Source.PICKED)
         return "کاربر فایل «${f.name}» را انتخاب کرد (شناسه ${f.id}). حالا share_file با همین شناسه بزن."
     }
 
-    fun get(ref: String): Found? = found[ref.trim()] ?: found.values.firstOrNull { it.uri.toString() == ref.trim() || it.name == ref.trim() }
+    /**
+     * A file by id («f3»), URI or name: this process's listing first, then the persistent [FileRef]s (§121) — so an id from an earlier
+     * turn, or a file downloaded by download_file, still resolves after the service restarted.
+     */
+    /** 2.32.48 §147 e: every file this process has listed so far (the task's possible inputs) */
+    fun known(): List<Found> = synchronized(found) { found.values.toList() }
+
+    fun get(ref: String): Found? {
+        val r = ref.trim()
+        found[r]?.let { return it }
+        found.values.firstOrNull { it.uri.toString() == r || it.name == r }?.let { return it }
+        val fr = refs?.get(r)?.takeIf { it.uri.isNotBlank() && it.verification != FileRef.Verification.PENDING && it.verification != FileRef.Verification.FAILED } ?: return null
+        return Found(fr.id, fr.displayName, Uri.parse(fr.uri), fr.mime, fr.size, fr.createdAt, fr.path, fr.folder.ifBlank { "?" }).also { found[it.id] = it }
+    }
 
     /** Uri قابل‌اشتراک: برای فایل مسیردار از FileProvider خودمان (مطمئن‌ترین راه با اجازه‌ی خواندن موقت). */
     fun shareUri(f: Found): Uri {
@@ -176,6 +206,29 @@ class FileActions(private val service: AgentService) {
      * share_file: ACTION_SEND با EXTRA_STREAM و اجازه‌ی خواندن؛ اگر اپ مقصد معلوم است مستقیم به همان اپ، وگرنه انتخابگر اشتراک.
      * خروجی: (پیام نتیجه، پکیج مقصد یا null)
      */
+    /** 2.32.41 §139: ACTION_SEND_MULTIPLE with every file's read grant; direct to [targetPkg] when it accepts it, else the chooser. */
+    fun shareMany(list: List<Found>, targetPkg: String?, message: String): Pair<String, String?> {
+        val uris = ArrayList(list.map { shareUri(it) })
+        val send = Intent(Intent.ACTION_SEND_MULTIPLE).setType(FileShareMany.mime(list.map { it.mime }))
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        send.clipData = ClipData.newRawUri(list[0].name, uris[0]).apply { for (u in uris.drop(1)) addItem(ClipData.Item(u)) }
+        if (message.isNotBlank()) send.putExtra(Intent.EXTRA_TEXT, message)
+        if (targetPkg != null) {
+            val direct = Intent(send).setPackage(targetPkg)
+            if (direct.resolveActivity(service.packageManager) != null) {
+                for (u in uris) try { service.grantUriPermission(targetPkg, u, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+                return try { service.startActivity(direct); "${list.size} فایل با اشتراک‌گذاری مستقیم به اپ ${service.apps.label(targetPkg)} داده شد." to targetPkg }
+                catch (e: Exception) { "خطا: اپ مقصد فایل‌ها را نپذیرفت (${e.message})." to null }
+            }
+        }
+        val chooser = Intent.createChooser(send, "فرستادن ${list.size} فایل با…").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        return try {
+            service.startActivity(chooser)
+            (if (targetPkg != null) "اپ مقصد اشتراک چندفایلی این نوع را قبول نکرد؛ " else "") + "انتخابگر اشتراک باز شد؛ اپ مقصد را در فهرست تپ کن." to null
+        } catch (e: Exception) { "خطا: انتخابگر اشتراک باز نشد (${e.message})." to null }
+    }
+
     fun share(f: Found, targetPkg: String?, message: String): Pair<String, String?> {
         val uri = shareUri(f)
         val send = Intent(Intent.ACTION_SEND).setType(f.mime).putExtra(Intent.EXTRA_STREAM, uri)
@@ -189,11 +242,38 @@ class FileActions(private val service: AgentService) {
                 return try { service.startActivity(direct); "فایل «${f.name}» با اشتراک‌گذاری مستقیم به اپ ${service.apps.label(targetPkg)} داده شد." to targetPkg }
                 catch (e: Exception) { "خطا: اپ مقصد فایل را نپذیرفت (${e.message})." to null }
             }
+            // 2.32.47 §146 a: an app that takes no SEND of this type may still open it to edit/view (general Android intents, no per-app code)
+            for (act in EditOpen.actions(f.mime)) {
+                val open = Intent(act).setDataAndType(uri, f.mime).setPackage(targetPkg)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (open.resolveActivity(service.packageManager) == null) continue
+                try { service.grantUriPermission(targetPkg, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+                try { service.startActivity(open); return "فایل «${f.name}» با ${act.substringAfterLast('.')} در اپ ${service.apps.label(targetPkg)} باز شد." to targetPkg } catch (_: Exception) {}
+            }
         }
         val chooser = Intent.createChooser(send, "فرستادن «${f.name}» با…").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return try {
             service.startActivity(chooser)
             (if (targetPkg != null) "اپ مقصد اشتراک مستقیم این نوع فایل را قبول نکرد؛ " else "") + "انتخابگر اشتراک باز شد؛ اپ مقصد را در فهرست تپ کن." to null
         } catch (e: Exception) { "خطا: انتخابگر اشتراک باز نشد (${e.message})." to null }
+    }
+}
+
+/** 2.32.47 §146 a (pure, test Policy23247Test): the general intents that open a media file in a named app when SEND is not taken */
+object EditOpen {
+    fun actions(mime: String): List<String> =
+        if (mime.startsWith("video/") || mime.startsWith("image/") || mime.startsWith("audio/")) listOf(Intent.ACTION_EDIT, Intent.ACTION_VIEW) else emptyList()
+}
+
+/** 2.32.41 §139 (pure, test HandsTest): the ids of a multi-file share and the one MIME type that covers them. */
+object FileShareMany {
+    const val MAX = 30
+    fun ids(ref: String): List<String> = ref.split(',', '،', ' ').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX)
+    // the exact type when all are equal, else the family wildcard (video, image…), else the any-type wildcard
+    fun mime(types: List<String>): String {
+        val t = types.map { it.lowercase().ifBlank { "*/*" } }.distinct()
+        if (t.size == 1) return t[0]
+        val fam = t.map { it.substringBefore('/') }.distinct()
+        return if (fam.size == 1 && fam[0] != "*") "${fam[0]}/*" else "*/*"
     }
 }

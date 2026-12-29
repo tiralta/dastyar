@@ -80,6 +80,37 @@ object WakeMatcher {
         return alternatives.take(k).any { (text, score) -> score >= top - margin && containsJoined(text, targets) }
     }
 
+    /** 2.32.43 §141: which guess (0-based) [spot] accepted, -1 when none — same k / margin / match as [spot] */
+    fun spotIndex(alternatives: List<Pair<String, Double>>, phrase: String, sensitivity: Int): Int {
+        if (alternatives.isEmpty()) return -1
+        val targets = spotTargets(phrase)
+        val s = sensitivity.coerceIn(0, 100)
+        val k = 2 + s / 20
+        val margin = 1.0 + s / 60.0
+        val top = alternatives.first().second
+        return alternatives.take(k).indexOfFirst { (text, score) -> score >= top - margin && containsJoined(text, targets) }
+    }
+
+    /** 2.32.43 §141: token span [first, last] of the first name match in [text] (the join rule of [containsJoined]), null if none */
+    fun nameSpan(text: String, phrase: String): Pair<Int, Int>? {
+        val targets = spotTargets(phrase)
+        if (targets.isEmpty()) return null
+        val t = tokens(text)
+        val maxLen = targets.maxOf { it.length }
+        for (i in t.indices) {
+            val sb = StringBuilder()
+            for (j in i until minOf(t.size, i + 4)) {
+                sb.append(t[j])
+                if (sb.length > maxLen + 2) break
+                if (isTarget(sb.toString(), targets)) return i to j
+            }
+        }
+        return null
+    }
+
+    /** 2.32.43 §141: the matched tokens of [nameSpan] */
+    fun nameTokens(text: String, phrase: String): List<String> = nameSpan(text, phrase)?.let { (a, b) -> tokens(text).subList(a, b + 1) } ?: emptyList()
+
     /** کلید آوایی: حروف هم‌صدای فارسی یکی (ص/ث→س، ذ/ض/ظ→ز، ط→ت، ح→ه، ع→ا، ق→غ)، حرف تکراری یکی */
     fun phonetic(w: String): String {
         val m = normWord(w).map { c -> when (c) { 'ص', 'ث' -> 'س'; 'ذ', 'ض', 'ظ' -> 'ز'; 'ط' -> 'ت'; 'ح' -> 'ه'; 'ع' -> 'ا'; 'ق' -> 'غ'; else -> c } }
@@ -330,20 +361,29 @@ object WakeMatcher {
      * برای اجرای آفلاینِ فرمان‌های پخش وقتی رونویسی آنلاین در دسترس نیست.
      */
     fun textAfterWake(text: String, phrase: String): String? {
-        val targets = spotTargets(phrase)
-        if (targets.isEmpty()) return null
         val t = tokens(text)
+        val e = lastNameEnd(t, phrase)
+        return if (e < 0) null else t.drop(e + 1).joinToString(" ")
+    }
+
+    /**
+     * ۲.۳۲.۲۰ §104: اندیسِ آخرین کلمه‌ی آخرین اسم در [t] (۱ تا ۴ کلمه‌ی چسبیده، مثل مرحله‌ی ۱: «و لورا» = اسم)، یا -1.
+     * تنها محلِ «اسم کجای متن است» برای «کلمه‌های بعد از اسم» (هم [textAfterWake] و هم NameOnly.voskTailWords).
+     */
+    fun lastNameEnd(t: List<String>, phrase: String): Int {
+        val targets = spotTargets(phrase)
+        if (targets.isEmpty()) return -1
         val maxLen = targets.maxOf { it.length }
-        var found: Int? = null
+        var found = -1
         for (i in t.indices) {
             val sb = StringBuilder()
             for (j in i until minOf(t.size, i + 4)) {
                 sb.append(t[j])
                 if (sb.length > maxLen + 2) break
-                if (isNameish(sb.toString(), targets, phrase)) found = j
+                if (isNameish(sb.toString(), targets, phrase) && j > found) found = j
             }
         }
-        return found?.let { t.drop(it + 1).joinToString(" ") }
+        return found
     }
 
     /** اسم‌هایی که از اول جمله برداشته می‌شوند («ولورا، آهنگ بذار» / «Velora, …»). */

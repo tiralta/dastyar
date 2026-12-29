@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- 2.14: پیدا کردن فایل (find_file) و آهنگ‌های خود گوشی -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- 2.32.35 §122: download_file into the public Download folder — needed only on API 26–28 (API 29+ DownloadManager writes it via MediaStore) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
@@ -167,6 +169,13 @@
             </intent-filter>
         </activity>
 
+        <!-- 2.32.41 §134: emulator-only hands probe (ci/emulator/hands_e2e.sh). Exported only so `adb shell am start` can open it; it closes at
+             once unless ro.kernel.qemu/ro.boot.qemu AND the shell-only prop debug.velora.hands=1 (HandsProbe.enabled). No intent filter, no icon. -->
+        <activity
+            android:name=".HandsProbeActivity"
+            android:exported="true"
+            android:excludeFromRecents="true" />
+
         <!-- صدا زدن ولورا بدون میکروفونِ همیشه روشن: دستیار دیجیتال پیش‌فرض گوشی (نگه داشتن دکمه‌ی کناری/خانه، کشیدن از گوشه) و اعلان‌ها؛ بدون آیکون جدا در لانچر -->
         <activity
             android:name=".VoiceLaunchActivity"
@@ -239,6 +248,12 @@
             android:label="شخصی‌سازی" />
 
         <activity
+            android:name=".ChatHistoryActivity"
+            android:exported="false"
+            android:label="گفت‌وگوهای قبلی"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings"
@@ -247,6 +262,25 @@
         <receiver
             android:name=".LocalPlayerReceiver"
             android:exported="false" />
+
+        <!-- 2.32.47 §146 e: microphone mute mode (notification buttons + quick-settings tile) -->
+        <receiver
+            android:name=".MicMuteReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".MicTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_mic"
+            android:label="میکروفون ولورا"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
 
         <!-- 2.28: کارهای زمان‌بندی‌شده -->
         <activity

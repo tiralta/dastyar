@@ -124,14 +124,21 @@ class WakeWordService : Service() {
         }
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, WakeWordService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val muted = prefs.micMuted
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif_velora)
-            .setContentTitle("ولورا آماده است")
-            .setContentText(text)
+            .setContentTitle(if (muted) MicMute.NOTIF_TITLE else "ولورا آماده است")
+            .setContentText(if (muted) MicMute.NOTIF_TEXT else text)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOngoing(true).setSilent(true)
             .setContentIntent(open)
-            .addAction(0, "صحبت با ولورا", PendingIntent.getActivity(this, 2, VoiceLaunchActivity.talkIntent(this), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .apply {
+                if (muted) addAction(0, MicMute.ACTION_ON, MicMuteControl.pending(this@WakeWordService, false))
+                else {
+                    addAction(0, "صحبت با ولورا", PendingIntent.getActivity(this@WakeWordService, 2, VoiceLaunchActivity.talkIntent(this@WakeWordService), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                    addAction(0, MicMute.ACTION_OFF, MicMuteControl.pending(this@WakeWordService, true))
+                }
+            }
             .addAction(0, "خاموش کردن", stop)
             .build()
     }
@@ -176,6 +183,7 @@ class WakeWordService : Service() {
                     resumeListening()
                 }
             } catch (e: Throwable) {
+                Reporter.nonFatal("wake.model", e)
                 main.post { loading = false; notifyText("مدل بیدارباش بارگذاری نشد؛ از تنظیمات دوباره فعال کنید."); stopEverything() }
             }
         }
@@ -183,8 +191,19 @@ class WakeWordService : Service() {
 
     private fun screenOn() = getSystemService(PowerManager::class.java).isInteractive
 
+    /** 2.32.47 §146 e: the muted notification is already shown (the 5 s watchdog does not redraw it) */
+    private var mutedShown = false
+
     private fun resumeListening() {
         hitInProgress = false
+        // 2.32.47 §146 e: mute mode — the mic stays released, the notification says so
+        if (!MicMute.micAllowed(prefs.micMuted)) {
+            if (listening || lastArm != null) { lastArm = null; AudioDiag.log("wake", "not listening: microphone muted by the owner (§146)") }
+            if (listening) pauseListening()
+            if (!mutedShown) { mutedShown = true; notifyText(MicMute.NOTIF_TEXT) }
+            return
+        }
+        mutedShown = false
         val r = rec ?: return
         // ۲.۲۷.۱: صفحه‌ی ثبت صدا باز است (EnrollGuard): جمله‌های ثبت با اسم بیدارباش‌اند و نباید گفت‌وگو شروع کنند
         if (EnrollGuard.active()) { if (lastArm != null) { lastArm = null; AudioDiag.log("wake", "not listening: voice enrollment in progress") }; return }
@@ -405,6 +424,8 @@ class WakeWordService : Service() {
                             val segLevel = seg.describe(voskGainDb)
                             if (hit || forced || words || frame % 5 == 0) AudioDiag.log("wake", "final${if (forced) " (energy-gated)" else ""}: ${AudioDiag.lastWake}${if (music) " (playback)" else ""}${if (tap.used) " aec ERLE≈${"%.0f".format(AudioDiag.erleDb)}dB" else ""}" +
                                 (if (words) " [$segLevel]" else "") + (if (!hit && words) " guesses ${WakeLevel.guesses(altsF)}" else ""))
+                            // 2.32.43 §141: when words were last recognised that were NOT the name (a call starts after a pause; TV does not)
+                            if (words && !hit) lastWordsAt = System.currentTimeMillis()
                             if (words) {
                                 recentVoiced.addLast(seg.voicedDbfs()); if (recentVoiced.size > 8) recentVoiced.removeFirst()
                                 val g = WakeLevel.gainDb(recentVoiced.toList())
@@ -471,6 +492,22 @@ class WakeWordService : Service() {
                             val alts = WakeMatcher.parseAlternatives(json)
                             // ۲.۳۲.۱: اسم در «بهترین» حدس نتیجه‌ی نهایی Vosk بود (مرحله‌ی ۱ مطمئن) → رد مرحله‌ی ۲ دیگر بی‌صدا بسته نمی‌شود (BareWake)
                             hitStrong = WakeMatcher.strongHit(final, alts, prefs.wakePhrase)
+                            // 2.32.43 §141 (WakeTrust): «confident» only when the hit cannot be everyday speech; every wake logs why it fired
+                            try {
+                                val sensNow = WakeArm.sensitivity(prefs.wakeSensitivity, music)
+                                val gi = if (final) WakeMatcher.spotIndex(alts, prefs.wakePhrase, sensNow) else -1
+                                val gtxt = if (gi >= 0) alts[gi].first else (if (final) alts.firstOrNull()?.first.orEmpty() else WakeMatcher.parsePartial(r.partialResult))
+                                val trustIn = WakeTrust.In(final, gi, WakeTrust.form(WakeMatcher.nameTokens(gtxt, prefs.wakePhrase)),
+                                    WakeMatcher.nameSpan(gtxt, prefs.wakePhrase)?.first ?: 0, music,
+                                    WakeTrust.quietBefore(System.currentTimeMillis(), utterFrames * 100L, lastWordsAt), forced)
+                                val trust = WakeTrust.decide(trustIn)
+                                hitStrong = hitStrong && trust.trusted
+                                hitTrustWhy = trust.why
+                                val lockOn = try { AgentService.instance?.security?.lockOn() == true } catch (_: Throwable) { false }
+                                val wl = WakeTrust.line(trustIn, trust, alts.size, sensNow, if (lockOn) "lock-on" else "lock-off")
+                                AudioDiag.log("wake", wl)
+                                wlog("wake: $wl")
+                            } catch (_: Throwable) { hitStrong = false; hitTrustWhy = "trust check failed" }
                             hitVariant = lastSpotVariant && !hitStrong
                             wakeText = alts.firstOrNull { WakeMatcher.containsJoined(it.first, WakeMatcher.spotTargets(prefs.wakePhrase)) }?.first ?: alts.firstOrNull()?.first ?: ""
                             wakeAltTexts = listOf(wakeText) + alts.map { it.first }.filter { it.isNotBlank() && it != wakeText }
@@ -508,7 +545,7 @@ class WakeWordService : Service() {
                                     // ۲.۳۲.۲: روی پخش، بافر بیدارباش آهنگ دارد → هرگز «صدای دیگر» (لاگ ۲.۳۲.۱: صاحب گوشی 0.06–0.15 → بی‌بوق نادیده)
                                     val ign = try { sec.wakeHitIgnored(hitPcm, contaminated = m0) } catch (_: Throwable) { false }
                                     // ۲.۳۲.۳: اگر حلقه بعد از مهلت خودش تصمیم گرفته، نتیجه‌ی دیررس دور ریخته می‌شود (نه بوق وسط گفت‌وگو، نه hitIgnored کهنه)
-                                    if (token.claim()) { if (ign) hitIgnored = true else main.post { onWakeStart(m0, silent = !WakeConfirm.feedbackAtHit(s0)) }; hitCheckPending = false }
+                                    if (token.claim()) { if (ign) hitIgnored = true else main.post { onWakeStart(m0, silent = !WakeConfirm.feedbackAtHit(s0), afterOwnerCheck = true) }; hitCheckPending = false }
                                     else AudioDiag.log("owner-lock", "wake hit check finished after the capture moved on → result dropped (ignored=$ign)")
                                 }.apply { name = "wake-owner-check" }.start()
                             } else { val s1 = hitStrong; main.post { onWakeStart(music, silent = !WakeConfirm.feedbackAtHit(s1)) } }
@@ -596,6 +633,7 @@ class WakeWordService : Service() {
             } catch (e: Throwable) {
                 wlog("wake: capture error ${e.javaClass.simpleName} ${e.message?.take(60) ?: ""} → retry in 4s")
                 AudioDiag.log("wake", "capture error ${e.javaClass.simpleName} ${e.message?.take(60) ?: ""}")
+                Reporter.nonFatal("audio.wake", e)
                 if (loopRun) main.post { listening = false; main.postDelayed({ resumeListening() }, 4000) }
             } finally {
                 try { mic?.release() } catch (_: Throwable) {}
@@ -604,6 +642,10 @@ class WakeWordService : Service() {
             }
         }
     }
+
+    /** 2.32.43 §141: last time a final result had words that were not the name; why the last hit was (not) trusted */
+    @Volatile private var lastWordsAt = 0L
+    @Volatile private var hitTrustWhy = ""
 
     /** ۲.۲۵.۲: نمونه‌های داده‌شده به Vosk (ساعت زمان کلمه‌ها؛ کل عمر تشخیص‌گر و از آخرین reset) */
     @Volatile private var voskFed = 0L
@@ -662,7 +704,7 @@ class WakeWordService : Service() {
     }
 
     /** [silent] ۲.۳۲.۱۱ §26 (WakeConfirm): بیدارباش ضعیف — بی بوق و بی گوی تا سنجش ابری اسم را تأیید کند (فقط مکث پخش برای شنیدن دستور) */
-    private fun onWakeStart(music: Boolean = false, bare: Boolean = false, silent: Boolean = false) {
+    private fun onWakeStart(music: Boolean = false, bare: Boolean = false, silent: Boolean = false, afterOwnerCheck: Boolean = false) {
         lastTrigger = System.currentTimeMillis()
         // ۲.۲۷ (#12): خود گوشی همین حالا گفتار از بلندگو پخش می‌کند؟ (پیش از آن‌که پخش‌ها برای گوش دادن مکث کنند)
         if (prefs.antiReplay) WakeEvidence.noteWake(this) else WakeEvidence.deviceSpeechAt = 0L
@@ -687,7 +729,8 @@ class WakeWordService : Service() {
         val svc = AgentService.instance
         if (svc != null && svc.showOverlay()) svc.overlay.showListening("")
         else AgentService.listeners.toList().forEach { try { it.onWake() } catch (_: Throwable) {} }
-        StageTiming.app.feedback(if (bare && cached) "orb, cached greeting next" else "beep + orb")?.let { wlog(it) }
+        // ۲.۳۲.۱۶ §82 (FeedbackLabel): با قفل صدا بوق بعد از سنجش صدای لحظه‌ی بیدارباش است (علت ~۵۰۰ms)
+        StageTiming.app.feedback(FeedbackLabel.of(bare, cached, afterOwnerCheck))?.let { wlog(it) }
     }
 
     private fun onWakeDone(pcm: ByteArray, voskText: String = "", music: Boolean = false, nameOnly: Boolean = false, strong: Boolean = false,
@@ -770,6 +813,9 @@ class WakeWordService : Service() {
         fun resume(ctx: Context) { running?.let { s -> s.main.postDelayed({ s.resumeListening() }, 600) } }
 
         fun pause() { running?.let { s -> s.main.post { s.pauseListening() } } }
+
+        /** 2.32.47 §146 e: mute changed — stop or resume listening and redraw the notification */
+        fun muteChanged() { running?.let { s -> s.main.post { s.mutedShown = false; if (s.prefs.micMuted) s.resumeListening() else { s.notifyText("بگویید «${s.prefs.wakePhrase}»"); s.resumeListening() } } } }
 
         fun restart(ctx: Context) {
             val s = running
