@@ -178,6 +178,14 @@ object OutcomeContract {
     fun isQuestion(raw: String): Boolean = raw.trim().trimEnd('.', '!', ' ').let { it.endsWith("؟") || it.endsWith("?") } || question.containsMatchIn(n(raw))
     fun isOrder(raw: String): Boolean = n(raw).trim().split(' ').any { orderTok.matches(it) }
 
+    /**
+     * 2.32.49 §148 I-02: an app may be opened only when the request asks for it, an order («واتساپ رو باز کن»، «تو واتساپ به سعید
+     * پیام بده») or an explicit open/look verb. A statement that merely names an app («پیام بعد از به‌روزرسانی», run 52411893143
+     * API 30 upgrade) is not an order: opening Messages for it is a blind action, and the answer is words or one short question.
+     */
+    private val openVerb = Regex(" (بازش|باز کن|بازش کن|بازشو|برو|بریم|ببین|ببینم|نشونم|نشون|نشان|سر بزن|open|launch|show)( |$)")
+    fun wantsApp(raw: String): Boolean = isOrder(raw) || openVerb.containsMatchIn(n(raw))
+
     // ───────────────────────────── reading the request
 
     /** The contract of one request (and of the answer that continues it, when given together). Never throws. */

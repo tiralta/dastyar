@@ -356,6 +356,23 @@ class Policy23249Test {
         w.start(emptyMap()); assertTrue(w.view(GoalGate.Evidence(emptyList(), 0L)).sigs.isEmpty())
     }
 
+    // ───────────────────────── I-02: a statement never opens an app
+
+    @Test fun statement_never_opens_an_app() {
+        // run 52411893143 API 30 upgrade: the stored chat text «پیام بعد از به‌روزرسانی» made the model call open_app(name=پیام‌ها) and
+        // Messages took the foreground. A statement is answered in words (or one question), never with a blind action.
+        for (s in listOf("پیام بعد از به‌روزرسانی", "این یک پیام آزمایشی است؛ فردا دوباره بهت سر می‌زنم.", "پیام دوم؛ بعداً بهت زنگ می‌زنم.",
+                "هوا سرده", "باشه")) assertFalse(s, OutcomeContract.wantsApp(s))
+        // a real order still opens: directly, or as a step of a multi-step request
+        for (s in listOf("واتساپ رو باز کن", "پیام‌ها رو باز کن", "تو واتساپ به سعید پیام بده", "پیام‌هامو ببین", "برو اینستاگرام",
+                "میتونی پیام‌ها رو باز کنی؟", "open Telegram")) assertTrue(s, OutcomeContract.wantsApp(s))
+        // wiring: the guard sits in the one open_app path, before the app is launched
+        val root = listOf("src/main/java/ir/dastyar/agent", "app/src/main/java/ir/dastyar/agent").map { java.io.File(it) }.firstOrNull { it.isDirectory } ?: return
+        val x = java.io.File(root, "ActionExecutor.kt").readText()
+        assertTrue(x.contains("!OutcomeContract.wantsApp(req)"))
+        assertTrue(x.indexOf("!OutcomeContract.wantsApp(req)") < x.indexOf("service.startActivity(launch)"))
+    }
+
     // ───────────────────────── wiring (sources): one decision point, helpers outside runInner
 
     @Test fun wiring() {
