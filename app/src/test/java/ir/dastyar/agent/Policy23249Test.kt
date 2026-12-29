@@ -393,10 +393,84 @@ class Policy23249Test {
         for (s in listOf("به سارا پیام بده", "برای مامان بنویس دیر میام", "به علی بگو رسیدم", "اینو بفرست", "آره", "بله")) assertTrue(s, OutcomeContract.wantsSend(s))
     }
 
+    // CR-20261229-02: a plain statement owes no SEND clause (run 52568083160 API 34: contract=SEND unmet → RETRY → «انجام نشد.»)
+    @Test fun statement_owes_no_send_clause() {
+        for (s in listOf("پیام بعد از به‌روزرسانی", "پیام دوم؛ بعداً بهت زنگ می‌زنم.", "پیام دادم")) assertTrue(s, OutcomeContract.of(s).clauses.none { it.type == OutcomeContract.Type.SEND })
+        for (s in listOf("به سارا پیام بده", "اینو بفرست")) assertTrue(s, OutcomeContract.of(s).clauses.any { it.type == OutcomeContract.Type.SEND })
+    }
+
+    // ───────────────────────── CR-20261229-01 / TS-20261229-01: one general command-vs-statement classifier (≥ 30 polite/indirect rows)
+
+    @Test fun command_vs_statement_table() {
+        val requests = listOf(
+            "میشه برای مامان بفرستی؟",
+            "میخوام به علی پیام بدم",
+            "اینستا رو بالا بیاری",
+            "میشه به سارا پیام بدی",
+            "لطفا برای بابا بنویسی دیر میام",
+            "میتونی اینستاگرام رو باز کنی؟",
+            "میخوام برم تو تلگرام ببینم",
+            "اون عکسو بفرستی برای علی؟",
+            "میشه یه آهنگ پخش کنی",
+            "می‌خوام به مریم بگم رسیدم",
+            "باید به مامان زنگ بزنم و پیام بدم",
+            "میتونی واتساپ رو بیاری بالا؟",
+            "دوست دارم به رضا پیام بدم",
+            "به سارا بگو رسیدم",
+            "واتساپ رو باز کن",
+            "تو تلگرام به سارا بگو سلام",
+            "برای مامان بفرست",
+            "آره",
+            "بله",
+            "باشه",
+            "میشه صداشو زیاد کنی؟",
+            "ممکنه این فایلو برام بفرستی",
+            "بذار به علی پیام بدم",
+            "پیام‌ها رو باز کنی؟",
+            "وارد اینستا شو",
+            "میخوام یه پیام برای حسین بنویسم",
+            "میتونی به دوستم پیام بدی",
+            "لطفا تلگرام رو باز کن",
+            "میشه برام بخونی",
+            "می‌خواستم به مادرم پیام بدم")
+        for (s in requests) {
+            assertTrue("isRequest/wantsApp: $s", OutcomeContract.wantsApp(s))
+            if (listOf("پیام", "بگ", "بنویس", "بفرست").any { s.contains(it) }) assertTrue("wantsSend: $s", OutcomeContract.wantsSend(s))
+        }
+        val statements = listOf(
+            "پیام بعد از به‌روزرسانی",
+            "این یک پیام آزمایشی است؛ فردا دوباره بهت سر می‌زنم.",
+            "پیام دوم؛ بعداً بهت زنگ می‌زنم.",
+            "هوا سرده",
+            "پیام‌ها چیه؟",
+            "تلگرام چطوره؟",
+            "دیروز پیام دادم",
+            "گالری عکسام قشنگه",
+            "اینستاگرام رو دوست دارم",
+            "فردا امتحان دارم",
+            "علی دیشب پیام داد",
+            "تو خیلی بدی",
+            "مامان گفت میاد",
+            "واتساپ دیشب قطع بود",
+            "من گم شدم",
+            "پیامک رسید",
+            "سارا رفته بود تلگرام",
+            "دیروز به علی زنگ زدم",
+            "این برنامه خوبیه")
+        for (s in statements) {
+            assertFalse("wantsApp: $s", OutcomeContract.wantsApp(s))
+            assertFalse("wantsSend: $s", OutcomeContract.wantsSend(s))
+        }
+        assertTrue(requests.size >= 30 && statements.size >= 15)
+        // yes/no after a question, with the first line a statement
+        assertTrue(OutcomeContract.wantsApp("اینستا\nآره"))
+        assertTrue(OutcomeContract.wantsSend("میخوام به علی پیام بدم\nآره"))
+    }
+
     // ───────────────────────── wiring (sources): one decision point, helpers outside runInner
 
     @Test fun wiring() {
-        val root = listOf("src/main/java/ir/dastyar/agent", "app/src/main/java/ir/dastyar/agent").map { java.io.File(it) }.firstOrNull { it.isDirectory } ?: return
+        val root = listOf("src/main/java/ir/dastyar/agent", "app/src/main/java/ir/dastyar/agent").map { java.io.File(it) }.firstOrNull { it.isDirectory } ?: error("source dir not found")
         val a = java.io.File(root, "AgentRunner.kt").readText()
         assertTrue(a.contains("OutcomeContract.decide(contract, v, claimed, judgeFresh, goalRejects)"))
         assertFalse("GoalGate.decide is no longer called directly", a.contains("GoalGate.decide("))

@@ -192,10 +192,24 @@ object OutcomeContract {
         val w = n(raw).trim().split(' ').filter { it.isNotBlank() }
         return w.size <= 3 && w.lastOrNull() in yes
     }
-    fun wantsApp(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || openVerb.containsMatchIn(n(l)) || taskVerb.containsMatchIn(n(l)) }
+    /**
+     * 2.32.49 §148 CR-20261229-01: ONE general command-vs-statement test instead of verb lists fitted to a few sentences.
+     * A line is a request when it (a) is an order, (b) holds a 2nd-person action verb in the subjunctive («بفرستی؟»، «بیاری»، «باز کنی»),
+     * or (c) holds a request/desire frame («میشه»، «میخوام»، «لطفا»، «باید») together with an action verb in any person («پیام بدم»).
+     * Past-tense talk («پیام دادم»، «فرستاد») and descriptions never match: they have no frame and no subjunctive/imperative form.
+     */
+    private val subj2 = Regex(" (ب?فرست|بگو|بگ|بنویس|بخون|بذار|بزار|بگیر|بنداز|ببر|بیار|بزن|بساز|بخر|ببین|باز کن|بازش کن|بالا بیار|پایین بیار|پخش کن|ببند|پاک کن|حذف کن|ذخیره کن|دانلود کن|نصب کن|ارسال کن|سرچ کن|خاموش کن|روشن کن|زیاد کن|کم کن|بلند کن|اجرا کن|وارد شو|بکن)(ی|ید|ین)( |$)")
+    private val subj1 = Regex(" (ب?فرست|بگ|بنویس|بخون|بذار|بزار|بگیر|بنداز|ببر|بیار|بزن|بساز|بخر|ببین|بد|باز کن|پخش کن|ببند|پاک کن|حذف کن|ذخیره کن|دانلود کن|نصب کن|ارسال کن|سرچ کن|خاموش کن|روشن کن|اجرا کن|وارد شو|بکن)(م|یم)( |$)")
+    private val giveVerb = Regex(" بد(م|یم|ی|ید|ین)( |$)")
+    private val reqFrame = Regex(" (میشه|می شه|میتونی|می تونی|میتونید|می تونید|میتونین|ممکنه|لطفا|خواهشا|میخوام|می خوام|میخواستم|می خواستم|میخوایم|می خوایم|دوست دارم|باید|بذار|بزار|اجازه بده|میتونم|می تونم|بلدی|میخوای|می خوای|لازمه|بهتره|خوبه)( |$)")
+    fun isRequest(raw: String): Boolean {
+        val t = n(raw)
+        return isOrder(raw) || subj2.containsMatchIn(t) || (reqFrame.containsMatchIn(t) && (subj1.containsMatchIn(t) || giveVerb.containsMatchIn(t)))
+    }
+    fun wantsApp(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || isRequest(l) || openVerb.containsMatchIn(n(l)) || taskVerb.containsMatchIn(n(l)) }
     /** a send order: «به سارا پیام بده»، «بفرست»، «بنویس»، «بگو» — a statement that only says «پیام» is not one */
     private val sendVerb = Regex(" (بفرست|بفرستش|بفرستید|بفرستین|ارسال|ارسالش|پیام بده|پیام بدید|پیام بدین|پیام بدهید|بگو|بگم|بگید|بنویس|بنویسم|بنویسید|send|message)( |$)")
-    fun wantsSend(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || sendVerb.containsMatchIn(n(l)) }
+    fun wantsSend(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || isRequest(l) || sendVerb.containsMatchIn(n(l)) }
 
     /** the request is just the app's own name («تلگرام»، «گالری») */
     fun namesApp(raw: String, vararg names: String): Boolean {
@@ -213,7 +227,10 @@ object OutcomeContract {
 
     fun of(request: String, goals: GoalGate.Goals): Contract {
         val clauses = ArrayList<Clause>()
-        goals.required.forEach { g -> clauses.add(Clause(Type.valueOf(g.name))) }
+        // 2.32.49 §148 CR-20261229-02: a SEND clause is owed only when the words are a send request/order (or a yes to one). A statement that
+        // merely holds the noun «پیام» («پیام بعد از به‌روزرسانی», run 52568083160 API 34) owes nothing: no RETRY loop, no «انجام نشد.».
+        val sendOwed = request.isBlank() || wantsSend(request) || GoalGate.Goal.SEND in goals.negated
+        goals.required.forEach { g -> if (g != GoalGate.Goal.SEND || sendOwed) clauses.add(Clause(Type.valueOf(g.name))) }
         if (GoalGate.Goal.OPEN_ONLY in goals.wanted) clauses.add(Clause(Type.OPEN_ONLY))
         if (request.isBlank()) return Contract(request, goals, clauses)
         val q = isQuestion(request)
