@@ -386,6 +386,11 @@ class Policy23249Test {
         assertTrue(x.indexOf("!OutcomeContract.wantsApp(req)") < x.indexOf("service.startActivity(launch)"))
         val svc = java.io.File(root, "AgentService.kt").readText()
         assertTrue(svc.contains("fun taskText(): String"))
+        // the same statement must not send either (run 52465983024 API 35 upgrade: «ارسال انجام نشد.»)
+        val c = java.io.File(root, "CommActions.kt").readText()
+        assertTrue(c.contains("!OutcomeContract.wantsSend(task)"))
+        for (s in listOf("پیام بعد از به‌روزرسانی", "پیام دوم؛ بعداً بهت زنگ می‌زنم.", "پیام دادم", "پیام‌ها چیه؟")) assertFalse(s, OutcomeContract.wantsSend(s))
+        for (s in listOf("به سارا پیام بده", "برای مامان بنویس دیر میام", "به علی بگو رسیدم", "اینو بفرست", "آره", "بله")) assertTrue(s, OutcomeContract.wantsSend(s))
     }
 
     // ───────────────────────── wiring (sources): one decision point, helpers outside runInner

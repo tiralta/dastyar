@@ -443,6 +443,14 @@ class CommActions(private val service: AgentService) {
      */
     suspend fun sendMessage(who: String, text: String, app: String, choice: Int, confirm: suspend (SafetyGuard.Risk, String, String, String) -> Boolean, approveFollowUp: (String, String) -> Unit): String {
         if (text.isBlank()) return "خطا: متن پیام خالی است."
+        // 2.32.49 §148 I-02: a statement that merely mentions «پیام» is not an order to send one (run 52465983024 API 35 upgrade:
+        // «پیام بعد از به‌روزرسانی» → send attempt → «ارسال انجام نشد.»). No blind send: answer in words, or ask once.
+        val task = service.taskText()
+        if (task.isNotBlank() && !OutcomeContract.wantsSend(task)) {
+            AudioDiag.log("message", "send_message refused: not an order to send — «${task.take(60)}»")
+            return "این جمله درخواست فرستادن پیام نیست؛ چیزی نفرستادم. اگر منظورش فرستادن پیام بود، با ask_user یک سؤال کوتاه بپرس " +
+                "(«برای کی و چی بفرستم؟») و فقط بعد از جواب دوباره send_message را بزن؛ وگرنه در words جواب بده."
+        }
         val (num, msg) = resolve(who, choice)
         if (num == null) return msg ?: "خطا"
         val a = AppMatcher.norm(app)

@@ -193,6 +193,10 @@ object OutcomeContract {
         return w.size <= 3 && w.lastOrNull() in yes
     }
     fun wantsApp(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || openVerb.containsMatchIn(n(l)) || taskVerb.containsMatchIn(n(l)) }
+    /** a send order: «به سارا پیام بده»، «بفرست»، «بنویس»، «بگو» — a statement that only says «پیام» is not one */
+    private val sendVerb = Regex(" (بفرست|بفرستش|بفرستید|بفرستین|ارسال|ارسالش|پیام بده|پیام بدید|پیام بدین|پیام بدهید|بگو|بگم|بگید|بنویس|بنویسم|بنویسید|send|message)( |$)")
+    fun wantsSend(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || sendVerb.containsMatchIn(n(l)) }
+
     /** the request is just the app's own name («تلگرام»، «گالری») */
     fun namesApp(raw: String, vararg names: String): Boolean {
         val t = n(raw).trim().trim('.', '!', '؟', '?')
