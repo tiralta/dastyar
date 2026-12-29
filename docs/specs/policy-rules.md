@@ -1516,3 +1516,90 @@ how often an app's own save writes to a folder MediaStore indexes late; whether 
 Tests: `Policy23248Test` (make-request table; EDIT goal + TASK route; saved-video-is-not-made gate and honest lines; claim guard; ARTIFACT
 need table incl. exclusions; compare table; gate blocks success wording + screenshot proof; claimed kinds; promo style / one question /
 overlays / end card; subject and answers; export needs text).
+
+## 148. One outcome contract for every request: OutcomeContract v1 + EvidenceWatcher + ClaimLinter, planner critic, loop guard — `Policy23249.kt` (pure), `EvidenceProbe.kt`
+2.32.49 (vc139), code `09ee5a8`. Roadmap v2 phase A, first item (Job 3; owner 2026-12-29 02:57 «بر اساس رودمپ خودت جلو میری…»). Closes the
+shared root cause RC-1 / C-01: the model both did the work and judged its own success, and the safety net existed only for listed goal types —
+§118 (download/play/send/save), §127 (browser download), §146 (video edit), §147 (made media) were each a patch after a phone incident; any
+order outside them («وای‌فای رو خاموش کن», «یه پوشه بساز», «کش اینستا رو پاک کن», «اینو درست کن») still ended on the model's bare «yes».
+Reference: Coati (arXiv 2611.02644) VerifyLoop — audit each completion claim against evidence before the answer leaves; the Blolabel review
+of ExecDroid — (1) measure the value, never screen similarity (brightness 100 % and 0 % screens were 0.997 similar), (2) compare before and
+after, (3) read the action's own result. AppMemory (§136) is not part of this rule.
+
+**a — OutcomeContract (table-driven, pure).** `OutcomeContract.of(request)` reads the request once into clauses:
+- legacy rows (unchanged reading and proof): DOWNLOAD, PLAY, SEND, SAVE, OPEN_ONLY (§118 `GoalGate.of`), EDIT (§146), ARTIFACT (§147);
+- SETTING: a knob + a target. Knobs: brightness (روشنایی/نور صفحه/brightness), media volume (صدا/ولوم), ring (صدای زنگ/سایلنت/بی صدا),
+  Wi-Fi, Bluetooth, DND (مزاحم نشوید), auto-rotate, airplane, location, dark mode; «چراغ قوه/فلش» is not a knob (its own verified tool).
+  Targets: N درصد / ٪ / «روی N» (0–100, «صد/پنجاه/نصف درصد» too) ⇒ =N; حداکثر/فول/max ⇒ max; حداقل ⇒ min; زیاد/بیشتر/بالا/بلند/روشن‌تر ⇒ up;
+  کم/کمتر/پایین/تاریک‌تر ⇒ down («یه کم/یکم» = a little, not down); روشن/فعال/وصل ⇒ on; خاموش/قطع/غیرفعال/mute ⇒ off. One clause per
+  «… و …» part; a negated order («خاموشش نکن») and a question («روشنایی چنده؟») give none; video edit/make requests give none (EDIT owns them);
+- CREATE: an item (پوشه/فولدر، یادداشت، مخاطب، پلی‌لیست، آلبوم، گروه، کانال، رویداد، چک‌لیست) + a make/add verb, optional name («به اسم X»,
+  «اسمش X», «X» in quotes); reminders/alarms/timers excluded (their tools are verified); media stays ARTIFACT;
+- DRAFT: the send was refused (§118 negated SEND) and text is wanted («بنویس/آماده کن/تایپ کن … ولی نفرست»);
+- ACTION: an order (imperative token: …کن، بزن، بذار، بفرست، بگیر، ببند، برو… / open, turn, set, delete…) that no row recognised, not a
+  question, not an answer in words (بگو، توضیح، ترجمه، خلاصه، بنویس، شعر، جوک…), not a call/schedule (ClaimGuard §45 owns those).
+`OutcomeContract.decide` is the only decision point (AgentRunner no longer calls `GoalGate.decide`): legacy clauses by `GoalGate.unmet`
+(exactly as before), §148 clauses by `OutcomeContract.judge`; first miss ⇒ RETRY (the model gets `OutcomeContract.feedback`), second ⇒
+DOWNGRADE (`OutcomeContract.honest` replaces the success sentence; legacy unmet keeps its §118/§146/§147 sentence word for word).
+Proofs of the §148 rows:
+- SETTING: the measured value meets the target (percent ±10; max ≥ 95; min ≤ 5; up/down ≥ 3 points vs the value at the task start, or
+  already at the end; on/off = 1/0). Screen similarity never counts. A value that cannot be read ⇒ only the action's own result counts
+  (`[تأییدشده]` or set_value `OK`).
+- CREATE: a successful action and — named — the name on the latest screen and NOT on the first screen of the task; unnamed — the screen
+  signature changed.
+- DRAFT: type_text / send_message succeeded. SEND_REFUSED (a «فرستادم» after «نفرست») is never accepted.
+- ACTION: at least one state-changing action whose own result is a success (ToolOutcome) AND a `[تأییدشده]` result or a changed screen.
+When the §148 rows are judged: the reply is a completion claim (ClaimLinter), or success was claimed after phone actions and the message is
+not an honest negative. A chat answer («یه شعر بنویس» → a poem) is never held.
+
+**b — EvidenceWatcher + EvidenceProbe.** At every task start the app reads the phone values itself (`EvidenceProbe.read`: SCREEN_BRIGHTNESS →
+slider % with Android's BrightnessUtils gamma curve (1–255), STREAM_MUSIC / STREAM_RING % (0 when muted / not normal ringer), WifiManager,
+Settings.Global BLUETOOTH_ON / AIRPLANE_MODE_ON, ACCELEROMETER_ROTATION, NotificationManager interruption filter, LocationManager,
+UiModeManager night mode; no new permission). At a claim with a SETTING clause it reads them again, waiting up to 2.5 s (500 ms steps) for
+a switch to settle. Every screen the task reads adds its signature (`ScreenSnap.fingerprint`) and labels; a CREATE/ACTION claim reads the
+screen once more. Log lines `contract (§148)`, `evidence (§148): values before … → now …`, `outcome (§148): …` (numbers and codes only).
+
+**c — ClaimLinter on speech and chat.** Reads the finish message + speech, the text-only answer, and every `say` line. Completion claims:
+send (فرستادم، ارسال شد…), download (دانلود شد…), play (پخش شد، داره پخش میشه…), save (ذخیره شد… — media with §147 `withClaim`), setting
+(a knob + کردم/شد/گذاشتم/تنظیم… — value from the claim, else from the request, else «changed»), created item (ساختم/ایجاد شد/اضافه کردم + an
+item), generic (انجام شد، تموم شد، حله، done…) and the bare yes (≤ 4 words, all of باشه/چشم/حتما/اوکی/بله/آره/حله/انجام/شد…). A claim
+becomes a clause judged like a request clause, even when the request asked for nothing of the kind («دانلود شد» on «فقط صفحه رو باز کن»).
+Questions and honest negatives (نشد، نتونستم، نفرستادم، ندیدم…) are not claims. A `say` line that already claims a result is not spoken
+(«say فقط برای "دارم انجام می‌دم"»); the edit director's «این کار رو می‌کنم: …» passes. Quick route: a local «انجام شد» for a SETTING request
+whose last result is not `[تأییدشده]` is held until the measured value meets the target, else the task route continues with the screen.
+
+**d — planner critic (§144 plans).** `edit_plan`'s first plan of a task (no answers yet) is reviewed by ONE opposing-view model call
+(`GeminiClient.quickText`, 6 s cap, `PlanCritic.prompt`: only a real misread of what the user said — length, style, clips/file, music,
+text, platform, aspect — or a real risk — deleting/overwriting the original, sending/publishing without permission). Answer one JSON line:
+`ok` ⇒ the plan as is; `fix` ⇒ «منتقد برنامه (§148): … اصلاح: …» appended (the model runs the corrected plan and says it in the SAY
+sentence); `ask` ⇒ «ASK: <one question>» first (the model asks the owner once with ask_user, then calls edit_plan again with the answer
+in request; the critic does not run again in that task). No answer, a broken answer or an ask without a question ⇒ ok (fails open).
+Log line `critic (§148): OK|FIX|ASK — …`. No new voice, no new tool.
+
+**e — loop guard (I-02 / H-03).** Before a tap / tap_xy (2 % coordinate buckets + count) / long_press / swipe / scroll: the same action
+already ran 2 times on this same screen signature with no effect (SAME), or the last 4 actions changed nothing on this screen (BLIND) ⇒ not
+executed; `LOOP: …` tells the model not to guess again and to ask ONE short question with its own default (or take another way). The second
+loop in a task ends the turn locally: «گیر کردم؛ چند بار همون‌جا رو زدم و چیزی عوض نشد. بگو دقیقاً چی رو بزنم، یا ولش کنم؟». An action
+that changes the screen is never a loop. Replay of R:26T165459Z ((150,820) (200,250) (900,950) (150,250) ×2, no change) stops the 5th tap.
+
+**f — a statement never opens an app (I-02, run 52411893143 API 30 upgrade).** The stored chat text «پیام بعد از به‌روزرسانی» made the
+model call `open_app(name=پیام‌ها)` and Google Messages took the foreground; the old build answered it in words. `OutcomeContract.wantsApp`
+is true only for an order or an explicit open/look verb («باز کن/بازش کن/بازشو/برو/ببین/نشون/open/launch/show»), and `openApp` refuses
+otherwise: «این جمله درخواست باز کردن اپ نیست…» + one short question with the app as its default. A multi-step order still opens its app
+(«تو واتساپ به سعید پیام بده»). Tests: `Policy23249Test.statement_never_opens_an_app`.
+
+**g — `outcome` reports (hamzad-reports, §131 sink).** Every held claim (RETRY and DOWNGRADE): `Reporter.problem("outcome", "where=finish|text
+verdict=… contract=… unmet=TYPE[code]… tools=n actions=n sigs=n values=KNOB:before->after")`; also `where=loop kind=… tool=… pkg=…`,
+`where=max_steps`, `where=finish_gate` (FinishGate «مطمئن نیستم…»), `where=quick_failed`. Never the request, the reply or any speech text.
+`claim_blocked` (§147) and `goalgate` stay as they were.
+
+Prompt: one HANDS_RULE line «قرارداد نتیجه (§148): …» (task route).
+Not proven on a phone: Samsung One UI brightness scale (assumed 1–255 linear + Android's gamma slider; a device with another backlight range
+reads a slightly different %), dark-mode reading under One UI's schedule, how long Wi-Fi/Bluetooth take to report the new state (2.5 s
+wait), the critic's answer quality and latency on the lite model, the loop thresholds against legitimate repeated taps (e.g. a «+» button
+pressed several times: it changes the screen's number only if the number is in a label).
+Tests: `Policy23249Test` (contract table of 67 Persian requests incl. 12 unknown-type (ACTION) orders and 10 non-orders; legacy goals equal GoalGate's;
+Blolabel 1 brightness 100 % vs 0 % with identical screens and with an «OK» slider read; value table; Blolabel 2 before/after for volume and a
+named folder; Blolabel 3 own result; bare yes ⇒ RETRY then honest «هنوز کاری…»; Wi-Fi claim held with the measured value in the honest line;
+claim table; refused send; say lint incl. the director sentence; legacy rows E-01/E-02/F-02 unchanged; report without speech; notes; loop
+replay; critic parse/apply/prompt; watcher; statement-never-opens-an-app; source wiring).
