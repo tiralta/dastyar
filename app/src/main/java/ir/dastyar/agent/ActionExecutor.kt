@@ -1030,10 +1030,11 @@ class ActionExecutor(private val service: AgentService) {
         val label = apps.label(pkg)
         // ۲.۲۵: پخش‌کننده‌ی موزیک گوشی برای پخش آهنگ باز نشود؛ play_media (پخش‌کننده‌ی داخلی ولورا) ترجیح دارد (MusicGuard)
         val isLocalPlayer = MusicIntent.isLocalPlayerName(name) || try { pkg == apps.localMusicPlayer() } catch (_: Exception) { false }
-        val req = service.currentRequest
         // 2.32.49 §148 I-02: a statement that only names an app is not an order to open it (run 52411893143 API 30 upgrade: «پیام بعد از
-        // به‌روزرسانی» opened Messages). No blind action: answer in words, or ask once and open only after the answer.
-        if (req.isNotBlank() && !OutcomeContract.wantsApp(req)) {
+        // به‌روزرسانی» opened Messages). No blind action: answer in words, or ask once and open only after the answer. The whole task's
+        // words are read, so the answer to that one question («آره») and a bare app name («تلگرام») still open it.
+        val req = service.taskText()
+        if (req.isNotBlank() && !OutcomeContract.wantsApp(req) && !OutcomeContract.namesApp(req, name, label)) {
             AudioDiag.log("screen", "open_app($label) refused: not an order to open an app — «${req.take(60)}»")
             return "این جمله درخواست باز کردن اپ نیست؛ کاری روی گوشی انجام ندادم. اگر منظورش «$label» بود، با ask_user یک سؤال کوتاه بپرس " +
                 "(«$label رو باز کنم؟») و فقط بعد از جوابِ بله همین open_app را بزن؛ وگرنه در words جواب بده."

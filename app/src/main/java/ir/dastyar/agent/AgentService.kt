@@ -40,6 +40,9 @@ class AgentService : AccessibilityService() {
         AudioCapture.ownerScorer = { h.ownerScorer() } } }
     /** متن درخواست فعلی کاربر (برای تشخیص «موزیک خود گوشی» در برابر آنلاین) */
     @Volatile var currentRequest: String = ""
+
+    /** 2.32.49 §148: the whole task's words (original request + a later answer), for the tool guards; never throws */
+    fun taskText(): String = try { runner.taskText() } catch (_: Throwable) { currentRequest }
     private lateinit var runner: AgentRunner
     private lateinit var voice: VoiceInput
     val speaker get() = DastyarApp.app.speaker

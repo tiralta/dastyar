@@ -361,16 +361,31 @@ class Policy23249Test {
     @Test fun statement_never_opens_an_app() {
         // run 52411893143 API 30 upgrade: the stored chat text «پیام بعد از به‌روزرسانی» made the model call open_app(name=پیام‌ها) and
         // Messages took the foreground. A statement is answered in words (or one question), never with a blind action.
-        for (s in listOf("پیام بعد از به‌روزرسانی", "این یک پیام آزمایشی است؛ فردا دوباره بهت سر می‌زنم.", "پیام دوم؛ بعداً بهت زنگ می‌زنم.",
-                "هوا سرده", "باشه")) assertFalse(s, OutcomeContract.wantsApp(s))
-        // a real order still opens: directly, or as a step of a multi-step request
-        for (s in listOf("واتساپ رو باز کن", "پیام‌ها رو باز کن", "تو واتساپ به سعید پیام بده", "پیام‌هامو ببین", "برو اینستاگرام",
-                "میتونی پیام‌ها رو باز کنی؟", "open Telegram")) assertTrue(s, OutcomeContract.wantsApp(s))
-        // wiring: the guard sits in the one open_app path, before the app is launched
-        val root = listOf("src/main/java/ir/dastyar/agent", "app/src/main/java/ir/dastyar/agent").map { java.io.File(it) }.firstOrNull { it.isDirectory } ?: return
-        val x = java.io.File(root, "ActionExecutor.kt").readText()
-        assertTrue(x.contains("!OutcomeContract.wantsApp(req)"))
+        val no = listOf("پیام بعد از به‌روزرسانی", "این یک پیام آزمایشی است؛ فردا دوباره بهت سر می‌زنم.", "پیام دوم؛ بعداً بهت زنگ می‌زنم.",
+            "هوا سرده", "پیام‌ها چیه؟", "تلگرام چطوره؟", "دیروز پیام دادم", "گالری عکسام قشنگه", "اینستاگرام رو دوست دارم",
+            "فردا امتحان دارم")
+        for (s in no) assertFalse(s, OutcomeContract.wantsApp(s))
+        // a real order still opens: directly, as a step of a multi-step request, as a bare app name, or as the answer to its own question
+        val yes = listOf("واتساپ رو باز کن", "پیام‌ها رو باز کن", "پیام‌ها رو باز کنی؟", "میتونی پیام‌ها رو باز کنی؟", "وارد اینستا شو",
+            "تو واتساپ به سعید پیام بده", "به سارا تو تلگرام بگو رسیدم", "تو واتساپ برای مامان بنویس دیر میام", "تو تلگرام به علی بگو دیر میام",
+            "پیام‌هامو ببین", "برو اینستاگرام", "open Telegram", "تلگرام رو اجرا کن", "آره", "بله", "باشه", "حتماً", "ok")
+        for (s in yes) assertTrue(s, OutcomeContract.wantsApp(s))
+        // the answer to «باز کنم؟» arrives as a second line of the task text (AgentRunner.taskText) — the guard reads both
+        assertTrue(OutcomeContract.wantsApp("پیام بعد از به‌روزرسانی\nآره"))
+        assertFalse(OutcomeContract.wantsApp("پیام بعد از به‌روزرسانی\nنمی‌دونم"))
+        // a bare app name is the request itself («تلگرام»، «گالری»، «تنظیمات»)
+        assertTrue(OutcomeContract.namesApp("تلگرام", "تلگرام", "Telegram"))
+        assertTrue(OutcomeContract.namesApp("گالری", "گالری", "Photos"))
+        assertFalse(OutcomeContract.namesApp("پیام بعد از به‌روزرسانی", "پیام‌ها", "Messages"))
+        // wiring: the guard sits in the one open_app path, before the app is launched, and reads the whole task's words
+        val root = listOf("src/main/java/ir/dastyar/agent", "app/src/main/java/ir/dastyar/agent").map { java.io.File(it) }.firstOrNull { it.isDirectory }
+        assertTrue("source dir not found", root != null)
+        val x = java.io.File(root!!, "ActionExecutor.kt").readText()
+        assertTrue(x.contains("!OutcomeContract.wantsApp(req)") && x.contains("OutcomeContract.namesApp(req, name, label)"))
+        assertTrue(x.contains("val req = service.taskText()"))
         assertTrue(x.indexOf("!OutcomeContract.wantsApp(req)") < x.indexOf("service.startActivity(launch)"))
+        val svc = java.io.File(root, "AgentService.kt").readText()
+        assertTrue(svc.contains("fun taskText(): String"))
     }
 
     // ───────────────────────── wiring (sources): one decision point, helpers outside runInner

@@ -1539,6 +1539,9 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
     /** 2.32.48 §147: the task's own words (first request + the answers that continue it) for the claim check and the honest reply */
     private fun goalRequestText(): String = listOfNotNull(taskRequest, service.currentRequest).filter { it.isNotBlank() }.distinct().joinToString("\n")
 
+    /** 2.32.49 §148: the task's own words (original request + a later answer) for the tool guards, e.g. open_app's I-02 check */
+    internal fun taskText(): String = try { goalRequestText() } catch (_: Throwable) { service.currentRequest }
+
     private suspend fun goalFinish(call: FunctionCall, claimed: Boolean, results: MutableList<Pair<FunctionCall, String>>, memOn: Boolean, request: String): Int {
         val claimText = call.args.optString("message") + " " + call.args.optString("speech")
         // §148: the §148 rows are judged when the reply claims a result, or when success is claimed after phone actions (unless the

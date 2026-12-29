@@ -183,8 +183,21 @@ object OutcomeContract {
      * پیام بده») or an explicit open/look verb. A statement that merely names an app («پیام بعد از به‌روزرسانی», run 52411893143
      * API 30 upgrade) is not an order: opening Messages for it is a blind action, and the answer is words or one short question.
      */
-    private val openVerb = Regex(" (بازش|باز کن|بازش کن|بازشو|برو|بریم|ببین|ببینم|نشونم|نشون|نشان|سر بزن|open|launch|show)( |$)")
-    fun wantsApp(raw: String): Boolean = isOrder(raw) || openVerb.containsMatchIn(n(raw))
+    private val openVerb = Regex(" (بازش|باز کن|بازکن|باز کنی|بازش کن|بازش کنی|بازشو|برو|بریم|ببین|ببینم|نشونم|نشون|نشان|سر بزن|وارد|شو|اجرا کن|بیار|open|launch|show)( |$)")
+    /** a task verb that needs the app (send/write/play/search/…): «به سارا تو تلگرام بگو رسیدم»، «تو واتساپ برای مامان بنویس» */
+    private val taskVerb = Regex(" (بفرست|بفرستش|بگو|بگم|بگید|بنویس|بنویسم|بنویسید|بخون|پخش|بذار|بزار|بنداز|بگیر|بساز|پاک|حذف|ذخیره|دانلود|نصب|ارسال|سرچ|جستجو|send|write|play|search|delete|save|install)( |$)")
+    /** an answer to a question the app just asked («باز کنم؟» → «آره»); the task text carries the original request too */
+    private val yes = setOf("اره", "آره", "بله", "باشه", "حتما", "حتماً", "اوکی", "بلی", "درسته", "yes", "ok", "yep", "sure")
+    fun isYes(raw: String): Boolean {
+        val w = n(raw).trim().split(' ').filter { it.isNotBlank() }
+        return w.size <= 3 && w.lastOrNull() in yes
+    }
+    fun wantsApp(raw: String): Boolean = raw.lines().any { l -> isYes(l) || isOrder(l) || openVerb.containsMatchIn(n(l)) || taskVerb.containsMatchIn(n(l)) }
+    /** the request is just the app's own name («تلگرام»، «گالری») */
+    fun namesApp(raw: String, vararg names: String): Boolean {
+        val t = n(raw).trim().trim('.', '!', '؟', '?')
+        return names.any { it.isNotBlank() && t == n(it).trim() }
+    }
 
     // ───────────────────────────── reading the request
 
