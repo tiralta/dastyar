@@ -227,7 +227,10 @@ object OutcomeContract {
 
     fun of(request: String, goals: GoalGate.Goals): Contract {
         val clauses = ArrayList<Clause>()
-        goals.required.forEach { g -> clauses.add(Clause(Type.valueOf(g.name))) }
+        // 2.32.49 §148 CR-20261229-02: a SEND clause is owed only when the words are a send request/order (or a yes to one). A statement that
+        // merely holds the noun «پیام» («پیام بعد از به‌روزرسانی», run 52568083160 API 34) owes nothing: no RETRY loop, no «انجام نشد.».
+        val sendOwed = request.isBlank() || wantsSend(request) || GoalGate.Goal.SEND in goals.negated
+        goals.required.forEach { g -> if (g != GoalGate.Goal.SEND || sendOwed) clauses.add(Clause(Type.valueOf(g.name))) }
         if (GoalGate.Goal.OPEN_ONLY in goals.wanted) clauses.add(Clause(Type.OPEN_ONLY))
         if (request.isBlank()) return Contract(request, goals, clauses)
         val q = isQuestion(request)

@@ -393,6 +393,12 @@ class Policy23249Test {
         for (s in listOf("به سارا پیام بده", "برای مامان بنویس دیر میام", "به علی بگو رسیدم", "اینو بفرست", "آره", "بله")) assertTrue(s, OutcomeContract.wantsSend(s))
     }
 
+    // CR-20261229-02: a plain statement owes no SEND clause (run 52568083160 API 34: contract=SEND unmet → RETRY → «انجام نشد.»)
+    @Test fun statement_owes_no_send_clause() {
+        for (s in listOf("پیام بعد از به‌روزرسانی", "پیام دوم؛ بعداً بهت زنگ می‌زنم.", "پیام دادم")) assertTrue(s, OutcomeContract.of(s).clauses.none { it.type == OutcomeContract.Type.SEND })
+        for (s in listOf("به سارا پیام بده", "اینو بفرست")) assertTrue(s, OutcomeContract.of(s).clauses.any { it.type == OutcomeContract.Type.SEND })
+    }
+
     // ───────────────────────── CR-20261229-01 / TS-20261229-01: one general command-vs-statement classifier (≥ 30 polite/indirect rows)
 
     @Test fun command_vs_statement_table() {
