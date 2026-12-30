@@ -69,7 +69,21 @@ class Policy23250Test {
         assertFalse("the faithful model itself never waits", MainSpeakerRoute.mustWait(f31, true, listOf(f31, f35)))
         assertFalse("single voice: first answer wins as before", MainSpeakerRoute.mustWait(f35, false, listOf(f31, f35)))
         assertFalse("no faithful model in the request: nothing to wait for", MainSpeakerRoute.mustWait(f35, true, listOf(f35, lat)))
-        assertTrue("grace is bounded (≤ 3 s)", MainSpeakerRoute.GRACE_MS in 1000L..3000L)
+        assertTrue("grace is bounded (≤ 8 s)", MainSpeakerRoute.GRACE_MS in 1000L..8000L)
+    }
+
+    @Test fun grace_waits_for_the_slow_faithful_model_but_stays_inside_the_deadline() {
+        val limit = SttPolicy.deadlineMs(3777)
+        // API 30 §109 failure: other model answered 5.3 s after start, faithful one still running ⇒ it is still waited for
+        assertTrue(MainSpeakerRoute.graceMs(5300, limit) >= 3000L)
+        assertEquals(MainSpeakerRoute.GRACE_MS, MainSpeakerRoute.graceMs(2000, limit))
+        // never past the request deadline minus 1.5 s; never negative
+        for (e in listOf(0L, 1000L, 4000L, 8000L, 9000L, limit - 1500, limit, limit + 5000)) {
+            val g = MainSpeakerRoute.graceMs(e, limit)
+            assertTrue(g in 0L..MainSpeakerRoute.GRACE_MS)
+            assertTrue(e + g <= maxOf(e, limit - 1500))
+        }
+        assertEquals(0L, MainSpeakerRoute.graceMs(limit, limit))
     }
 
     @Test fun backup_is_not_a_repeat_of_the_plan() {
@@ -96,6 +110,7 @@ class Policy23250Test {
         assertTrue("faithful failures release the wait", g.contains("faithfulGone.complete(Unit)"))
         assertTrue("second opinion", g.contains("MainSpeakerRoute.secondModel("))
         assertTrue("diag line for CI", g.contains("other voices (§149): main-speaker model first"))
+        assertTrue("wait is bounded by the request deadline", g.contains("MainSpeakerRoute.graceMs(System.currentTimeMillis() - tStart, SttPolicy.deadlineMs(audioMs))"))
         val a = src("AgentService.kt")
         assertTrue("the §109 flag still reaches the STT request", a.contains("otherVoices = heard.otherVoices"))
     }

@@ -687,9 +687,9 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
                         SttLatency.stt.record(m, System.currentTimeMillis() - t0, audioMs)
                         if (MainSpeakerRoute.mustWait(m, otherVoices, all)) {
                             // 2.32.50 §149: جواب مدل دیگر روی صدای چند نفر منتظر مدل وفادار می‌ماند (تا GRACE_MS یا شکست آن)
-                            val failed = withTimeoutOrNull(MainSpeakerRoute.GRACE_MS) { faithfulGone.await() } != null
+                            val failed = withTimeoutOrNull(MainSpeakerRoute.graceMs(System.currentTimeMillis() - tStart, SttPolicy.deadlineMs(audioMs))) { faithfulGone.await() } != null
                             if (done.isCompleted) return@launch
-                            try { AudioDiag.log("stt", "other voices (§149): $m answered first; ${if (failed) "main-speaker model failed" else "no main-speaker answer in ${MainSpeakerRoute.GRACE_MS}ms"} → its text is used") } catch (_: Throwable) {}
+                            try { AudioDiag.log("stt", "other voices (§149): $m answered first; ${if (failed) "main-speaker model failed" else "no main-speaker answer in time"} → its text is used") } catch (_: Throwable) {}
                         }
                         if (done.complete(t)) {
                             lastSttPath = "gemini:$m" + if (i > 0) "+hedge(${hedgeAfter}ms)" else ""

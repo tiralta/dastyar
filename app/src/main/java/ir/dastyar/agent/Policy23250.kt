@@ -22,7 +22,15 @@ object MainSpeakerRoute {
     val FAITHFUL: Set<String> = setOf("gemini-3.1-flash-lite")
 
     /** How long a non-faithful model's answer on a multi-voice capture waits for the faithful model (it is used after that). */
-    const val GRACE_MS = 2500L
+    const val GRACE_MS = 6000L
+
+    /**
+     * Wait left for the faithful model once another model has answered, [elapsedMs] after the request started and under the request's
+     * overall [limitMs]. 2.32.51: gate 52719086071 (API 30, 13:40) measured gemini-3.1-flash-lite still silent 5.3 s after its request
+     * (hedge at 2.0 s, the other model answered at 5.3 s), so 2.5 s of grace gave the wrong voice's text; the wait is now up to [GRACE_MS]
+     * but always leaves 1.5 s before the request's own deadline so the turn never ends in «no answer».
+     */
+    fun graceMs(elapsedMs: Long, limitMs: Long): Long = (limitMs - elapsedMs - 1500L).coerceIn(0L, GRACE_MS)
 
     fun faithful(model: String): Boolean = model.removePrefix("gemini:").substringBefore('+').trim() in FAITHFUL
 
