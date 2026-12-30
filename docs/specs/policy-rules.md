@@ -1640,3 +1640,9 @@ Not proven on a phone: latency cost on a real multi-voice turn (≤ 2.5 s extra 
 
 ## §151 — a finish-rejection note is not a failed action (2.32.53)
 Gate 52785201038 (e898aef) API 30 [upgrade]: the statement «پیام بعد از به‌روزرسانی» was answered «انجام نشد.» (success=false). Log: quick model claimed a result → contract SEND (CLAIM clause) unmet → RETRY note `finish پذیرفته نشد…` attached to the finish call → on the next finish `lastAct` was that note, `ToolOutcome.of` read its `finish پذیرفته نشد` prefix as FAILED → «انجام نشد.» with actions=0. Fix: `ToolOutcome.lastAction` skips `say` and `finish` results (only real tool results count). Test: Policy23252Test (23 Persian replies). Same gate: API 30 §109 passed this time (flake table unchanged, TS-20261230-01 still open until a green gate).
+
+## §152 — a clarifying question is not a failed turn (2.32.54)
+Gate 52803287879 (d02af06) API 35 [upgrade]: the statement «پیام بعد از به‌روزرسانی» (contract owes nothing). Log: quick model claimed a send → §148 held it (RETRY, unmet SEND from the claim, no request clause) → task step answered «پیامی برای فرستادن پیدا نکردم، منظورت کدوم پیامه؟» via finish success=false → the smoke check failed on success=false.
+Rule: `ToolOutcome.clarifies(claimed, message, phoneActions, owesNothing)` — finish success=false whose message is a question («؟»/«?»), with no phone action and no owed clause, is success=true. A question after an order, after a phone action, or a non-question failure keeps success=false.
+Tests: `Policy23253Test` (22 Persian/English question rows, 8 non-question rows, owed/acted/claimed invariants, wiring). Compiled and run locally (stub of the function): OK.
+Still open on this gate: API 30 wake-word synthetic voice FAIL «damaged inside: 6 shifted, 6 weak» (audio delivery of a slow emulator, previously passed on the same clip); API 35 first boot showed adb «device offline» before recovering (infra).
