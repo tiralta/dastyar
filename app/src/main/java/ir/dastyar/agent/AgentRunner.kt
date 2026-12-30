@@ -870,10 +870,14 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
                         // همان جمله‌ای که say همین الان گفت دوباره گفته نشود (فقط نوشته می‌شود)
                         val repeat = spoken.alreadySaid(sp.ifBlank { msg }) || spoken.alreadySaid(msg)
                         if (repeat) service.speaker.log("finish: same as say → not spoken twice")
-                        memEnd(memOn, msg, success = claimed, args = call.args)
+                        // 2.32.54 §152: a clarifying question after a statement that owed nothing is not a failed turn
+                        val clarified = ToolOutcome.clarifies(claimed, msg, phoneActions, taskContract.clauses.isEmpty())
+                        val okTurn = claimed || clarified
+                        if (clarified) AudioDiag.log("turn", "finish success=false is a clarifying question on a request that owed nothing → success=true (§152)")
+                        memEnd(memOn, msg, success = okTurn, args = call.args)
                         // ۲.۳۲.۸ قانون ۵ (QuickSpeech): جواب گفتاری مسیر سریع کوتاه؛ متن کامل همان‌طور نوشته/نمایش داده می‌شود
                         val spQ = if (quick) QuickSpeech.fit(sp.ifBlank { msg }).also { f -> f.why?.let { AudioDiag.log("turn", "quick speech shortened ($it): «${TurnText.clip(f.text)}»") } }.text else sp
-                        service.onReply(msg, spQ, speak = !repeat, success = claimed, tone = Tone.of(call.args.optString("tone")), userText = request)
+                        service.onReply(msg, spQ, speak = !repeat, success = okTurn, tone = Tone.of(call.args.optString("tone")), userText = request)
                         return
                     }
                     "ask_user" -> {
