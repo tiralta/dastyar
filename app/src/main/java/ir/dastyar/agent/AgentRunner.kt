@@ -821,7 +821,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
                         val claimed = call.args.optBoolean("success", true)
                         val evidence = call.args.optString("evidence")
                         val recent = lastCalls.map { it.second } + results.map { it.second }
-                        val lastAct = (results.filter { it.first.name != "say" }.lastOrNull() ?: lastCalls.filter { it.first.name != "say" }.lastOrNull())?.second ?: ""
+                        val lastAct = ToolOutcome.lastAction(results.map { it.first.name to it.second }, lastCalls.map { it.first.name to it.second })
                         val verdict = FinishGate.check(claimed, evidence, state.description, recent, phoneActions, finishRejects, lastAct.startsWith(FinishGate.VERIFIED))
                         // ۲.۳۲.۲۹ §118 (GoalGate): پایان موفق فقط با شاهدِ هر هدفی که کاربر خواسته؛ باز کردن صفحه/اپ دانلود، پخش یا ارسال نیست.
                         // بار اول: به مدل گفته می‌شود چه مانده؛ بار دوم: جواب صادق «انجام نشد» (هرگز ادعای موفقیت)
