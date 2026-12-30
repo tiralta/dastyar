@@ -1,4 +1,4 @@
-# Velora 2.32.8 (vc98): fixes from the 2.32.7 device log (SM-A266B, Android 17, 19:20–19:23)
+# Tiralta 2.32.8 (vc98): fixes from the 2.32.7 device log (SM-A266B, Android 17, 19:20–19:23)
 
 Status (2026-12-20, Tehran): same branch `hark-2.32.7`, PR #21 → `main`. **Not tested on the phone.** Not merged — merge only with the owner's
 explicit approval. Rules: `docs/specs/policy-rules.md` (§1 rows added, §5 new, §6 self-echo). Tests: `Policy2328Test` (table-driven) +
@@ -6,12 +6,12 @@ updated `Policy2327Test`. Evidence: `docs/specs/evidence/device-2.32.7-audio-dia
 
 ## خلاصه‌ی فارسی
 - **B (اثبات‌شده):** قطع کاذب ۱۹:۲۱:۰۴ دو علت داشت: (۱) تأخیر پژواک ۱۲۸ میلی‌ثانیه دیرتر از مُهرها بود و تا ۲ ثانیه بعد اندازه گرفته نشد؛ پنجره‌ی
-  تشخیص صدای کاربر فقط ۶ بلوک بعد از مُهرها را می‌دید ⇒ صدای خود ولورا «صدای کاربر» شد. حالا تا قفل تأخیر، پنجره‌ی پهن (۳۸۴ میلی‌ثانیه).
+  تشخیص صدای کاربر فقط ۶ بلوک بعد از مُهرها را می‌دید ⇒ صدای خود تیرالتا «صدای کاربر» شد. حالا تا قفل تأخیر، پنجره‌ی پهن (۳۸۴ میلی‌ثانیه).
   (۲) «voice stopped at 78%» دروغ بود: ماشین حالت گفت‌وگوی هم‌زمان حالت لحظه‌ی باز شدن میکروفون (وسط کار، ساکت) را داشت، پس TTS قطع نشد و ۸ ثانیه
-  صدای خود ولورا ضبط و رونویسی شد. حالا حالت لحظه‌ی تصمیم. و قانون پژواک (SelfEcho) پیش از هر قانون دیگر (دروازه‌ی صدا) و برای رونویسی بلند ۶۰٪.
+  صدای خود تیرالتا ضبط و رونویسی شد. حالا حالت لحظه‌ی تصمیم. و قانون پژواک (SelfEcho) پیش از هر قانون دیگر (دروازه‌ی صدا) و برای رونویسی بلند ۶۰٪.
 - **C (اثبات‌شده):** امتیاز VERIFIED 0.50 در ۱۹:۲۲:۲۸ روی صدای تمیز (پخش مکث بود) به‌خاطر پرچم کل گفت‌وگو (`mediaFollowUp`) «آلوده» شد. حالا آلودگی
   فقط از همین ضبط (`ClipAudit`). «سارا»ی تنها وسط گفت‌وگو دیگر از دروازه نمی‌گذرد (چیزی اجرا نمی‌کند) و فرصت «دوباره بگو» را نمی‌سوزاند. امتیاز
-  پذیرش روی صدایی که فقط آهنگ خود ولورا در آن است پذیرفته است (آهنگ شباهت را فقط کم می‌کند).
+  پذیرش روی صدایی که فقط آهنگ خود تیرالتا در آن است پذیرفته است (آهنگ شباهت را فقط کم می‌کند).
 - **A (بخشی اثبات‌شده، بخشی فرضیه):** دو مورد از سه «رد» صاحب گوشی نتیجه‌ی B و C بود (فرصت «دوباره بگو» سوخت). امتیازهای پایین 0.14 و 0.30
   **اثبات نمی‌کنند** که صدا مال صاحب گوشی بود: 0.14 روی ۱٫۱ ثانیه‌ی تمیز در محدوده‌ی «صدای دیگر» سنجش CAM++ است و باند پایینش ۸ dB با هر چهار
   نوبت تأییدشده‌ی صاحب گوشی فرق دارد. آستانه پایین آورده نشد. تازه: اسم بیدارباش جدا سنجیده می‌شود و اگر VERIFIED بود دستور کوتاهِ اول (≥ مرز رد)
@@ -27,7 +27,7 @@ Owner turns in the log (accept 0.45, reject 0.33, enrolment LOO 0.85±0.04 → a
 |---|---|---|---|---|---|---|
 | 19:20:45 | «حسین بخیر» | 34 | 0.16 | −0.9 dB | REPEAT | 340 ms voiced at −41 dBFS (gain +18 dB), SNR 3.9 — too little speech |
 | 19:20:56 | «چیکار دیگه انجام میدی» | 95 | 0.63 | −14.0 | OWNER | |
-| 19:21:16 | (Velora's own reply, 8.4 s) | 0 | — | −30.3 | REPEAT | self-echo (B) — **used up the one re-ask** |
+| 19:21:16 | (Tiralta's own reply, 8.4 s) | 0 | — | −30.3 | REPEAT | self-echo (B) — **used up the one re-ask** |
 | 19:21:29 | «آهنگ بذار» | 108 | 0.14 | −21.8 | IGNORE | unsure + `retried` (because of 19:21:16) |
 | 19:21:38 | «چه کار دیگه‌ای می‌تونی بکنی؟» | 89 | 0.46 | −9.1 | OWNER | |
 | 19:21:59 | «سارا آهنگ بذار» | 99 | 0.47 | −13.8 | OWNER | |
@@ -60,17 +60,17 @@ Rows: `Policy2328Test.gate_2328RuleTable` (log cases 19:20:45, 19:21:29 before/a
 `gate_unsureIsStillNeverAnActionOwner`.
 
 ## B. Self-echo barge-in (speaker) — proven
-Evidence: 19:20:56 `[duplex] mic open while working (task=true)` (Velora silent); 19:20:59.6 reply starts; 19:21:04.634 `candidate confirmed …
+Evidence: 19:20:56 `[duplex] mic open while working (task=true)` (Tiralta silent); 19:20:59.6 reply starts; 19:21:04.634 `candidate confirmed …
 mode=feature nearEnd=true … ERLE=1.9dB`; decision line `TTS AEC … delay=0.0ms … warm=false`; 19:21:06.503 `AEC delay locked at 128.1 ms`
 (2 s **after** the decision); 19:21:12.598 `live … 588480 bytes in 12941ms` (= the full reply, same size as the uninterrupted 19:21:52 reply);
-interrupt capture 8000 ms with 7540 ms voiced; 19:21:16 transcript = the later part of Velora's own reply.
+interrupt capture 8000 ms with 7540 ms voiced; 19:21:16 transcript = the later part of Tiralta's own reply.
 
 Causes (proven in code + log numbers):
 1. `NearEndDetector` predicted the echo from the reference `lag … lag+6` blocks after the timestamp position (≤ 128 ms incl. the 32 ms margin).
-   The real echo came 128 ms later than the timestamps (≈ 160 ms) ⇒ outside the window ⇒ Velora's own voice exceeded the "predicted echo" in
+   The real echo came 128 ms later than the timestamps (≈ 160 ms) ⇒ outside the window ⇒ Tiralta's own voice exceeded the "predicted echo" in
    several bands ⇒ `nearEnd=true` ⇒ FEATURE-mode barge-in.
-2. `DuplexMachine` kept the state from when the mic opened (WORKING, not speaking). `confirmed()` therefore returned NONE, not STOP_TTS: Velora
-   was **not** stopped, yet the log said "voice stopped at 78%". The capture recorded 8 s of Velora's own voice.
+2. `DuplexMachine` kept the state from when the mic opened (WORKING, not speaking). `confirmed()` therefore returned NONE, not STOP_TTS: Tiralta
+   was **not** stopped, yet the log said "voice stopped at 78%". The capture recorded 8 s of Tiralta's own voice.
 3. `SelfEcho` ran after the owner gate, so the gate's DIRTY ⇒ REPEAT came first; and its 80 % in-order share missed a long, imperfect echo
    transcript (≈ 70 %).
 
@@ -81,7 +81,7 @@ Fixes (decision points):
   34.8 % (narrow, 2.32.7) → 3.9 % (wide); user speech still detected in 58.8 % of blocks (aligned: 66.7 %).
 - `DuplexMachine.onset/confirmed(now, speakingNow)`: the live speaking state at the decision; the log says "voice NOT stopped" when it was not.
 - **One self-echo rule before everything** (`SelfEcho.isEcho(transcript, spokenAtBarge, lastReply)`, called right after STT for any clip recorded
-  while Velora spoke, and in `decideDuringTask`): ≥ 8 words ⇒ 60 % in order, 3–7 words ⇒ 80 % (unchanged), tokens equal across ZWNJ/suffix
+  while Tiralta spoke, and in `decideDuringTask`): ≥ 8 words ⇒ 60 % in order, 3–7 words ⇒ 80 % (unchanged), tokens equal across ZWNJ/suffix
   («برنامه ها» = «برنامه‌ها»). Dropped silently, no re-ask, the cut reply is replayed (2.32.6 behaviour).
 - Not changed: ERLE itself (own NLMS 2–8 dB on this speaker). Hypothesis: with the delay unknown the NLMS also converges late; a delay seed from
   the last lock (`AecMemory.keepCorrection` dropped 128 ms because ERLE was low) is a candidate for the next version.
@@ -98,19 +98,19 @@ Causes (proven in code): `unreliable = mediaFollowUp && ERLE unknown/low` — a 
 and `ERLE = NaN` because nothing was playing; and the bare name used up the re-ask.
 
 Fixes:
-- Contamination comes only from **this** capture (`ClipAudit.forTurn(bytes, bargeIn, ownAudioMs, otherAudio)`): Velora's speech, Velora's own
+- Contamination comes only from **this** capture (`ClipAudit.forTurn(bytes, bargeIn, ownAudioMs, otherAudio)`): Tiralta's speech, Tiralta's own
   music (partial/whole), another app's audible playback without a reference (new `Result.otherAudio`). The session flag is gone.
-- A clip contaminated only by Velora's own player is also scored as a whole; a **VERIFIED** whole-clip score counts (`Input.ownPlaybackOnly`),
-  anything lower stays DIRTY (re-ask, never "other voice"). Reasoning: Velora's own music is not the owner's voice and lowers similarity; it cannot
+- A clip contaminated only by Tiralta's own player is also scored as a whole; a **VERIFIED** whole-clip score counts (`Input.ownPlaybackOnly`),
+  anything lower stays DIRTY (re-ask, never "other voice"). Reasoning: Tiralta's own music is not the owner's voice and lowers similarity; it cannot
   lift a stranger above accept (2.32.2 log: name+music 0.09). Not proven on the phone.
 - Name-only turns mid-session are not gated (nothing to execute) ⇒ «جانم؟» and listen; the next command is gated.
-- 19:22:44 (IGNORE "other voice" 0.30, 9.6 s after a wake under playback): **not** Velora's music — the player was paused 35 ms before the hit was
+- 19:22:44 (IGNORE "other voice" 0.30, 9.6 s after a wake under playback): **not** Tiralta's music — the player was paused 35 ms before the hit was
   logged and the scored part starts 1400 ms into the clip (`clip audit … scored 1400ms later`). The capture ran 8.5 s with a 300 threshold
   (long-term floor 198) and 4.4 s "voiced", so it very likely contains more than the command (another voice/TV/room sound) — hypothesis. With the
   mixed-clip row such a clip is now a re-ask, not silence.
-- Media commands over Velora's own playback: the pause after 400 ms of speech leaves the rest of the command clean, so «سارا آهنگ بعدی» is scored on
+- Media commands over Tiralta's own playback: the pause after 400 ms of speech leaves the rest of the command clean, so «سارا آهنگ بعدی» is scored on
   the clean part; a one-word command said entirely over the music gets one re-ask (music stays paused) and the clean repeat passes. **Owner
-  decision (not done):** whether media control of Velora's own player may run without a voice check (a guest is already allowed to do it).
+  decision (not done):** whether media control of Tiralta's own player may run without a voice check (a guest is already allowed to do it).
 
 Tests: `clipAudit_perTurnTable`, gate rows, `nameOnlyTurnTable`.
 
@@ -153,7 +153,7 @@ The full answer is still shown in the chat. Test: `quickSpeech_table` (19:20:59 
 ## Untested on the device
 Everything above, in particular: barge-in on the speaker with the wide window (fewer false cuts expected; real interrupts may need ~0.1–0.3 s more
 evidence until the delay locks), TTS actually stopping when the reply started after the mic opened, the self-echo rule on real transcripts, the wake
-name check (how often the bare name scores VERIFIED), mixed-clip halves, whole-clip score over Velora's music, greeting/re-ask latency, QuickSpeech
+name check (how often the bare name scores VERIFIED), mixed-clip halves, whole-clip score over Tiralta's music, greeting/re-ask latency, QuickSpeech
 on real model replies, ICU regexes on the phone (sandbox libicu: 284 source + 102 inventory patterns, 0 bad).
 
 ## Phone test steps
@@ -162,8 +162,8 @@ on real model replies, ICU regexes on the phone (sandbox libicu: 284 source + 10
    `wake name check: … owner's name verified`.
 3. Owner: «سارا» then a one-word command («بعدی» while music plays, or «آره» after a question) ⇒ accepted if the name was verified.
 4. Owner asks «چیکار می‌تونی بکنی؟» ⇒ short spoken answer (≤ 14 words, list cut); full text on screen. Let it finish without talking ⇒ no
-   `user speech confirmed`; if a false cut appears, the log must show `voice stopped` **and** Velora must actually stop.
-5. Talk over a long answer ⇒ Velora stops at once and answers you.
+   `user speech confirmed`; if a false cut appears, the log must show `voice stopped` **and** Tiralta must actually stop.
+5. Talk over a long answer ⇒ Tiralta stops at once and answers you.
 6. Music: «سارا آهنگ بذار»; during the music «سارا» ⇒ «جانم؟» (not «صدات رو نشناختم»); «آهنگ بعدی» ⇒ next song. Also in one breath:
    «سارا آهنگ بعدی». Then «قطع کن».
 7. **Second person:** after the owner's «سارا»/«جانم؟», a second person says a command ⇒ silence or once «صدات رو درست نشناختم…», then silence.

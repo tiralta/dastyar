@@ -1,4 +1,4 @@
-# Velora 2.32.5 (vc95): fixes from the 2.32.4 device log, root-cause audit of existing natural-talk features, personality-spec gaps
+# Tiralta 2.32.5 (vc95): fixes from the 2.32.4 device log, root-cause audit of existing natural-talk features, personality-spec gaps
 
 Source: the owner's SM-A266B (Android 17, SDK 37), 2026-12-20 15:54–16:01, full «عیب‌یابی صدا» and the short app log
 (copies without secrets: `docs/specs/evidence/device-2.32.4-audio-diag.txt`, `device-2.32.4-app-log.txt`; the old 12:21 crash:
@@ -11,7 +11,7 @@ Tests: `app/src/test/java/ir/dastyar/agent/Device2325Test.kt` (+ all earlier tes
 - «سارا + دستور» در یک نفس: پیش‌صدا دیگر به ۱٫۵ ثانیه بریده نمی‌شود (تا شروع اسم/جمله)، و اگر رونویسی ابری اولِ دستورِ Vosk را
   نداشت دیگر اجرا نمی‌شود: یک بار کل صدا دوباره رونویسی، وگرنه فقط فرمان سریع پخش، وگرنه یک سؤال کوتاه.
 - بیدارباش بی دستور (رونویسی خالی/خطا/لغو) مثل «اسم تنها»: «جانم؟» ذخیره‌شده و ۸ ثانیه گوش دادن؛ هر بستن گفت‌وگو حالا علتش را ثبت می‌کند.
-- آهنگ خود ولورا با پژواک خودش مکث نمی‌شود: آستانه‌ی بالاتر تا AEC واقعاً آماده شود و مکث فقط بعد از ۴۰۰ میلی‌ثانیه شواهد گفتار.
+- آهنگ خود تیرالتا با پژواک خودش مکث نمی‌شود: آستانه‌ی بالاتر تا AEC واقعاً آماده شود و مکث فقط بعد از ۴۰۰ میلی‌ثانیه شواهد گفتار.
 - درخواست دوم رونویسی/جواب از زمان‌های واقعی اخیر (ذخیره‌شده) و نه ۱٫۵/۲٫۵ ثانیه‌ی ثابت ⇒ فراخوانی کمتر.
 - ساختن صدای سلام‌ها وقتی بیدارباش شروع شد عقب می‌افتد؛ سلامِ «باز کاری با … داری؟» دیگر بله/نه نیست و «ببین گوش بده» «آره» حساب نمی‌شود.
 - بازبینی ریشه‌ای: «نه » در «خونه/می‌تونه» اصلاح حافظه حساب می‌شد (فراخوانی اضافه)، «را » در «سارا» رسمی، «فوت» در «فوتبال» غم،
@@ -100,7 +100,7 @@ Traced in code, path by path. «wired» = reaches every reply path that should u
 | `NaturalTalk.promptBlock` | verified OK: both system prompts (task + quick) when natural on and language fa | — | — | `moodHint_retract_andPromptRules` | code |
 | «گفت‌وگوی طبیعی» switch | verified OK: `SettingsActivity "ai.natural" → prefs.naturalTalk`, read at use time everywhere | — | — | — | log `settings naturalTalk=` when toggled |
 | `LiveTranscript` | verified OK, display-only | — | — | — | log `live transcript ready in 687–990ms` |
-| Context-greeting / reply-question yes/no path | partially | the generic `ReplyQuestion` path still uses `yesNoVerdict` (a command after Velora's own yes/no question may still be read as «yes»; the model gets a hint, not an action) | not changed in this build | — | — |
+| Context-greeting / reply-question yes/no path | partially | the generic `ReplyQuestion` path still uses `yesNoVerdict` (a command after Tiralta's own yes/no question may still be read as «yes»; the model gets a hint, not an action) | not changed in this build | — | — |
 
 ## 7. Personality / voice spec gaps (behind «گفت‌وگوی طبیعی»; provider-neutral, all in `Natural.kt`)
 - Moods: + ANXIETY, TIRED, FRUSTRATION, CONFUSION, EXCITEMENT, RELIEF, CURIOSITY, DISAPPOINTMENT with colloquial cues. `UserMood.read` scores cues,
@@ -133,9 +133,9 @@ Traced in code, path by path. «wired» = reaches every reply path that should u
    transcript lacks the start: `second-stage: transcript lacks the start … → re-transcribing` and `recover → …`; never a half command.
 3. Say «سارا» then nothing (or a cough): expect «جانم؟» and listening, never silence. Look for `session: ended …` lines; if a wake ever ends
    silently again, send the log (`ended without any reply` + `endVoiceSession … from …`).
-4. Play a song via Velora, stay quiet during the follow-up window: the song must not pause (`own playback NOT paused` / no `paused for
+4. Play a song via Tiralta, stay quiet during the follow-up window: the song must not pause (`own playback NOT paused` / no `paused for
    listening`). Then say «بعدی» or «قطعش کن» over the music: it must still work.
-5. Use Velora for several turns; `stt: hedge after ~2.8–4.2s (adaptive…)`, far fewer `second request`/`hedged` lines; compare «calls today».
+5. Use Tiralta for several turns; `stt: hedge after ~2.8–4.2s (adaptive…)`, far fewer `second request`/`hedged` lines; compare «calls today».
 6. After a song/person greeting, say a command («ببین گوش بده …»): log `context greeting answer verdict=none (new request)`.
 7. Natural talk: say «خیلی خسته‌ام، فقط بگو ساعت چنده» (short, soft reply; `mood: read tired`), «استرس دارم» (reassuring), a joke with «خخخخخ»
    (laugh, `tone amused laugh=…`), «حالم بده» (no laugh), «نه نه گوش بده منظورم این نبود» after a wrong answer, «۲ و ۲ می‌شه ۵ دیگه؟» (polite correction).

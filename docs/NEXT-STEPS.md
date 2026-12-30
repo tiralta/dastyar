@@ -16,7 +16,7 @@ API 34 ✅ on the one rerun of failed jobs (attempt 1 = emulator mic gave only d
 (sha256 407bc5f2…74db).
 2.32.46 (§144/§145, run 51767519351, all green) is in HANDOFF §20. Next rule number §147.
 Next (phone):
-1. «این ویدیو رو با CapCut ادیت کن» without picking a file: Velora finds the newest video itself and imports it (share / EDIT intent or the
+1. «این ویدیو رو با CapCut ادیت کن» without picking a file: Tiralta finds the newest video itself and imports it (share / EDIT intent or the
    editor's New project); Export must be refused until a Split/Music step was used; the saved file must differ from the source, else the
    honest «ویدیو رو ویرایش نکردم…» line and a hamzad-reports `edit` problem report.
 2. Bystanders: leave a conversation / TV running 10 min near the phone — no «صداتو نشناختم» unless the name was said (≤ 1 per 90 s).
@@ -31,7 +31,7 @@ Next (phone):
    the cut times against the beats and that nothing it decided itself was asked.
 2. Paste a YouTube CapCut tutorial link in the chat + «یاد بگیر»: steps stored (`app_memory op=show`), then «همونو انجام بده» replays it;
    note every NOT_ON_SCREEN question.
-3. Open items: share-target into Velora for links/videos; Files API upload for recordings > 14 MB; speech detection in clips.
+3. Open items: share-target into Tiralta for links/videos; Files API upload for recordings > 14 MB; speech detection in clips.
 
 **Latest: 2.32.44 (vc134) on `feat/execution-core` — §141 false wakes, §142 owner-track window on 1.5 s of sound, §135 timeline end hold**
 (`docs/HANDOFF-2.32.24.md` §18, `docs/specs/policy-rules.md` §140 correction, §141, §142, §135 addition; evidence `docs/specs/evidence/sim142/`,
@@ -53,7 +53,7 @@ API 30 §109 flake; CI run 51531892552 (e2d8d60): API 34 ✅ (§109 PASS) 35 ✅
 STT wrote the other voice) ⇒ hypothesis refuted as the §109 fix, no APK. Next: debug-only dump of the owner_bg capture on API 30 (SttDump)
 to see the app's real input; owner decides keep/revert §140. Next rule number §141.
 
-# Velora — next steps (handoff, 2026-12-24)
+# Tiralta — next steps (handoff, 2026-12-24)
 
 **Latest: 2.32.41 (vc131) on `feat/execution-core` — §134–§139 universal hands + self-learning app knowledge** (`docs/HANDOFF-2.32.24.md`
 §16, `docs/specs/policy-rules.md` §134–§139). One gesture planner/dispatcher for every app (tap/double/hold, drag along a path with speed and
@@ -66,7 +66,7 @@ model scrubs from the screenshot); CapCut's import via share intent is unverifie
 
 **Latest: 2.32.40 (vc130) on `feat/execution-core` — §131–§133 automatic problem reports** (`docs/crash-reports.md`, `docs/HANDOFF-2.32.24.md`
 §15). Run 51438520436 (21206af): API 30 ✅ 34 ✅ 35 ✅ + release ✅, CI self-test PASS and app e2e PASS on API 34 ⇒ tested APK Velora-2.32.40.
-Next rule number §134. Phone check: after a day of use look in veloratrade/hamzad-reports `reports/dastyar/`; to force one, the owner can
+Next rule number §134. Phone check: after a day of use look in tiralta/hamzad-reports `reports/dastyar/`; to force one, the owner can
 kill the app from «Developer options» while it speaks (killed) — normal swipe-away/force-stop must NOT appear. Rotate DASTYAR_REPORTS_TOKEN per version.
 
 **Latest: 2.32.39 (vc129) on branch `feat/execution-core` — start with `docs/HANDOFF-2.32.24.md` §11–§14** (execution core §118–§120; Phase 2
@@ -105,7 +105,7 @@ Before: **2.32.22 (vc112) on PR #48 — start with `docs/HANDOFF-2.32.22.md`** (
 
 ## Next (2.32.22)
 - §108 (owner-approved 2026-12-22): dead-source marks expire after 5 min (`DeadSourceExpiry`). Check the `[mic] dead-source mark expired (§108)`
-  lines and that §107 returns to «as chosen» in later checks. Device test: after another app held the mic, Velora's normal source returns within 5 min.
+  lines and that §107 returns to «as chosen» in later checks. Device test: after another app held the mic, Tiralta's normal source returns within 5 min.
 - Harness: `turn_wait.py` (reply wait capped above SttPolicy.deadlineMs, wake delivery-lag evidence); API 30 wake clip on a fresh stream.
 - Read the §106/§107 lines of the next API 30 echo / lock-ON FAIL: which playback config tripped «other playback».
 - Wake fixture: `wake_fixture` job must be green before the wake text counts. APK only when 30/34/35 green on one commit.
@@ -184,7 +184,7 @@ Read first: docs/HANDOFF-NEXT.md, docs/specs/policy-rules.md (§1–§61), skill
 ## Device test checklist for 2.32.13 (owner to run, send «کپی گزارش صدا» — the FULL diag, the short app log has no transcripts)
 2.32.12 results (app log 01:38–01:47): call with no «زنگ بزنم؟» PASS (lines 29–49) but the SIM was asked twice (31, 40) — fixed (§41); Telegram, orb, continue-offer not exercised/visible.
 See `docs/specs/device-2.32.12-fixes.md` §5 for the steps (repeat call twice, not-found contact, uninstall identity question, card-to-card name check, orb hint, offer speed).
-Still to repeat from earlier lists: other app's music + talk (no wake), name only over music, «نه، به X زنگ بزن», identity questions, Velora's own music duck, locked screen read, soft voice over own music.
+Still to repeat from earlier lists: other app's music + talk (no wake), name only over music, «نه، به X زنگ بزن», identity questions, Tiralta's own music duck, locked screen read, soft voice over own music.
 
 ## Open bugs / unproven
 - Locked-screen STT took 8.5 s (cause unproven; need diag at that moment).
@@ -205,7 +205,7 @@ Open: 1 spoken weather answer · 2 streaming STT · 3 barge-in «آره» · 4 s
 
 ## Pending decisions with owner
 - Owner lock off: no voice is measured, so §28 still asks one question for calls/messages. Keep?
-- Should Velora's own player controls («بعدی», «قطع کن») skip voice verification?
+- Should Tiralta's own player controls («بعدی», «قطع کن») skip voice verification?
 - Next latency step: streaming STT, or a gate before STT?
 - If the speaker model is missing on device: lock open or closed?
 - Calls test info: phone model / Android / carrier / Wi-Fi calling.

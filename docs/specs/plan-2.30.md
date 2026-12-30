@@ -1,4 +1,4 @@
-# Velora 2.30 — Plan: memory, natural conversation, Persian speech, expressive voice
+# Tiralta 2.30 — Plan: memory, natural conversation, Persian speech, expressive voice
 
 Sources: `docs/specs/memory-conversation-persian-speech.md` (user spec #1) and `docs/specs/expressive-voice.md` (user spec #2, 2026-12-20).
 Status: **implemented in 2.30.0 (vc 87)** the same night on the user's instruction (no separate approval round), behind the
@@ -13,7 +13,7 @@ settings switch «گفت‌وگوی طبیعی» (AI › رفتار دستیار
   گوشی خنده ندارد؛ فقط زیر و بمی و سرعتش کمی با لحن تغییر می‌کند.
 - **حافظه‌ی ساختاری:** هر مورد نوع دارد: واقعیت، ترجیح، موقت (با تاریخ انقضا)، حدس، قدیمی. اصلاح صریح کاربر («نه، اسمش سمانه‌ست»)
   نسخه‌ی قبلی را «قدیمی» می‌کند (پاک نمی‌کند تا اشتباه تکرار نشود). «همون پروژه قبلی/مثل دفعه قبل/یادت هست چی تصمیم گرفتیم؟» از
-  تاریخچه پیدا می‌شود؛ اگر نبود، ولورا وانمود نمی‌کند و فقط یک سؤال کوتاه می‌پرسد.
+  تاریخچه پیدا می‌شود؛ اگر نبود، تیرالتا وانمود نمی‌کند و فقط یک سؤال کوتاه می‌پرسد.
 - **گفت‌وگوی طبیعی:** جمله‌های کوتاه، بی «حتماً/متوجه شدم/چطور می‌تونم کمکت کنم؟»، فهم جمله‌ی نصفه و اصلاح وسط حرف، همدلی اول.
 - **تلفظ فارسی:** متن نمایش و متن گفتاری جدا هستند. متن گفتاری: ی/ک عربی ← فارسی، عدد و ساعت و درصد به حروف، واژه‌های لاتین
   (WhatsApp ← واتس‌اَپ)، قیدهای تنوین‌دار (حتما ← حتماً)، چند هم‌نگاره با قاعده‌ی زمینه (کُشتی/کِشتی، شُکر/شِکَر، کِرِم/کَرَم…)
@@ -35,8 +35,8 @@ settings switch «گفت‌وگوی طبیعی» (AI › رفتار دستیار
 | prompt rules | `NaturalTalk.promptBlock()` | appended to both system prompts in `Tools.kt` | same text |
 
 ### 2. Expressive voice — engine facts (checked 2026-12-20, ai.google.dev Live capabilities guide)
-- `enable_affective_dialog` exists **only** on Gemini 2.5 Flash Live; it is *not supported* on `gemini-4-live` / 3.8 / 3.1 (Velora's chain). So emotion must come from instructions, not a flag.
-- Live native-audio models follow delivery instructions in the system instruction and in the turn text; Velora's Live path is "read this text exactly", so the per-sentence direction is sent as a bracketed note the model is told never to read.
+- `enable_affective_dialog` exists **only** on Gemini 2.5 Flash Live; it is *not supported* on `gemini-4-live` / 3.8 / 3.1 (Tiralta's chain). So emotion must come from instructions, not a flag.
+- Live native-audio models follow delivery instructions in the system instruction and in the turn text; Tiralta's Live path is "read this text exactly", so the per-sentence direction is sent as a bracketed note the model is told never to read.
 - One voice: `LiveTts` pins `voiceName` + model per conversation (`sessionVoice`, `sessionModel`); 2.30 adds nothing that changes them. The system-TTS fallback keeps its pinned offline voice and only changes pitch/rate (`Tone.pitch/rate`).
 - Risk (untested): a Live model might read the ⟦…⟧ note aloud or ignore it. Mitigation: the switch «گفت‌وگوی طبیعی» turns the whole layer off; logs `tone <id>` per sentence in «کپی گزارش صدا».
 

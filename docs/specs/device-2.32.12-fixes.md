@@ -1,4 +1,4 @@
-# Velora 2.32.13 (vc103) — owner decisions 2026-12-21 + the 2.32.12 device app log (01:38–01:47)
+# Tiralta 2.32.13 (vc103) — owner decisions 2026-12-21 + the 2.32.12 device app log (01:38–01:47)
 
 Branch `fix/v2.32.13` from `fix/v2.32.12` (b4d1f33, PR #23). **Not merged; merge only with the owner's explicit approval.** **Not tested on the phone.**
 Rules: `docs/specs/policy-rules.md` §28 (rewritten) and §36–§44 (code `Policy23212.kt`, `Policy23213.kt`), tests `Policy23213Test`.
@@ -48,7 +48,7 @@ Everything in 2.32.13: card-to-card name check on a real bank app (holder-name l
 2. «<wake> به سمانه زنگ بزن» twice: first time at most the SIM question once (answer «دو»); second time no question at all (SIM remembered).
 3. «<wake> به [name that is not in contacts] زنگ بزن» ⇒ «… رو توی مخاطب‌ها پیدا نکردم؛ به چه اسمی سیو شده؟» quickly; answer the saved name ⇒ call.
 4. «<wake> تلگرام رو حذف کن» ⇒ uninstall with no question if the app page shows «تلگرام»; otherwise one «Telegram، همینه؟» ⇒ «آره» ⇒ done with no second question.
-5. Card-to-card (small amount, own second card): «<wake> به [name] صد تومن کارت به کارت کن» ⇒ no question until the bank shows the holder name ⇒ «[اسم]، همینه؟ برای ایشون کارت به کارت کنم؟» ⇒ say «نه» first time (nothing sent, «باشه، کارت به کارت نکردم.»), then repeat and say «آره». Velora never types the card PIN/OTP.
+5. Card-to-card (small amount, own second card): «<wake> به [name] صد تومن کارت به کارت کن» ⇒ no question until the bank shows the holder name ⇒ «[اسم]، همینه؟ برای ایشون کارت به کارت کنم؟» ⇒ say «نه» first time (nothing sent, «باشه، کارت به کارت نکردم.»), then repeat and say «آره». Tiralta never types the card PIN/OTP.
 6. During a reply short-tap the orb once ⇒ after the reply «لمس طولانی یعنی توقف.» once; never again later.
 7. Leave a task unfinished, wake ⇒ «کار قبلی نیمه‌کاره موند؛ ادامه بدم؟» should start almost at once.
 8. Send «کپی گزارش صدا» (full): look for `[confirm] policy … ask=`, `transfer(name=…)`, `yes/no: owner evidence`, `route: local contact-not-found`, `turn names: … vosk=`, `answer readings`, `parallel plain transcript`, `hedge after`, `orb hint said once`.

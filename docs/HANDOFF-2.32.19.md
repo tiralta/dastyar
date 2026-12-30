@@ -1,4 +1,4 @@
-# Velora 2.32.19 (vc109) → 2.32.20 (vc110) — handoff
+# Tiralta 2.32.19 (vc109) → 2.32.20 (vc110) — handoff
 
 > **2.32.21 correction:** B1's «API 35 buffer is half of API 34 (multiplier 2 vs 4)» is false — both are 2. See `docs/HANDOFF-2.32.21.md`.
 

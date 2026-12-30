@@ -50,7 +50,7 @@ Fixed (§114): screenshot no-model rule missed «بگیر.» (punctuation). Not 
 ## 8. 2.32.27 (vc117) — §116 goal rule (owner requirement, see policy-rules §116). Phone check: «آهنگ X رو دانلود کن» end-to-end.
 
 ## 9. 2.32.28 (vc118) — §117 false-duck latch on the wake listener (owner: own player's music pumps up and down). Phone check: play a song
-from Velora's player for 1 min without speaking; volume must stay level; the diag shows at most 2 «ducked» lines then the §117 line.
+from Tiralta's player for 1 min without speaking; volume must stay level; the diag shows at most 2 «ducked» lines then the §117 line.
 
 ## 10. Open
 - If API 30 still fails on text WITH the §113 log line: the mixed clip is the limit — owner decision (judge §109 on the end + «never a wrong
@@ -68,7 +68,7 @@ limits confirmed (open_url «[تأییدشده]» + oneStep; the goal lived only
 - `6ac2f68` 2.32.31 vc121 §118: wiring moved out of `runInner` (Kotlin back-end StackOverflowError; no behaviour change).
 - `9372092` 2.32.32 vc122 §119 CapabilityRegistry (`CapabilityRegistry.kt`, `CapabilityRegistryTest`).
 - `bd4bda4` 2.32.33 vc123 §120 StepBudget (`StepBudget.of`).
-CI run 51325102015 (bd4bda4): build ✅, screens ✅, wake_fixture ✅, API 35 ✅, API 34 ✅, API 30 ❌ — §91 own-TTS echo (Velora's own
+CI run 51325102015 (bd4bda4): build ✅, screens ✅, wake_fixture ✅, API 35 ✅, API 34 ✅, API 30 ❌ — §91 own-TTS echo (Tiralta's own
 loopback voice stopped her before the AEC delay lock; first time on API 30, passed on API 30 in 51201135662 and on API 34 here) plus the
 known §109 owner_bg text («لوت فان سورس رو به هم بریز…», owner decision). Not device-tested. Docs commit: this section, §118–§120 in
 `docs/specs/policy-rules.md`, `docs/NEXT-STEPS.md`, `skills/README.md`.
@@ -141,7 +141,7 @@ text on screen, to keep other voices/ambient sound out of the subtitle and the u
 
 ## 15. 2.32.40 (vc130) — automatic problem reports (§131–§133)
 Owner spec 2026-12-24 (`docs/crash-reports.md`): every problem, with no user action, becomes a file in the private repo
-`veloratrade/hamzad-reports` at `reports/dastyar/<crash|anr|native|killed|nonfatal>/<sig>/<UTC>_<device8>/report.md` (Contents API PUT,
+`tiralta/hamzad-reports` at `reports/dastyar/<crash|anr|native|killed|nonfatal>/<sig>/<UTC>_<device8>/report.md` (Contents API PUT,
 409 retried). Owner decision: no speech/message text in any report.
 - `21206af` code: `ProblemReport.kt` (pure: `ReportText` redaction/signature/path/skin/body, `ExitFilter`, `ReportCaps`, `ReportSummary`,
   `PendingReport`), `ReportUpload.kt` (Contents API), `Reporter.kt` (facade, no Android types), `ProblemReporter.kt` (crash file in every
@@ -268,7 +268,7 @@ deliver the APK at the end.
 - Gate run 51566923607 on `22b23b4` (2 attempts; attempt 2 = rerun of the failed job only, once):
   build + unit ✅ · wake_fixture ✅ · screens ✅ · API 34 ✅ · API 35 ✅ · API 30 ❌ (both attempts) · release skipped.
   - Attempt 1 API 30 (PASS 34 / FAIL 2): §109 owner_bg_lock1 **PASS** (owner finished, best 0.68, kept 0–5000); FAILs were §91 own-TTS echo
-    (Velora's loopback voice confirmed as barge-in, ERLE 0 dB — the known API 30 echo flake, also in 51465736903) and the wake turn
+    (Tiralta's loopback voice confirmed as barge-in, ERLE 0 dB — the known API 30 echo flake, also in 51465736903) and the wake turn
     («wake turn: no transcript (تشخیص گفتار: خطای 503: This model is currently experiencing …)» = cloud STT 503, external; the same dump
     gave «ساعت» 2/2 in the offline STT A/B). Neither touches §141/§142/§135 code ⇒ one rerun of the failed job.
   - Attempt 2 API 30 (PASS 35 / FAIL 1): wake ✅, §91 ✅, §109 owner_bg_lock1 ❌ on the TEXT only: owner track right («owner finished
@@ -293,7 +293,7 @@ Gate run 51690176981 on `83d4b14`: API 30 ✅ 34 ✅ 35 ✅ + release ✅. Teste
 cert SHA-256 6d5936…2cb4, SHA-256 f6d2f92e8046d244cfaac13ff64389481330353deb034257a3c14ee4f8693e79, 61 676 152 bytes). Not phone-tested.
 
 ## 20. 2.32.46 (vc136) — edit director (§144) + tutorial → learned workflow (§145)
-Owner 2026-12-25 13:16–13:20: users may know nothing about editing — Velora proposes the most professional edit, says it in one short
+Owner 2026-12-25 13:16–13:20: users may know nothing about editing — Tiralta proposes the most professional edit, says it in one short
 sentence, asks only real decisions; and if it has seen a tutorial it learns the steps and does that edit itself. No per-app tools.
 - Code `e3e30bc`: `EditDirector` (pure) + tool `edit_plan`; `Tutorial` (pure) + `app_memory op=tutorial|step`; `AppKnowledge.Kind.WORKFLOW`
   (≤ 720 chars), `AppKnowledgeHub.used/workflow`, `GeminiClient.mediaText` (YouTube fileData / inline video / text), `FileActions.recent`,
@@ -330,7 +330,7 @@ the same video again; 22:36: «صداتو نشناختم» while only bystanders
   8 s, the tile/notification buttons on One UI, how often a bystander false wake still gets one line per 90 s.
 
 ## 22. 2.32.48 (vc138) — making a video goes through the edit director; every media «done» needs a new file (§147)
-Owner phone report 2026-12-26 14:28 (SM-A266B): «یک ویدیو تبلیغاتی بساز» → Velora saved a video and said it made it. hamzad-reports:
+Owner phone report 2026-12-26 14:28 (SM-A266B): «یک ویدیو تبلیغاتی بساز» → Tiralta saved a video and said it made it. hamzad-reports:
 newest `nonfatal/31b85e319477/2026-12-26T103323Z` (14:03) is app 2.32.46 ⇒ the 14:28 turn most likely ran 2.32.46 (before §146); no report
 of that turn. Root causes from code (both versions): the make pattern needed the verb right after the noun (no EDIT goal ⇒ GoalGate
 required nothing), the 4-word request went to the QUICK path (no edit_plan), a «ساختم» reply was not compared with an output (§147).

@@ -1,6 +1,6 @@
-# Velora 2.32.0 (versionCode 90): owner-voice lock + 5-minute guest pass
+# Tiralta 2.32.0 (versionCode 90): owner-voice lock + 5-minute guest pass
 
-> **خلاصه‌ی فارسی:** با کلید موجود «فقط به صدای من جواب بده» (همان ردیف قبلی تنظیمات؛ ردیف تازه‌ای اضافه نشد)، ولورا حالا به
+> **خلاصه‌ی فارسی:** با کلید موجود «فقط به صدای من جواب بده» (همان ردیف قبلی تنظیمات؛ ردیف تازه‌ای اضافه نشد)، تیرالتا حالا به
 > **هیچ صدای دیگری** جواب نمی‌دهد: کلمه‌ی بیدارباش، دستورها، ادامه‌ی گفت‌وگو، حرف وسط کار و جواب «آره/نه» همه با صدای ثبت‌شده
 > سنجیده می‌شوند. صدای ناشناس کاملاً نادیده گرفته می‌شود (نه جواب، نه گفتار، نه صدای پایان) و فقط یک خط با امتیاز در «عیب‌یابی صدا»
 > (برچسب `owner-lock`) ثبت می‌شود. صاحب گوشی می‌تواند بگوید «به این صدا جواب بده»: صدای بعدیِ متفاوت گرفته می‌شود و **دقیقاً ۵ دقیقه
@@ -104,7 +104,7 @@ models; inside the owner's own conversation they are accepted when not clearly a
   judge → beep as before; the command turn is then fully verified and an unknown voice ends the session silently.
 - **Confirmations** («آره/نه» for risky actions, `listenYesNo`): a clearly other voice is ignored; while a guest pass is active or when the
   guest asked for the action, only the owner counts (long answer VERIFIED, short answer ≥ reject and closer to the owner than to the guest).
-- **During-task speech** and barge-in turns use the same gate; if an ignored voice cut Velora's reply, the rest of the reply is spoken.
+- **During-task speech** and barge-in turns use the same gate; if an ignored voice cut Tiralta's reply, the rest of the reply is spoken.
 - «صدات رو نشناختم» is never spoken any more. Three ignored *unsure* turns within 10 min → the existing «صدات رو دوباره ثبت کن»
   notification (max every 6 h).
 
@@ -118,7 +118,7 @@ models; inside the owner's own conversation they are accepted when not clearly a
 - If nobody speaks within 2 min after the grant, it lapses silently. A new grant replaces the previous guest. The guest voice vector lives
   only in memory (never saved).
 - Guest permissions: answers, music/media control, alarm/timer, flashlight → allowed. Call / message / share / open URL / camera / video /
-  schedule → Velora asks the **owner** «مهمان می‌خواد به … زنگ بزنه؛ اجازه می‌دی؟» and only the owner's voice «آره» (or a tap) approves;
+  schedule → Tiralta asks the **owner** «مهمان می‌خواد به … زنگ بزنه؛ اجازه می‌دی؟» and only the owner's voice «آره» (or a tap) approves;
   the tool's own confirmation is then not asked again. Screen control, settings, memory, files, scheduled-task management → refused
   («فقط صاحب گوشی…»). Guest turns never read or write memory and cannot teach pronunciations.
 
@@ -132,7 +132,7 @@ models; inside the owner's own conversation they are accepted when not clearly a
 ## 6. What the user must do
 1. Install 2.32.0. 2. Settings → حریم خصوصی و امنیت → «ثبت یا آزمایش صدای من» → «ثبت دوباره‌ی صدا» (internet once for the 27 MB model).
 3. Say the 8 phrases where the screen says (in hand, a bit farther, on the table, quieter, louder). 4. «آزمایش» a few full sentences.
-5. Make sure «فقط به صدای من جواب بده» is on. If Velora often ignores you, re-enrol in the place you use it most; typing and taps always work.
+5. Make sure «فقط به صدای من جواب بده» is on. If Tiralta often ignores you, re-enrol in the place you use it most; typing and taps always work.
 
 ## 7. Not verified on a device
 CAM++ native library load and speed on the SM-A266B (expected 30–120 ms per turn), model download from GitHub in Iran, real Persian

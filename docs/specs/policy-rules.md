@@ -1,4 +1,4 @@
-# Velora policy rules (from 2.32.7)
+# Tiralta policy rules (from 2.32.7)
 
 > **قانون صاحب پروژه (اجباری):** رفتار با «قانون کلی و یک نقطه‌ی تصمیم» درست می‌شود، نه وصله‌ی تک‌جمله‌ای. هر استثنای تازه فقط با شاهد
 > از لاگ و فقط داخل جدول قانون همین سند. تست‌ها جدولی‌اند (قانون × ورودی): `Policy2327Test`، `Policy2328Test`، `Policy2329Test` (۲.۳۲.۹: §7–§11)، `Policy23210Test` (§12–§17)، `Policy23211Test` (۲.۳۲.۱۱: §18–§27)، `Policy23212Test` (۲.۳۲.۱۲: §28–§35).
@@ -13,8 +13,8 @@ Evidence class (`OwnerGate.evidence`):
 
 | class | definition |
 |---|---|
-| VERIFIED | verdict VERIFIED on clean audio; **2.32.8:** or VERIFIED on the whole clip when the only contamination is Velora's own player (`ownPlaybackOnly`) |
-| DIRTY | contaminated clip — decided **only from this capture** by `ClipAudit.forTurn` (Velora's speech, Velora's own music, another app's audible playback without reference; 2.32.8 removed the session-level `mediaFollowUp` flag) |
+| VERIFIED | verdict VERIFIED on clean audio; **2.32.8:** or VERIFIED on the whole clip when the only contamination is Tiralta's own player (`ownPlaybackOnly`) |
+| DIRTY | contaminated clip — decided **only from this capture** by `ClipAudit.forTurn` (Tiralta's speech, Tiralta's own music, another app's audible playback without reference; 2.32.8 removed the session-level `mediaFollowUp` flag) |
 | SHORT | clean but < `SpeakerVerify.MIN_FRAMES` (80) speech frames, or no voiceprint |
 | REJECTED | clean, verdict REJECTED, score < reject, ≥ `CLEAR_OTHER_FRAMES` (200) frames, and (2.32.8) not `mixedSpeakers` (clips ≥ 400 frames: neither speech half ≥ reject) |
 | UNSURE | everything else (incl. a reject with 80–199 frames, and a mixed long reject) |
@@ -35,17 +35,17 @@ Decision table (after the guest rules, which are unchanged from 2.32.0):
 Removed lenient branches (all were "unsure ⇒ owner"): session-start UNSURE accepted (the 2.32.6 bug, log 18:17:37), owner session "not clearly
 another voice" accepted, contaminated ⇒ owner, wake-hit "continue" read as acceptance, name audio joined to the following command.
 
-Inputs that never reach the gate (2.32.8): a transcript that is Velora's own words (§6, decided first) and a name-only turn (it executes
+Inputs that never reach the gate (2.32.8): a transcript that is Tiralta's own words (§6, decided first) and a name-only turn (it executes
 nothing; «جانم؟» and listen — like a bare-name wake). Neither uses up the one re-ask.
 
-Trade-offs (documented, accepted by the owner's rule): the owner is sometimes asked to repeat; a barge-in while Velora talks is always asked
+Trade-offs (documented, accepted by the owner's rule): the owner is sometimes asked to repeat; a barge-in while Tiralta talks is always asked
 again (it cannot be scored); very short commands («بعدی») at the start of a session are asked again, and if still too short, ignored — say a full
 sentence («آهنگ بعدی رو بذار»).
 
 Log: every decision is in the short app log: `owner-lock: WHO (reason) score= frames= audio=ms clean=yes|no(why)` and in «عیب‌یابی صدا»
 (`evidence=… sessionVerified=… retried`).
 
-## 2. One rule for everything Velora says on its own — `SelfLine.vet` (`Policy2327.kt`)
+## 2. One rule for everything Tiralta says on its own — `SelfLine.vet` (`Policy2327.kt`)
 Greetings, the continue-task offer, fallback lines, the re-ask line.
 
 | rule | |
@@ -72,14 +72,14 @@ Applied before any command detection: in the turn loop (before the shortcut temp
 | input | result |
 |---|---|
 | guest-lock command («دیگه به اون جواب نده») | NONE (rule 1 handles it) |
-| cancel phrase («بیخیال»، «ولش کن»، «کنسل»، «نه») while Velora waits for an answer | CANCEL |
+| cancel phrase («بیخیال»، «ولش کن»، «کنسل»، «نه») while Tiralta waits for an answer | CANCEL |
 | negated imperative (ن + verb stem: نذار/نزن/نکن/نفرست/نده/…) or «نمی‌خوام/لازم نیست», with ≤ 2 words after it and no positive imperative in the sentence | CANCEL |
 | negation + a positive imperative anywhere (new request or dictated text: «آهنگ نذار، پادکست بذار»، «بهش بگو بهم زنگ نزن») | NEGATED |
 | negation + a full clause after it («نذار گوشی قفل بشه امشب») | NEGATED |
 | otherwise | NONE |
 
 CANCEL ⇒ nothing executed, every pending question/action dropped (shortcut ask, transcript confirm, continue offer, reply question, model's open
-question), Velora says «باشه.» (transcript confirm: «باشه، دوباره بگو.»); during a task ⇒ `TaskInterrupt.Decision.CANCEL` locally.
+question), Tiralta says «باشه.» (transcript confirm: «باشه، دوباره بگو.»); during a task ⇒ `TaskInterrupt.Decision.CANCEL` locally.
 NEGATED ⇒ no local fast path; the model gets the sentence with a note not to do the negated thing.
 
 A shortcut's intent is only a hint: the template («آهنگ X رو پخش کن») is used only when the answer is a bare value (`ShortcutAsk.isValue`:
@@ -102,10 +102,10 @@ Applied to the spoken text of every quick-route `finish` (the chat keeps the ful
 | first sentence > 14 words, no list | that sentence only (no mid-clause cut) |
 
 ## 6. One self-echo rule — `SelfEcho.isEcho` (`SelfEcho.kt`, 2.32.8 order + thresholds)
-Decided **first**, right after STT, for any clip recorded while Velora was speaking (normal turn and during a task), before the voice gate, the
+Decided **first**, right after STT, for any clip recorded while Tiralta was speaking (normal turn and during a task), before the voice gate, the
 cancel rule and every command detector. Reference: the sentence being spoken at the cut and the whole last reply.
 
-| transcript | echo if (in-order share of Velora's words) |
+| transcript | echo if (in-order share of Tiralta's words) |
 |---|---|
 | < 3 words | never (users really say «یه لحظه») |
 | 3–7 words | ≥ 80 % |
@@ -144,7 +144,7 @@ Applied in `AgentRunner` before every model tool call (quick and task). Intent f
 | open_url | OPEN |
 | any other tool | not classified (own confirmations) |
 
-Context: when the transcript itself has no intent and is not «نه», Velora's last question supplies it («آره», «شادمهر» to «چه آهنگی بذارم؟»); a model
+Context: when the transcript itself has no intent and is not «نه», Tiralta's last question supplies it («آره», «شادمهر» to «چه آهنگی بذارم؟»); a model
 `ask_user` answer and «ادامه بده» take the task's request. Mismatch (no intent, another intent, or negated) ⇒ nothing executed; one confirm question about
 what the user said (else about the action); «آره» ⇒ a canonical request that agrees with itself.
 
@@ -162,7 +162,7 @@ what the user said (else about the action); «آره» ⇒ a canonical request t
 | ≥ 1.2 s | one soft tone (orb animates) | one soft tone |
 | ≥ 4 s | one «یه لحظه» (once per turn) | nothing more |
 
-Blocked while Velora speaks, after the final answer started, in a call, or with spoken replies/narration off. No progress narration. `FillerRule.strip`
+Blocked while Tiralta speaks, after the final answer started, in a call, or with spoken replies/narration off. No progress narration. `FillerRule.strip`
 in `Speaker.speakImpl` (every spoken line) removes whole filler clauses («دارم فکر می‌کنم»، «بذار ببینم»، «صبر کن»، «یه لحظه»…), keeps content
 («فکر می‌کنم فردا بارون بیاد»); only WaitSpeech's own «یه لحظه» passes.
 
@@ -170,10 +170,10 @@ in `Speaker.speakImpl` (every spoken line) removes whole filler clauses («دا�
 
 | evidence of the «آره/نه» clip | owner's verified task | other task | owner-only (guest) task |
 |---|---|---|---|
-| VERIFIED (even over Velora's sound) | accept | accept | accept (old rule) |
+| VERIFIED (even over Tiralta's sound) | accept | accept | accept (old rule) |
 | clean, ≥ 80 frames, score < reject (clearly another voice) | ignore | ignore | ignore |
 | score ≥ reject | accept (continuity) | ask again once | old strict rule |
-| too short / no voiceprint / overlapped Velora's sound | ask again once («صدات واضح نبود؛ آره یا نه؟») | ask again once | ignore |
+| too short / no voiceprint / overlapped Tiralta's sound | ask again once («صدات واضح نبود؛ آره یا نه؟») | ask again once | ignore |
 
 End line: «صدات رو مطمئن نشناختم؛ دکمه رو بزن.» when the voice was the reason, «جوابی نشنیدم؛ دکمه رو بزن.» only when nothing was captured.
 
@@ -183,7 +183,7 @@ End line: «صدات رو مطمئن نشناختم؛ دکمه رو بزن.» wh
   `RuntimeVoiceHealth` suggests re-enrolment when the owner's real scores sit within 0.08 of accept. Thresholds never move.
 - §5 `ActionReply.spoken`: a verified play_media/media_control result of the quick route is not spoken; other one-step results go through `QuickSpeech.fit`.
 
-## 12. Listening over Velora's own playback — `OwnPlaybackListen.decide`, `WakeReopen.needed`, `VariantWake` (`Policy23210.kt`, 2.32.10)
+## 12. Listening over Tiralta's own playback — `OwnPlaybackListen.decide`, `WakeReopen.needed`, `VariantWake` (`Policy23210.kt`, 2.32.10)
 Evidence: 2.32.9 log 22:14:13–22:15:15 (own-music echo after AEC as loud as normal speech ⇒ Vosk heard nothing; mic reopened on the same source).
 
 | own player | detector (AEC output vs reference, over the song's own p90 baseline) | gain |
@@ -207,9 +207,9 @@ and the stage-2 shortcut «over music the check is skipped» does not apply (`Va
 
 ## 13. SIM for a call — `SimRule.choose` (2.32.10)
 Order: SIM named in this request («با سیم دو»، «از خط ایرانسلم»، «با همراهم»، «MTN») > last SIM used for this contact (only after the call
-really started) > phone's default outgoing account > SIM remembered from Velora's question > single SIM > ask once «با کدوم سیم‌کارت؟».
+really started) > phone's default outgoing account > SIM remembered from Tiralta's question > single SIM > ask once «با کدوم سیم‌کارت؟».
 The call goes out with `TelecomManager.placeCall` + `EXTRA_PHONE_ACCOUNT_HANDLE`. A dialer SIM chooser shown anyway is not a failure:
-Velora taps the chosen SIM's option (carrier, else slot); never Cancel/Back. Unclear answer ⇒ «زنگ نزدم؛ بگو با سیم یک یا دو.»
+Tiralta taps the chosen SIM's option (carrier, else slot); never Cancel/Back. Unclear answer ⇒ «زنگ نزدم؛ بگو با سیم یک یا دو.»
 
 ## 14. Locked screen — `LockedPath.decide` (2.32.10)
 | need | unlocked | locked |
@@ -268,8 +268,8 @@ name; otherwise Unclear ⇒ one short «سیم یک یا دو؟». «آره» al
 | FUZZY / NUMBER, or voice not ok | — | no | one combined question (confirm + SIM) |
 `send_message` uses the same rule: EXACT/PICKED + `voiceOkFor("send_message")` ⇒ no «بفرستم؟», the text is shown on screen. Lock off ⇒ voice not ok (no voice was checked) ⇒ confirm stays. Guest ⇒ never direct.
 
-## 21. Yes/no answers to any Velora question — `YesNoTurn.applies/lowRisk` → `ConfirmGate.decide`
-A ≤ 3-word yes/no right after Velora asked anything is decided by §11 (`VoiceSecurityHub.confirmFromTurn`), not by the turn gate. Low-risk questions
+## 21. Yes/no answers to any Tiralta question — `YesNoTurn.applies/lowRisk` → `ConfirmGate.decide`
+A ≤ 3-word yes/no right after Tiralta asked anything is decided by §11 (`VoiceSecurityHub.confirmFromTurn`), not by the turn gate. Low-risk questions
 (no call/message/share/delete/pay/install words) accept an UNSURE owner-session «آره»; sensitive ones ask «آره یا نه؟» once.
 
 ## 22. Clock words and corrections — `ClockWords`, `PhoneticName`
@@ -326,7 +326,7 @@ no clear answer ⇒ not done, said at once; total wait ≤ `MAX_WAIT_MS` (30 s, 
 blocked scheduled call, «لغو کار») are not confirmations and stay.
 
 ## 30. Orb touch — `OrbTouch.decide` (owner-approved 2026-12-21)
-In-app orb (the header logo that comes down when Velora is called): short tap ⇒ the orb goes back up as the logo, speech/task continue (`orbDocked`);
+In-app orb (the header logo that comes down when Tiralta is called): short tap ⇒ the orb goes back up as the logo, speech/task continue (`orbDocked`);
 long press ≥ `LONG_MS` (550 ms) ⇒ orb dismissed and speech/task stopped, light haptic; palm (touchMajor > 120 dp or size > 0.45) and multi-touch ⇒ ignored.
 A touch on the backdrop outside the orb no longer ends the conversation (it docked the orb only; the touch still reaches the control under it).
 Tapping the header logo while docked brings the orb back. Voice «قطع کن» unchanged. Evidence: five `endVoiceSession(userStopped=true) … scrimTap` (lines 69, 149, 197, 204, 282).
@@ -444,7 +444,7 @@ A capability question («چیکار می‌تونی انجام بدی؟») keeps
 
 ## 46. A tap during a conversation never ends it — `ScreenTap.backdrop`, `ScreenTap.shortcut`
 Orb in the centre: a short tap on the backdrop only docks the orb and is consumed (never reaches the control under it). A shortcut button while a task runs or
-Velora speaks only docks the orb. Stop = long press or «قطع کن» only. Evidence: diag 105–110 (backdrop tap reached the «زنگ» shortcut → `endVoiceSession(userStopped)` + new question).
+Tiralta speaks only docks the orb. Stop = long press or «قطع کن» only. Evidence: diag 105–110 (backdrop tap reached the «زنگ» shortcut → `endVoiceSession(userStopped)` + new question).
 
 ## 47. A pending shortcut question never swallows a different full command — `ShortcutAnswer.decide`
 An answer that is itself a full command of another kind (message/alarm/call/music) is a new request; the stale shortcut question is dropped. Evidence: diag 192
@@ -479,11 +479,11 @@ All 20 orb images re-cropped so the visible circle is 0.76 of the image side and
 Owner request (item 17).
 
 ## 54. Orb position follows the owner's speech — `OrbPlace.next`, `OrbPlace.event`
-Wake / speech onset / tap on the header emblem ⇒ centre; end of the owner's speech (capture ended → «thinking»), short tap, idle ⇒ header. Velora speaking or
+Wake / speech onset / tap on the header emblem ⇒ centre; end of the owner's speech (capture ended → «thinking»), short tap, idle ⇒ header. Tiralta speaking or
 listening keeps the current place. Owner request 11:33. «Silent» = end of capture is an interpretation (hypothesis).
 
 ## 55. One place owns the status text of each state — `StatusText`
-Orb in the centre ⇒ status under the orb; docked ⇒ the header status line. The second line under the orb is only the user's heard words or Velora's question (ends
+Orb in the centre ⇒ status under the orb; docked ⇒ the header status line. The second line under the orb is only the user's heard words or Tiralta's question (ends
 with «؟»), never a second status. Thinking has no text (§25). Owner report 11:36 («دارم گوش می‌دم» + «گوش می‌دم»).
 
 ## 56. A new chat keeps memory; earlier chats stay readable — `ChatArchive`
@@ -541,7 +541,7 @@ Otherwise not a call ⇒ UNCERTAIN (one question).
 After the only question nothing else is spoken (no «صدات واضح نبود؛ آره یا نه؟», no «آره یا نه؟»); up to 4 captures within 30 s from the start of
 listening; then the honest «no/unclear» ending. Evidence: diag 195–229.
 
-## 67. The send tap uses the text Velora prepared — `SendDraft.text`
+## 67. The send tap uses the text Tiralta prepared — `SendDraft.text`
 Field readable ⇒ its text; unreadable ⇒ the text `send_message` prepared in the same app; the button label is never the message. The prepared text's
 approval therefore matches and no «پیامِ «ارسال پیامک» رو بفرستم؟» is asked (diag 434–495).
 
@@ -564,7 +564,7 @@ Long-press stop (floating orb or in-app orb) drops the pending task; other inter
 ## 73. «اعراب‌گذاری کامل» removed — `RemovedPrefs` (owner 12:44)
 Setting item gone (56 items), `Prefs.diacritics` = false and the old key is deleted on first read.
 
-## 74. Shortcut tap while Velora only listens docks the orb — `ShortcutWhileListening` (owner 12:44)
+## 74. Shortcut tap while Tiralta only listens docks the orb — `ShortcutWhileListening` (owner 12:44)
 
 ## 75. «گوی ولورا» picker — `OrbPickerSpec`, `OrbPicker`, `OrbArt.CIRCLE_FRAC` (owner UI request 12:40–12:45)
 Full-height sheet with its own header (preview no longer under the dialog title), preview 150 dp with a soft halo, 4-column grid with equal cells (no
@@ -594,7 +594,7 @@ The speaker check itself is unchanged (SpeechSpan, thresholds, MIN_FRAMES). Evid
 
 ## 79. Name again mid-conversation → «جانم؟»/«بله؟» only — `MidName` (diag 61)
 ## 80. Greeting timing for that case from the turn's end of speech — `GreetTiming` (diag 62)
-## 81. A listening window Velora opened (greeting / repeat) that hears nothing → «چیزی نشنیدم.»; a session that ends without a reply or cancelled is written to the short app log — `NothingHeard`
+## 81. A listening window Tiralta opened (greeting / repeat) that hears nothing → «چیزی نشنیدم.»; a session that ends without a reply or cancelled is written to the short app log — `NothingHeard`
 ## 82. Wake feedback label says when the beep waited for the owner voice check — `FeedbackLabel` (diag 30–32)
 ## 83. Sustained background audio is not the owner speaking — `BackgroundAudio`, `BackgroundLine`
 After onset, a 3 s window with ≥ 80 % of frames above floor × 1.6 and level depth p90/p10 < 3 ⇒ capture ends, no STT, no voice check, no REPEAT;
@@ -631,13 +631,13 @@ Details, proven vs hypothesis and phone test: `docs/specs/device-2.32.16-fixes.m
 ⇒ close (§83 line, no STT/voice check/REPEAT); score ≥ reject ⇒ keep listening and do not check again in this capture; no result (lock off, Vosk engine,
 model missing, timeout) ⇒ keep listening (never close on a guess). Security unchanged: the turn still goes through `OwnerGate`.
 
-## 91. A capture that overlapped Velora's own speech is scored only after it — `TtsOverlap`, `ClipAudit.forTurn(ownSpeechUntilMs)` (line 14–20)
+## 91. A capture that overlapped Tiralta's own speech is scored only after it — `TtsOverlap`, `ClipAudit.forTurn(ownSpeechUntilMs)` (line 14–20)
 During a duplex capture, the intervals in which `speaker.isSpeaking` was true are sampled (20 ms); the part of the clip up to the end of the last one
 (+ `ClipAudit.MARGIN_MS`) is excluded from the voice check. Too little left (< 80 clean frames) ⇒ contaminated (never "other voice"; `ConfirmGate` ⇒ ASK_AGAIN).
-Not `ownPlaybackOnly` (that whole-clip exception is only for Velora's own music).
+Not `ownPlaybackOnly` (that whole-clip exception is only for Tiralta's own music).
 
 ## 92. An ignored answer never ends the conversation silently — `AnswerIgnored` (line 20–21)
-A yes/no answer that `ConfirmGate` did not accept (IGNORE, or a second ASK_AGAIN): first time ⇒ the question stays open and Velora listens again
+A yes/no answer that `ConfirmGate` did not accept (IGNORE, or a second ASK_AGAIN): first time ⇒ the question stays open and Tiralta listens again
 (window ends with §81 «چیزی نشنیدم.» / «منتظر جوابتم.»); second time ⇒ «صدات رو مطمئن نشناختم؛ انجامش ندادم.» and close. Nothing runs either way.
 
 ## 93. Persian play requests — `TurnIntent` (play vocabulary) (line 16)
@@ -706,13 +706,13 @@ Source: emulator runs 50910691295 and 50911991676, **API 30** (Intel HDA sound c
 app errors, not emulator damage. Pure logic in `Policy23220.kt` (`Policy23220Test`, tables).
 
 ## 103. The script rule runs before the second opinion — `SttScriptFirst` (an order, one decision point)
-Run 50910691295 (wake): Vosk «ساعت چنده» (right), cloud «Velora, touch and go» (Persian heard as English). §102 ran first, the second model wrote
+Run 50910691295 (wake): Vosk «ساعت چنده» (right), cloud «Tiralta, touch and go» (Persian heard as English). §102 ran first, the second model wrote
 «ولورا، صبح‌بخیر.», «three different texts» ⇒ the command was lost; the 2.25.1 script rule never got its turn. Now the cloud text first goes through
 `SttScript.choose` (stray non-brand Latin ⇒ the Persian alternative: Vosk of the wake turn / on-device; otherwise one stricter re-ask), and §102
 judges the **result**. In `AgentService` the script block moved in front of the §102 block; nothing else changed.
 
 ## 104. «Words after the name» use the wake spotter's locator — `WakeMatcher.lastNameEnd`
-Run 50911991676 (wake): Vosk «و لورا تا چنده» (the name split into two tokens), cloud «Velora». Stage 1 joins 1–4 tokens and found the name;
+Run 50911991676 (wake): Vosk «و لورا تا چنده» (the name split into two tokens), cloud «Tiralta». Stage 1 joins 1–4 tokens and found the name;
 `NameOnly.voskTailWords` matched one token at a time ⇒ «vosk after name: «»» ⇒ GREET ⇒ the command was dropped. There is now ONE locator for
 where the name ends (`WakeMatcher.lastNameEnd`, joined tokens exactly like stage 1); `WakeMatcher.textAfterWake` and `NameOnly.voskTailWords`
 both use it (the old per-token match is kept as a floor). With the tail found, the existing 2.32.6 rule re-transcribes the whole clip once.
@@ -794,7 +794,7 @@ HIT is reported with `wake_delivery` (delivery lag vs app time). Table test: `tu
 Phone 2.32.22 (SM-A266B, 2026-12-22 20:16–20:18, lock ON, CAM++ 8+12, accept 0.45 / reject 0.33): session 1 ran 16.3 s after the owner's command
 (energy end-of-speech never fired while people around kept talking) until the owner long-pressed stop; session 2 §90 scored the last 3 s as a whole
 (0.11) and threw the owner's turn away with the background line. Rule (only when `VoiceSecurityHub.ownerScorer()` exists: owner lock ON, enrolled,
-CAM++ library + model ready; not over Velora's own playback; lock OFF = no change at all): every `HOP_MS` 500 ms the last `SEG_MS` 1500 ms of the
+CAM++ library + model ready; not over Tiralta's own playback; lock OFF = no change at all): every `HOP_MS` 500 ms the last `SEG_MS` 1500 ms of the
 capture are scored (whole window, as §90) → OWNER (≥ accept) / ABSENT (< reject) / UNSURE. One decision point `OwnerTrack.decide(marks, level)`:
 owner heard (≥ 1 OWNER window) and the last `GONE_WINDOWS` 3 windows ABSENT ⇒ OWNER_ENDED: the capture ends («capture end: owner finished (§109 …)»)
 and only [first non-ABSENT window start if ≥ 3 ABSENT windows came first, else 0 … end of the last non-ABSENT window] goes to STT and the voice
@@ -844,7 +844,7 @@ in 0.84 s once; `SttLatency.order` swaps the primary after ≥ 3 samples of each
 voice's sentence («امروز می‌خواستم درباره برنامه سفر آخر هفته…») had been transcribed in the two speech_flat turns just before, so it was in the
 prompt's recent turns (`turns=6`): the context primed the model toward the room, not the owner. Rule, one decision point: when §109 cut the
 capture to the owner's part (`AudioCapture.Result.otherVoices`), `contextFor` returns no previous turns; the vocabulary (the owner's names and
-apps) and the pending question (Velora's own words) stay. Velora's own voice in the clip (`contaminated`) keeps its stricter rule (no turns, no
+apps) and the pending question (Tiralta's own words) stay. Tiralta's own voice in the clip (`contaminated`) keeps its stricter rule (no turns, no
 recent songs, no pending question). Log: «[stt] other voices in the clip (§109 cut) → context without previous turns (§113 …)».
 Not proven: that STT on a −9 dB two-speaker mixture always picks the owner without the priming (the 51133203104 run got «ساعت چنده؟» from
 8.5 s of it with 3.1-flash-lite). If the CI check still fails on text with this log line present, the clip itself is the limit (owner decision:
@@ -859,12 +859,12 @@ block. Tests: `Policy23225Test.screenshotPunctuation`.
 
 ## 115. «دانلود» is an open intent for the action agreement — `TurnIntent.openPhrase` (§8 `ActionAgreement`)
 2.32.26 (vc116). Phone 2026-12-23 10:55: «آهنگ دانلود کن» → «کدوم آهنگ رو می‌خوای دانلود کنی؟» → «خداحافظ از عرفان طهماسبی»: the model's
-open_url was held («no matching intent in the transcript» — neither the task nor the question carried an OPEN word) and Velora asked «صفحه‌ش
+open_url was held («no matching intent in the transcript» — neither the task nor the question carried an OPEN word) and Tiralta asked «صفحه‌ش
 رو باز کنم؟» once more. Rule: «دانلود / دانلودش / download» read as OPEN; «دانلود نکن» stays negated (same clause rule).
 Tests: `Policy23225Test.downloadSupportsOpen`.
 
 ## 116. A request is a goal, not a step — `Tools.GOAL_RULE` (both prompts) + `Tools.DOWNLOAD_RULE` (task prompt)
-2.32.27 (vc117). Owner 2026-12-23: «multi-step tasks: I say what I want once; Velora asks only what the task is if unclear, then does every
+2.32.27 (vc117). Owner 2026-12-23: «multi-step tasks: I say what I want once; Tiralta asks only what the task is if unclear, then does every
 step itself, like a person — e.g. download: open a site, scroll, find Download, download, deliver». Phone 10:55: «آهنگ دانلود کن» → name →
 open_url + finish «صفحه باز شد» (the quick prompt listed open_url as a one-step command). Rule: finish only when the result is on screen;
 opening an app/link/search is a step; ask only what only the user knows; multi-step on the quick route ⇒ escalate. Download recipe: search
@@ -872,7 +872,7 @@ opening an app/link/search is a step; ask only what only the user knows; multi-s
 play it / say where it is; «دانلود شد» only with the file seen. Not unit-testable (model behaviour); judged on the phone.
 
 ## 117. Two false ducks on the wake listener latch proactive ducking off — `OwnPlaybackListen.decide` (`falseDucks`, `FALSE_LATCH` 2)
-2.32.28 (vc118). Owner 2026-12-23: «music from Velora's own player goes up and down in a rhythm». §12/§24 duck the own music −15 dB for
+2.32.28 (vc118). Owner 2026-12-23: «music from Tiralta's own player goes up and down in a rhythm». §12/§24 duck the own music −15 dB for
 4 s when the AEC output rises 6 dB over its baseline; on the wake listener a real name ends the capture, so a duck that runs out its 4 s was
 false (the music's own transients) — then 1.5 s full, duck again: the pumping (same pattern as log 2.32.10 23:46:36–23:46:55). Rule: in a
 wake capture, after 2 ducks that ran out, no more proactive ducks in that capture (the name still wakes; the wake pauses the music anyway).
@@ -968,11 +968,11 @@ still wrote a mix («لوس آنجلس ساعت چند…») against the live «
 green run does not prove §124 — more runs (or the phone) are needed.
 
 ## Emulator CI audio path (2.32.38 harness — not a behaviour rule): `ci/emulator/emu_audio.py`
-- Constant-delay speaker→mic loopback (`LOOP_DELAY_S` 0.05 s after the mic frame's scheduled time; a pause in Velora's output = zeros, bursts
+- Constant-delay speaker→mic loopback (`LOOP_DELAY_S` 0.05 s after the mic frame's scheduled time; a pause in Tiralta's output = zeros, bursts
   contiguous, resync only on a consumer jump > 40 ms; `loopback_stats` added to the §91 result, assertions unchanged). The old 150 ms «newest wins»
   FIFO was full before the mic stream opened and dropped samples on every burst over the cap, so the echo delay jumped during each reply
   (backlog 150 ms in every run; «resyncs=3 delay=0.0ms» 51325102015 API 30; «AEC delay locked at 205.2 ms … filter shifted» 51342840628 API 34)
-  and Velora's NLMS echo canceller never converged (ERLE 0.0 dB) before the barge-in VAD fired. A phone's echo path has a constant delay.
+  and Tiralta's NLMS echo canceller never converged (ERLE 0.0 dB) before the barge-in VAD fired. A phone's echo path has a constant delay.
   Run 51375181717: §91 PASS on API 30 and 34 (loopback_stats API 30: 1 resync, max backlog 178 ms). One run only.
 - Fresh mic stream cushion (`FRESH_CUSHION_S` 0.15 s). Finding: API 30 (Intel HDA, one fresh stream per capture) records ≈ 24 % zero runs of
   ≈ 15 ms (wake STT dumps of 51325102015 / 51343892248 / 51372225870: 63–65 runs, 0.91–0.95 s of zeros in 3.9–4.0 s, «damaged inside»; API 34:
@@ -993,7 +993,7 @@ replaced on screen by the corrected «… پخشش کن») → find_file f1 «Ma
 During the task two background utterances («بچه کوچولو یه آهنگ» 0.08, «دیگه وقت دور دورِ سیکرته.» 0.20) were REJECTED by the owner-lock and ignored.
 
 ## 126. Own-music ducking only where speech is expected — `OwnMusicDuckScope.allowed`
-2.32.39 (vc129). Phone 21:05:05.493 / 21:05:14.185: the wake listener ducked Velora's own music −15 dB for 4 s twice (excess +8.5/+7.7 dB over the
+2.32.39 (vc129). Phone 21:05:05.493 / 21:05:14.185: the wake listener ducked Tiralta's own music −15 dB for 4 s twice (excess +8.5/+7.7 dB over the
 echo baseline, ERLE 6–8 dB, media volume 15/15) with nobody speaking; third round of the same symptom (§12 2.32.10, §24 2.32.11, §117 2.32.28).
 Root cause: the near-end detector is an energy ratio (AEC output ÷ reference); the music's own residual echo (speaker non-linearity on loud
 passages) crosses +6 dB; §117 only bounded it to 2 dips per wake capture and every new wake capture starts again. A speculative duck ran on the
@@ -1064,7 +1064,7 @@ gestures; (3) greeting playback blocking listening (serial plan; changing it tou
 
 ## 131. Automatic problem reports: what leaves the phone — `ReportText` (`ProblemReport.kt`), `Reporter`, `ProblemReporter`
 2.32.40 (vc130). Owner spec 2026-12-24 («گزارش خودکار مشکلات»; no user action). Every problem is written, with no button, as a file into the
-private repo `veloratrade/hamzad-reports` (GitHub Contents API, `PUT /repos/veloratrade/hamzad-reports/contents/<path>`, base64, short commit
+private repo `tiralta/hamzad-reports` (GitHub Contents API, `PUT /repos/veloratrade/hamzad-reports/contents/<path>`, base64, short commit
 message; a 409 is retried with 1.5 / 3 / 4.5 s delay) at `reports/dastyar/<type>/<sig>/<UTC yyyy-MM-ddTHHmmssZ>_<device8>/report.md`.
 - Types: `crash` (uncaught, every process: DastyarApp's handler calls `ProblemReporter.onCrash` next to `CrashLog`), `anr` / `native` / `killed`
   (§132), `nonfatal` (`Reporter.nonFatal(tag, throwable)` / `Reporter.problem(tag, what)` at: STT error ×3, turn capture failure, mic silenced,
@@ -1215,7 +1215,7 @@ with holds (one finger, through the corner), pinch spread / close / rotate 90°,
 HorizontalScrollView timeline (60 dp/s, clock «00:03.0 / 00:20.0»: 3 s → 12.5 s, then 4 s with the remembered calibration, ±0.06 s),
 wait until_text, type_text; plus `BeatDecode` + `BeatFind` on a synthetic 120 BPM WAV and the knowledge file round trip on a fake package.
 Logs `HANDS_CHECK <name> PASS|FAIL` (tag VeloraHands) → `emu-out/api*/hands-e2e.txt`, job summary, warning annotation on FAIL. While it runs
-(`HandsProbe.active`) ScreenReader also reads Velora's own test window (WindowOrder `includeOwn`); never otherwise.
+(`HandsProbe.active`) ScreenReader also reads Tiralta's own test window (WindowOrder `includeOwn`); never otherwise.
 Not proven by it: any real editor (no CapCut/InShot on CI), custom timelines without accessibility text, a real phone's touch stack.
 
 ## 140. Transport dropouts are not sound — `DigitalGap.strip` (`Policy23242.kt`)
@@ -1336,8 +1336,8 @@ past the kept end). Voice check, owner lock, thresholds and `decide()` unchanged
 hold as displacement from the UP point (≤ 2 px = hold), so §135's 1 px end wiggle is not motion. Gate run 51690176981 on `83d4b14`: API 30,
 34, 35 + release green; tested APK Velora-2.32.45. Tests: `Policy23245Test`.
 
-## 144. The edit director: Velora proposes the edit, says it in one sentence, asks only real decisions — `EditDirector` (pure), tool `edit_plan`
-2.32.46 (vc136), code `e3e30bc`. Owner 2026-12-25 13:16: the user may know nothing about editing; Velora itself must offer the most
+## 144. The edit director: Tiralta proposes the edit, says it in one sentence, asks only real decisions — `EditDirector` (pure), tool `edit_plan`
+2.32.46 (vc136), code `e3e30bc`. Owner 2026-12-25 13:16: the user may know nothing about editing; Tiralta itself must offer the most
 professional suggestion, say «I'll do it this way» in one short sentence, and ask the user only where a choice could need correcting.
 Map before the change: the hands (§134), set_value timeline (§135), app knowledge (§136), find_beats (§137), wait (§138), share several
 files (§139) and the HANDS_RULE editing workflow existed; nothing chose a style or decided what to ask. Added (no per-app code):
@@ -1374,14 +1374,14 @@ spoken sentence; no music ⇒ one question, «باشه» ⇒ library default, so
 keep/mute; style and length from the material; declarations and prompt).
 
 ## 145. A tutorial becomes a learned workflow of the app, replayed with the same hands — `Tutorial` (pure), `app_memory op=tutorial|step`
-2.32.46 (vc136), code `e3e30bc`. Owner 2026-12-25 13:20: if Velora has seen a tutorial (a video/link the user shares, a screen recording, a
+2.32.46 (vc136), code `e3e30bc`. Owner 2026-12-25 13:20: if Tiralta has seen a tutorial (a video/link the user shares, a screen recording, a
 web how-to) it learns the steps and then does that edit itself; a step it cannot match on screen ⇒ one short question. No per-app tool.
 Map before the change: no video/transcript tool existed in the app (GeminiClient only sent audio for STT); web reading = open_url +
 read_page (screen text); app knowledge (§136) stored ≤ 240-char recipes. Reused and extended:
 - Sources (`Tutorial.sourceOf`): YouTube link (watch/shorts/live/youtu.be) → Gemini `fileData.fileUri` (the model watches it); other
   http(s) page → fetched (OkHttp) and `Tutorial.htmlText` (scripts/styles/tags removed, ≤ 20 000 chars); a file id (find_file/pick_file:
   screen recording, downloaded tutorial video, screenshot) → `inlineData` up to 14 MB (`TOO_BIG` above — honest, asks for a link or a
-  shorter recording); `page` → the read_page text of the screen (password screens refused as before). A link pasted in Velora's chat
+  shorter recording); `page` → the read_page text of the screen (password screens refused as before). A link pasted in Tiralta's chat
   reaches the model as text.
 - Extraction: one `GeminiClient.mediaText` call (quick/lite chain, 150 s cap) with `Tutorial.prompt`: JSON steps {do: tap|long_press|swipe|
   drag|pinch|set_value|type|choose|wait|other, target = the control's label as written in the app, value}, ≤ 20, UI only. `Tutorial.parse`
@@ -1396,14 +1396,14 @@ read_page (screen text); app knowledge (§136) stored ≤ 240-char recipes. Reus
   fix; «skip» ⇒ next step), or `DONE` (finish only with on-screen evidence). A replayed workflow gets the task's ✓/✗ (`AppKnowledgeHub.used`)
   and is dropped after 2 failed tasks like any wrong knowledge (§136).
 Not proven: a real YouTube/web/screen-recording extraction on a phone (needs the network and the model; not on CI), a tutorial in a
-different app language than the installed app's UI, recordings larger than 14 MB (Files API upload not built), sharing a link INTO Velora
+different app language than the installed app's UI, recordings larger than 14 MB (Files API upload not built), sharing a link INTO Tiralta
 from another app (no share target; paste it in the chat).
 Tests: `TutorialTest` (source kinds; HTML text; prompt; lenient parse + privacy clean + 20-step cap; stored round trip ≤ 720 and cut at a
 whole step; WORKFLOW stored/JSON/block/dropped after 2 failures, recipe still cut at 240; on-screen match table; replay text and the question).
 
 ## 146. A video edit is done only when the edit exists; bystanders get silence; microphone mute mode — `EditCheck`, `BystanderQuiet`, `MicMute` (pure, `Policy23247.kt`)
 2.32.47 (vc137), code `f49575b` + `91d10e5` (Settings rows moved). Owner phone report 2026-12-25 22:34 (SM-A266B, 2.32.46): «I asked it to edit my video. It could not pick
-the video itself; I selected it. The only thing it did was save the same video again.» + 22:36: Velora reacts to bystanders («صداتو
+the video itself; I selected it. The only thing it did was save the same video again.» + 22:36: Tiralta reacts to bystanders («صداتو
 نشناختم» while only other people talk) and needs a mute mode. No hamzad-reports file exists for the edit run (newest report
 2026-12-25T125550Z, an STT exception; reports are written only for exceptions / `Reporter.problem`, and 2.32.46 had no problem call on the
 edit path), so the edit root causes are from the code:
@@ -1449,8 +1449,8 @@ probe) gets no line: listen once more, then close quietly. OwnerGate, the wake-h
 **e — microphone mute mode.** `Prefs.micMuted` / `micMuteKeep`. Ways in: Settings › حریم خصوصی و امنیت › «میکروفون خاموش» (+ «خاموش ماندن
 پس از راه‌اندازی»; ids lock.mute / lock.mutekeep — on the voice page they overflowed the screen), the notification buttons, the quick-settings tile «میکروفون ولورا» (`MicTileService`), and the voice order «میکروفون رو
 خاموش کن» / «مایک رو ببند» / «دیگه گوش نده» (`MicMute.isMuteCommand`, local, after the owner gate, not for a guest). While muted: the wake loop
-releases the mic and does not arm (`WakeWordService.resumeListening`), `startVoiceSession` refuses (overlay: «میکروفون ولورا خاموش است…»),
-an open conversation is closed when muted from outside; typing still works. State: the wake notification reads «میکروفون ولورا خاموش
+releases the mic and does not arm (`WakeWordService.resumeListening`), `startVoiceSession` refuses (overlay: «میکروفون تیرالتا خاموش است…»),
+an open conversation is closed when muted from outside; typing still works. State: the wake notification reads «میکروفون تیرالتا خاموش
 است» with «روشن کردن میکروفون» (else a separate low notification), the tile is inactive with subtitle «خاموش». Turning it on: button,
 tile or Settings only (never voice). Process start clears the mute unless «keep» is on (`MicMute.onStart`).
 

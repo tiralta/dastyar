@@ -1,4 +1,4 @@
-# Velora 2.32.7 (vc97): fixes from the 2.32.6 device log + root-cause audit
+# Tiralta 2.32.7 (vc97): fixes from the 2.32.6 device log + root-cause audit
 
 Status (2026-12-20, Tehran): branch `hark-2.32.7`, PR → `main`. **Not tested on the phone.** Not merged — merge only with the owner's explicit
 approval for this version. Rules: `docs/specs/policy-rules.md`. Tests: `Policy2327Test` (table-driven) + updated older gate tests.
@@ -9,7 +9,7 @@ Evidence: `docs/specs/evidence/device-2.32.6-app-log-18-17.txt`; the «آهنگ 
   می‌گذرند. «نامطمئن» دیگر هرگز «صاحب گوشی» نیست: یک بار «صدات رو درست نشناختم؛ یه بار دیگه بگو.»، بار دوم بی‌صدا نادیده؛ وسط کار
   فوراً نادیده. صدای آشکارا دیگر (تمیز، ≥ ۲ ثانیه، زیر مرز رد) بی‌صدا نادیده. ادامه‌ی کوتاه («آره») فقط بعد از یک نوبت تأییدشده‌ی همین
   گفت‌وگو و بالای مرز رد. صدای اسم دیگر به دستور چسبانده نمی‌شود. مهمان مثل قبل.
-- **قانون ۲ — جمله‌های خود ولورا (SelfLine):** بی گیومه/نشانه، بی سؤال بله/نه (جز تأیید یک کار)، بی متن خام حافظه، کوتاه (سلام ≤ ۵ کلمه).
+- **قانون ۲ — جمله‌های خود تیرالتا (SelfLine):** بی گیومه/نشانه، بی سؤال بله/نه (جز تأیید یک کار)، بی متن خام حافظه، کوتاه (سلام ≤ ۵ کلمه).
   سلام‌های «دوباره «آهنگ» بذارم؟» و «درباره‌ی پخش آهنگ بهرام از گوشی بگو» دیگر ساخته/گفته نمی‌شوند؛ پیشنهاد ادامه «کار قبلی نیمه‌کاره
   موند؛ ادامه بدم؟» شد.
 - **قانون ۳ — ایمنی اقدام:** همان یک قاعده‌ی ActionSafety؛ حالا نوبت بیدارباشِ روی پخش هم «آلوده» حساب می‌شود.
@@ -66,7 +66,7 @@ Short app log per gated turn: `owner-lock: OWNER|REPEAT|IGNORE (reason) score= f
 | A2 | Shortcut answers forced into the template: «نه» ⇒ «آهنگ نه رو پخش کن», «نمی‌دونم» ⇒ play «نمی‌دونم» | template applied to any answer | `ShortcutAsk.isValue` + hint | `shortcut_intentIsOnlyAHint` |
 | A3 | Owner's name + second person's command scored as one clip | `namePcmForGate` joined audio | command scored alone | code; effect on CAM++ scores is a hypothesis |
 | A4 | Yes/no answer accepted when no voice check could be made | `confirmAccepted`: `c == null ⇒ !strict` | not accepted (the confirm loop asks again) | code; `gate_repeatLineAndConfirmUseTheSameTable` |
-| A5 | Wake turn said over Velora's own music bypassed the action-safety rule | `contaminated = !wakeTurn && …` | wake clip audit counts too | code (wiring not unit-tested) |
+| A5 | Wake turn said over Tiralta's own music bypassed the action-safety rule | `contaminated = !wakeTurn && …` | wake clip audit counts too | code (wiring not unit-tested) |
 | A6 | Continue offer read raw memory text as a yes/no («ادامه‌ی «…»؟») | same class as bug 2 | fixed slot-free confirm line | `selfLine_contextGreetingsNeverAskOrQuoteMemory`, `MemoryTest` |
 
 ## 6. Untested on the device
@@ -75,7 +75,7 @@ again), short commands over music with the lock on, greeting latency, CancelRule
 task, ICU regexes on the phone (checked with libicu in the sandbox: 281 source + 101 inventory patterns, 0 bad).
 
 ## 7. Not done — next version
-1. Barge-in with the lock on: score the clean part after Velora stops instead of asking to repeat (needs capture changes).
+1. Barge-in with the lock on: score the clean part after Tiralta stops instead of asking to repeat (needs capture changes).
 2. Short commands at session start with the lock on («بعدی»): score name and command separately (both ≥ reject) instead of joining — needs evidence.
 3. Merge `SttConfirm` into `ActionSafety` (two confirmation mechanisms today).
 4. STT latency (`end-of-speech→stt 3623ms` in the 2.32.6 log).

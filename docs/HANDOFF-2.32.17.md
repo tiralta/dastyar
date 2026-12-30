@@ -1,4 +1,4 @@
-# Velora 2.32.17 (versionCode 107) — handoff / task list
+# Tiralta 2.32.17 (versionCode 107) — handoff / task list
 
 Branch `fix/v2.32.17` (stacked on `fix/v2.32.16` = PR #27), **PR #48** to main (includes #27). **Never merge, tag or release without the owner's explicit approval for this version.**
 Same keystore (CN=Dastyar, cert SHA-256 6d59360321e62ec3795f7a647f38983d214ab694bbcff3d1ee1729f8b75d2cb4). Rules §90–§97 in `Policy23217.kt` (+ `TurnIntent` in
@@ -13,7 +13,7 @@ Status legend: **done** = code + table test pushed and CI green · **proposal** 
 | # | Task | Status | Rule | Evidence |
 |---|---|---|---|---|
 | A1 | §83 closed on the owner's own continuous speech | done | §90 `BackgroundClose` (CAM++ on the whole 3 s window must be below reject) | line 33, 45 |
-| A2 | yes/no answer scored with Velora's own question inside → IGNORE → silent end | done | §91 `TtsOverlap` + `ClipAudit.forTurn(ownSpeechUntilMs)`; §92 `AnswerIgnored` | line 14–21 |
+| A2 | yes/no answer scored with Tiralta's own question inside → IGNORE → silent end | done | §91 `TtsOverlap` + `ClipAudit.forTurn(ownSpeechUntilMs)`; §92 `AnswerIgnored` | line 14–21 |
 | A3 | play_media «does not match the transcript» for a Persian play request | done | §93 `TurnIntent` play vocabulary | line 16 |
 | A4 | 7 s quick-model stall (same-model hedge at 2.8 s, 503) | done | §94 `QuickHedge` | line 10–15 |
 | A5 | cloud STT 1.7–5.4 s while the live transcript runs | done (live final wins when safe; cloud = fallback) | §95 `LiveFirst` | line 18, 43, 59, 67 |

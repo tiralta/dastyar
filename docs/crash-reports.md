@@ -1,6 +1,6 @@
 # گزارش خودکار مشکلات (۲.۳۲.۴۰، vc130) — §131–§133
 
-تصمیم صاحب پروژه (۲۰۲۶-۱۲-۲۴): هر مشکل برنامه بی هیچ کار کاربر، به‌صورت فایل در مخزن خصوصی `veloratrade/hamzad-reports` نوشته می‌شود.
+تصمیم صاحب پروژه (۲۰۲۶-۱۲-۲۴): هر مشکل برنامه بی هیچ کار کاربر، به‌صورت فایل در مخزن خصوصی `tiralta/hamzad-reports` نوشته می‌شود.
 قانون‌ها: `docs/specs/policy-rules.md` §131–§133. کد: `ProblemReport.kt` (منطق خالص، تست جدولی `ProblemReportTest`)، `ReportUpload.kt`
 (Contents API، تست با سرور محلی `ReportUploadTest`)، `Reporter.kt` (تابعی که کد صدا می‌زند)، `ProblemReporter.kt` (بخش اندروید و WorkManager).
 
@@ -23,9 +23,9 @@
 
 ## توکن (صاحب پروژه)
 1. github.com ← Settings ← Developer settings ← Personal access tokens ← **Fine-grained tokens** ← Generate new token.
-2. Resource owner: `veloratrade`؛ Repository access: **Only select repositories** ← فقط `veloratrade/hamzad-reports`.
+2. Resource owner: `veloratrade`؛ Repository access: **Only select repositories** ← فقط `tiralta/hamzad-reports`.
 3. Repository permissions ← **Contents: Read and write** (Metadata: Read-only خودکار). هیچ اجازهٔ دیگری لازم نیست. تاریخ انقضا کوتاه.
-4. `veloratrade/dastyar` ← Settings ← Secrets and variables ← Actions ← New repository secret ← نام `DASTYAR_REPORTS_TOKEN`، مقدار = همان توکن.
+4. `tiralta/dastyar` ← Settings ← Secrets and variables ← Actions ← New repository secret ← نام `DASTYAR_REPORTS_TOKEN`، مقدار = همان توکن.
 5. هر نسخه توکن را عوض کنید (همان secret را Update کنید). CI فقط به بیلد ریلیزِ push/اجرای دستیِ `feat/execution-core` می‌دهدش، نه PR.
 
 ## آزمون CI

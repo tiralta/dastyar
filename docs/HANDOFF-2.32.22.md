@@ -28,7 +28,7 @@ got 1 s of digital zeros (no injection stream) and `MicPolicy.markDead` demoted 
 ### Run 51065926601 (commit 8e1e10f) — fixture ✅, API 30 ✅, API 35 ✅, API 34 ❌ (wake HIT late)
 | job | result | key evidence |
 |---|---|---|
-| wake_fixture | ✅ | new clip read right **4/4** (3.5-flash-lite «بلورا/ولورا ساعت چنده؟», 3.1-flash-lite «ولورا، ساعت چنده؟») — old clip 0/39 |
+| wake_fixture | ✅ | new clip read right **4/4** (3.5-flash-lite «بلورا/تیرالتا ساعت چنده؟», 3.1-flash-lite «ولورا، ساعت چنده؟») — old clip 0/39 |
 | API 30 | ✅ PASS 35, INFO 1 | wake PASS with the new clip; stranger INFO «did not wake» (same in 51021020729/51033414792: the other synthetic voice is not taken for the name); §107 shows the dead-source memory holding all three sources after zero-input captures |
 | API 34 | ❌ 1 FAIL | wake: the app HIT 13.5 s after play and heard «ولورا ساعت چنده؟» right, but after the harness's 10 s HIT window. The listener's first finals were «یا حسین یا حسین» = the مداحی clip of the lock-ON check ~50 s earlier, while only the noise bed was injected (packet counts) |
 | API 35 | ✅ (audio SKIP, kernel evidence) | `::warning::HAL buffer multiplier not applied` was false: hal-buffer.txt «after: …=8 (wanted 8)»; the final check read an empty value from adbd restarting after `adb unroot` |

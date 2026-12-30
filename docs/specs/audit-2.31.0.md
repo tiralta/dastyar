@@ -1,4 +1,4 @@
-# Velora 2.31.0 (versionCode 89): robustness audit after 2.30.1
+# Tiralta 2.31.0 (versionCode 89): robustness audit after 2.30.1
 
 > **خلاصه‌ی فارسی:** ۲.۳۰.۱ روی گوشی کاربر (SM-A266B، اندروید ۱۷) پشت‌سرهم بسته می‌شد و اپ با این‌که «ولورا» در تنظیمات
 > دسترس‌پذیری روشن بود می‌گفت «دسترسی را روشن کن». علت ریشه‌ای هر دو یکی بود: یک regex در `SpeechClean.kt` که «}» آزاد داشت.
@@ -60,11 +60,11 @@ Not changed: `orbTints` is **used** (per-orb tint via `Prefs.orbTint/setOrbTint`
   device check below.
 
 ## 5. Device check for 2.31.0 (not done — nothing here is device-tested)
-1. Install over 2.30.1. Open Velora: no crash; the banner must not ask for Accessibility if the service runs. If it says
-   «روشن است ولی کار نمی‌کند», toggle Velora off/on once in Accessibility.
+1. Install over 2.30.1. Open Tiralta: no crash; the banner must not ask for Accessibility if the service runs. If it says
+   «روشن است ولی کار نمی‌کند», toggle Tiralta off/on once in Accessibility.
 2. Send a chat message and ask something by voice: answer shown and spoken, no «ولورا متوقف شد».
 3. «عیب‌یابی صدا»: error count should be 0; if not, «کپی گزارش خطا» and send it.
-4. Many requests in a row (to hit per-minute 429): Velora should switch model and never say the daily quota is over unless it is.
+4. Many requests in a row (to hit per-minute 429): Tiralta should switch model and never say the daily quota is over unless it is.
 5. Strict lock on, phone locked: «بگو سلام» / music should work; anything else asks to unlock.
 6. Play music, open another audio app, come back, say «ادامه بده» / «بعدی».
 7. Notification «پایان گفت‌وگو» ends the conversation.

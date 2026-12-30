@@ -1,4 +1,4 @@
-# Pronunciation audit, Velora 2.30.1 (2026-12-20)
+# Pronunciation audit, Tiralta 2.30.1 (2026-12-20)
 
 > **خلاصه‌ی فارسی:** کل مسیر گفتار بازبینی شد: Live، صدای آفلاین گوشی، تأییدها، جمله‌های ثابت، پیام‌های خطا و راه‌اندازی.
 > از ۲.۲۸ به بعد فقط دو موتور صدا وجود دارد: **Gemini Live** (اِعراب را برای تلفظ به کار می‌برد، پس اِعراب می‌ماند) و **صدای گوشی**
@@ -32,7 +32,7 @@
 | 8 | all canned spoken strings → phone TTS | diacritised strings (e.g. «مُنتَظِرِ جَوابِتَم») were sent with marks to Google/Samsung/sherpa engines, which voice tanween/sukun inconsistently or spell marks. | `Diacritics.forEngine(STRIP)` for the phone engine (tanween → «ن», «ه‌یِ/هٔ» → «ه‌ی»). |
 | 9 | any text | orphan marks (after a space, digit, `${…}` interpolation, tatweel «ـ»), double vowel marks, vowel marks on medial «ا» could be read as separate characters by Live. | `Diacritics.repair` on every spoken string (both engines); `PronunciationAuditTest.everyHardCodedSpokenStringIsClean` scans every diacritised literal in `src/main` (CI fails on a new one). |
 | 10 | model replies (undiacritised) | no ezafe: «ساعت هفت»، «اسم مامانت»، «صفحه اول» read without -e/-ye. | `SpeechPrep.ezafe`: ezafe after 30 frequent head nouns, only when the next word is not a verb/particle/predicate (spoken text only). |
-| 11 | model replies | ambiguous homographs without context rules. | lexicon extended: کره (کُره/کَره)، دور (دَور)، شست (شَست/شُست)، کرد (کُرد)، برد (بُرد)، خرد (خُرد/خِرَد)، علم (عِلم/عَلَم)، کشت (کِشت)، مهر (+مُهر)، پر (+پُر)، بخیر (بِخِیر)، صدام/صدات. Existing: کشتی، شکر، کرم، گل، پر، سم، بعد، ملک، مهر، ولورا. |
+| 11 | model replies | ambiguous homographs without context rules. | lexicon extended: کره (کُره/کَره)، دور (دَور)، شست (شَست/شُست)، کرد (کُرد)، برد (بُرد)، خرد (خُرد/خِرَد)، علم (عِلم/عَلَم)، کشت (کِشت)، مهر (+مُهر)، پر (+پُر)، بخیر (بِخِیر)، صدام/صدات. Existing: کشتی، شکر، کرم، گل، پر، سم، بعد، ملک، مهر، تیرالتا. |
 | 12 | brain prompt (`NaturalTalk.promptBlock`) | asked for tone in a field but never forbade writing stage directions in `text`/`speech`. | explicit rule: never write «(با خنده)»، «با لحن … گفته شود»، «[لحن: …]»، «*لبخند*» in text or speech. |
 
 Reviewed and left as is (correct): the ~200 other diacritised spoken literals (confirmations «بِفرِستَمِش؟»، «زَنگ بِزَنَم؟»؛ narrator «دارَم … می‌کُنَم»؛
@@ -45,4 +45,4 @@ Onboarding/settings strings are display-only (not spoken) except the voice test 
 - User pronunciation dictionary (`PronunciationLearn`) still wins in `SpeechPrep`; on the phone engine its marks are stripped (known limit).
 
 ## 4. Not verifiable here
-Actual audio. Whether `gemini-4-live` accepts `outputAudioTranscription` (if a model rejects it, Velora reconnects that model without it, so voice is unaffected), and how Samsung/Google/sherpa voices read «حتمن» and «ه‌ی» must be heard on the SM-A266B.
+Actual audio. Whether `gemini-4-live` accepts `outputAudioTranscription` (if a model rejects it, Tiralta reconnects that model without it, so voice is unaffected), and how Samsung/Google/sherpa voices read «حتمن» and «ه‌ی» must be heard on the SM-A266B.

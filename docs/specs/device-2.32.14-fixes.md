@@ -18,7 +18,7 @@ Device: SM-A266B, Android 17. Logs: `evidence/device-2.32.14-full-diag.txt` (dia
 | 6 | STT 6–7.9 s | diag 92–96, 110–115; app2 96–97 | none | Proven: the cloud model itself answered late (7.0 s primary, hedge 2.1 s); hedge cap 4.2 s is adaptive p75 × 1.4. Not a bug. app2 137 «13 761 ms» was a **timer bug** (interrupt path kept the previous turn's end) — fixed |
 | 7 | hit→listening 2204 ms (2.32.13: 3051) | diag 81 | §52 | Improvement recorded. 3035 ms at diag 288: same hit→greeting audio (631 ms) but «جانم؟» file played 2.38 s vs «در خدمتم.» 1.66 s ⇒ the cached «جانم؟» audio is longer (hypothesis: rendered with a long tail/breath above the −45 dBFS trim) |
 | 8 | Live spoke the previous sentence | diag 357–362 | §64 | Proven (log: same «prewarmed» connection reused after a clean turn; code: `spare = conn`) |
-| 9 | Empty STT | diag 351, 376 | §76 | Not AEC: own playback had ended (ownPlaying=false, capture started 0.7 s after Velora stopped). Captures were 240/360 ms voiced at −44 dBFS (diag 345) |
+| 9 | Empty STT | diag 351, 376 | §76 | Not AEC: own playback had ended (ownPlaying=false, capture started 0.7 s after Tiralta stopped). Captures were 240/360 ms voiced at −44 dBFS (diag 345) |
 | 10 | «پیامِ «ارسال پیامک» رو بِفرِستَم؟» | diag 434–495 | §67 | Proven (code): unreadable field ⇒ draft:"" ≠ approved draft ⇒ question built from the button label |
 | 10b | 13.8 s to first audio | diag 436–460 | §67 (question gone), §70 | step 1 1.1 s + send_message 2 s + 503 on helium at 3.2 s + flash-lite 4.4 s. 503 cost unchanged |
 | 11 | Hearing weak (owner 12:44) | diag 343–351, 367–376; app2 19, 98 | §76 | Cause from code: one threshold (noise × 2.6) for onset AND «still speaking» ⇒ soft syllables counted as silence. NS-off-in-quiet-room = hypothesis |
@@ -39,5 +39,5 @@ phone, §76 capture behaviour (longer waits for short answers: +0.3 s; one extra
 4. «به سمانه پیام بده» → body ⇒ sent without «بفرستم؟» (§67).
 5. Talk softly / short answers ⇒ fewer «نفهمیدم» (§76); look for `quiet room … NS off`, `listening 1500ms more` in diag.
 6. Long-press stop, wake again ⇒ no «ادامه بدم؟» (§72). «ساعت تایمر بذار» short ⇒ timer set (§71).
-7. Settings › گوی ولورا ⇒ new sheet (§75). Settings › voice ⇒ no «اعراب‌گذاری کامل» (§73).
+7. Settings › گوی تیرالتا ⇒ new sheet (§75). Settings › voice ⇒ no «اعراب‌گذاری کامل» (§73).
 8. Send the FULL diag + short app log; look for `(§6x)`/`(§7x)` tags and `turn stages:` lines.

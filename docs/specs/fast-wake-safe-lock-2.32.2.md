@@ -1,9 +1,9 @@
-# Velora 2.32.2 (versionCode 92): instant wake + safe owner-lock
+# Tiralta 2.32.2 (versionCode 92): instant wake + safe owner-lock
 
 > **خلاصه‌ی فارسی:** ۱) «سارا» تنها: همان لحظه گوی و سلامِ ذخیره‌شده (پخش محلی، بدون اینترنت) و بلافاصله گوش دادن؛ دیگر نه ۱٫۶–۳ ثانیه
 > انتظار برای دستور، نه رونویسی ابری اسم. صدای سلام‌ها بی‌صدا از قبل ساخته می‌شود. پایان حرف زودتر (۶۰۰–۷۰۰ میلی‌ثانیه سکوت به‌جای
 > ۷۵۰–۹۰۰)، مدل رونویسیِ سریع‌تر اول، زمان هر مرحله در «عیب‌یابی صدا» (`timing:`). ۲) قفل صدا: علت اصلی ردِ صاحب گوشی صدای آلوده بود
-> (حرف وسط جواب ولورا با صدای خودش، اسمِ روی آهنگ در بافر بیدارباش، چسباندن آن اسم به دستور بعدی) و جمله‌های کوتاه (کمتر از ۱ ثانیه
+> (حرف وسط جواب تیرالتا با صدای خودش، اسمِ روی آهنگ در بافر بیدارباش، چسباندن آن اسم به دستور بعدی) و جمله‌های کوتاه (کمتر از ۱ ثانیه
 > گفتار) که هیچ مدلی قابل اتکا نمی‌سنجد. حالا صدای آلوده اصلاً سنجیده نمی‌شود، فقط قاب‌های گفتار به مدل می‌رسد، و «صدای دیگر» فقط
 > وقتی است که روی صدای تمیز، دست‌کم ۲ ثانیه گفتار، زیر مرز رد باشد. شروع گفت‌وگو با صدای کوتاه/آلوده پذیرفته و با نوبت تمیز بعدی
 > سنجیده می‌شود. **یعنی قفل حالا برای جمله‌های کوتاه عملاً باز است (فقط ثبت در لاگ)** — صادقانه: روی این گوشی جمله‌ی کوتاه قابل تفکیک نیست.
@@ -25,7 +25,7 @@
 ### Owner-lock rejections
 | time | situation | score / speech frames | why it is not the owner's voice that was scored |
 |---|---|---|---|
-| 14:01:57 | barge-in 8.4 s during Velora's reply (ERLE 0 dB) | REJECTED 0.08 / 424 | clip overlaps Velora's own TTS (Live kept playing 12.6 s) → vector is mostly Velora's voice |
+| 14:01:57 | barge-in 8.4 s during Tiralta's reply (ERLE 0 dB) | REJECTED 0.08 / 424 | clip overlaps Tiralta's own TTS (Live kept playing 12.6 s) → vector is mostly Tiralta's voice |
 | 14:02:51, 14:02:56, 14:03:33 | wake hits under music | 0.12 / 50, 0.06 / 130, 0.15 / 53 → "IGNORED, no beep" | hit audio = wake-buffer pre-roll captured while the song played (own NLMS ERLE 6–10 dB) |
 | 14:03:01 → 14:03:17 | bare name under music, then first command after greeting | REJECTED 0.09 / 436 | 4400 ms name clip (2300 ms music pre-roll) **concatenated** to a quiet clean 2960 ms command (−37 dBFS) |
 | 14:03:25 | wake under music, name only | REJECTED 0.16 / 383 | 3100 ms music pre-roll; energy VAD counted music frames as "speech" (383) → looked like enough speech to reject |
@@ -49,7 +49,7 @@
 - **`StageTiming`** log lines: `timing: hit→feedback`, `hit→greeting audio`, `hit→listening`, `end-of-speech→stt (end-of-speech wait …)`, `end-of-speech→first audio (stt→first audio …)`, plus `wake: plan: serial=…→… parallel=…`.
 
 ### Owner-lock (`ClipAudit`, `OwnerGate`, `SpeechSpan.voiced`, adaptation)
-- **Never score contaminated audio** (`ClipAudit`): barge-in clips → not scored at all; turns that started while Velora's player was audible → scored only after it paused (+300 ms, `AudioCapture.Result.ownAudioMs`); wake clips under playback → only audio after the hit (+300 ms); the bare-name clip is joined to the command only when it was clean. A partial clip with < 80 clean speech frames counts as contaminated. Logged as `owner-lock: clip audit: …`.
+- **Never score contaminated audio** (`ClipAudit`): barge-in clips → not scored at all; turns that started while Tiralta's player was audible → scored only after it paused (+300 ms, `AudioCapture.Result.ownAudioMs`); wake clips under playback → only audio after the hit (+300 ms); the bare-name clip is joined to the command only when it was clean. A partial clip with < 80 clean speech frames counts as contaminated. Logged as `owner-lock: clip audit: …`.
 - **Only voiced frames** go to CAM++ (`SpeechSpan.voiced`, 3-frame hangover) instead of the first-to-last-loud span.
 - **Safe policy** (`OwnerGate.decide`):
   | situation | 2.32.1 | 2.32.2 |
@@ -89,7 +89,7 @@ None. No new view, row or indicator. Only the listening status line text when no
 ## 7. Device check
 1. Say «سارا» (quiet room): greeting within a blink, then speak. Log: `wake: bare name (vosk final…) → greeting now`, `timing: hit→greeting audio …ms`, `timing: hit→listening …ms`.
 2. «سارا آهنگ بذار»; then «سارا» over the music → beep (never "IGNORED"), then command.
-3. Interrupt Velora mid-reply → answered (`clip audit: barge-in … not scored`).
+3. Interrupt Tiralta mid-reply → answered (`clip audit: barge-in … not scored`).
 4. «کپی گزارش صدا»: `timing:` lines, `voiceprint adapted from a clean runtime turn` after a few longer clean commands, any `owner-lock … pending-verify`.
 
 ## 8. Not verified / not done

@@ -7,7 +7,7 @@ Numbers/options: `personalize.json`. Preview code: `design/mockup-slicer/persona
 ## Page, top to bottom (RTL)
 1. Header: back chevron (right), title «شخصی‌سازی», subtitle «ظاهر گفتگو و رنگ اصلی ولورا».
 2. **Live preview** card (rounded 40 px, accent rim) with a chip «پیش‌نمایش زنده» on its top edge: a real mini chat
-   (one user + one Velora bubble + the composer) rendered with the current choices; updates instantly on every change.
+   (one user + one Tiralta bubble + the composer) rendered with the current choices; updates instantly on every change.
 3. «پس‌زمینه گفتگو» — 4×2 tiles: پیش‌فرض (gold profile art), شب طلایی, نیمه‌شب, زمرد تیره, آلبالویی, گرافیت, مشکی,
    عکس من (+ opens the system Photo Picker; once chosen the tile shows the photo and «عکس من · تغییر»).
    Selected tile: accent ring + check badge.

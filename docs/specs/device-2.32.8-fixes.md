@@ -1,4 +1,4 @@
-# Velora 2.32.9 (vc99): fixes from the 2.32.8 device logs (SM-A266B, Android 17, 2026-12-20 20:10–21:16)
+# Tiralta 2.32.9 (vc99): fixes from the 2.32.8 device logs (SM-A266B, Android 17, 2026-12-20 20:10–21:16)
 
 Status (2026-12-20, Tehran): branch `hark-2.32.9` from `main` (784f6e4 = 2.32.8), PR → `main`. **Not tested on the phone. Not merged** — merge
 only with the owner's explicit approval for this version. Rules: `docs/specs/policy-rules.md` §7–§11 (+ additions to §1 and §5). Tests:
@@ -24,7 +24,7 @@ Evidence (copied verbatim from the owner's «کپی گزارش صدا»):
   به بعد همیشه همان پخش می‌شد (`quick line local`). حالا رونوشت صدای خروجی با متن مقایسه می‌شود (§9)؛ ناهم‌خوان ⇒ ذخیره نمی‌شود و یک بار سخت‌گیرانه‌تر
   ساخته می‌شود؛ همه‌ی صداهای ذخیره‌شده‌ی قبلی کنار گذاشته شد (نام تازه). R5 در `SelfLine` و تست روی همه‌ی رشته‌های فارسی کد.
 - **۱ (بخشی اثبات‌شده):** روی صدای تمیز، از ۱۷ نوبت روشنِ صاحب گوشی فقط ۱ زیر آستانه بود (0.33)؛ شکست‌های واقعی جای دیگری بودند:
-  (الف) دستور روی آهنگ خود ولورا اصلاً سنجیده نمی‌شد (۲/۲ شکست، ۲۱:۰۸:۰۶ و ۲۱:۰۸:۱۴، رونویسی هم خالی) و جمله‌ی «صدات رو نشناختم» علتش را
+  (الف) دستور روی آهنگ خود تیرالتا اصلاً سنجیده نمی‌شد (۲/۲ شکست، ۲۱:۰۸:۰۶ و ۲۱:۰۸:۱۴، رونویسی هم خالی) و جمله‌ی «صدات رو نشناختم» علتش را
   اشتباه می‌گفت؛ (ب) جواب «آره»ی تأیید تماس (پایین). صدای تلویزیون/خبر (۲۰:۱۴:۵۳، ۲۰:۱۵:۰۴، ۲۰:۱۶:۱۷) درست رد شد. تغییرها: RepeatPlan (آهنگ
   خودش ⇒ مکث و «بگو»، بی مصرف دوباره‌پرسیدن)، تطبیق از دستورهای کوتاه واقعی با فاصله‌ی بیشتر، پیشنهاد ثبت دوباره از امتیازهای واقعی. آستانه‌ها
   پایین نیامد؛ صدای دیگر برای فرمان هنوز هرگز پذیرفته نمی‌شود.
@@ -69,7 +69,7 @@ Rules (single decision points):
   replaced by it); different intent ⇒ nothing executed, one question about what the user saw («منظورت «آهنگو قطع کن» بود؟»), «آره» runs exactly
   that text. Every turn logs `transcript shown=«…» stt=«…» → pick (why)`.
 - **§8 `ActionAgreement.decide`** (AgentRunner, before every tool call of the model — quick and task): a classified action (media_control,
-  play_media, open_url) must be derivable from the final transcript, or from Velora's question when the transcript is only an answer, or from the
+  play_media, open_url) must be derivable from the final transcript, or from Tiralta's question when the transcript is only an answer, or from the
   task being continued. Mismatch ⇒ nothing executed; one question about what the user said (or about the action if the text names nothing), and
   «آره» runs a canonical request that agrees with itself. Other tools are not in the table yet (calls/messages have their own confirmation).
 - Offline (Vosk) media commands at wake time are shown before acting and may only be short media commands, never a song name from offline text.
@@ -93,7 +93,7 @@ Rule §9 (`PersonCheck`, `VerbatimCheck`, single decision point = the end of eve
   the words in order, too many extra words, or an added filler ⇒ `DEVIATED`: logged (`⚠ Live did not read verbatim …`), stricter instruction from
   the next connection, and **never cached**. Background cache: one strict retry, else not cached.
 - All previously cached audio is ignored (`v9_` prefix for quick lines, `ack9_` for «یه لحظه»).
-- `SelfLine` R5: no line of Velora's may speak about the user's voice/words in first person. `person_allFixedLinesInSource` checks every Persian
+- `SelfLine` R5: no line of Tiralta's may speak about the user's voice/words in first person. `person_allFixedLinesInSource` checks every Persian
   string literal in `src/main/java` (0 found).
 - Wording audit of fixed spoken lines: all perception lines are second person («صدات رو…», «اولِ حرفت رو…», «دستور تماسی نشنیدم»); the
   confirm end line said «جوابی نشنیدم» even when speech was heard but not accepted — now «صدات رو مطمئن نشناختم؛ دکمه رو بزن.» in that case.
@@ -107,7 +107,7 @@ Owner turns (clear owner by content/context) in the 2.32.7 + 2.32.8 logs, clean 
 (never accepted).
 
 Where the owner really failed (proven):
-- Commands over Velora's own music: the clip overlapped the player from the first frame, the player was not paused (`own playback NOT paused: only
+- Commands over Tiralta's own music: the clip overlapped the player from the first frame, the player was not paused (`own playback NOT paused: only
   60ms speech evidence`), nothing could be scored, STT returned empty, and the gate said «صدات رو نشناختم» then ignored the repeat — **2 of 2
   failed**. 
 - Confirmation answers (§4 below).
@@ -121,7 +121,7 @@ Changes (all inside rule §1; thresholds unchanged, "unsure is never the owner f
 - **`RuntimeVoiceHealth`**: if the median of the owner's last 10 clean accepted scores is within 0.08 of accept, the re-enrol notification is shown
   (domain mismatch: enrolment LOO 0.85 vs real use 0.45–0.75).
 - Expected false reject after the change (**hypothesis**, needs the phone): clean commands ≈ 5–10 % first try, ≈ 1–3 % after the one re-ask; commands
-  over Velora's music should behave like clean ones after the automatic pause.
+  over Tiralta's music should behave like clean ones after the automatic pause.
 - Not done: scoring changes inside CAM++ (voiced-frame scoring already since 2.32.2), lowering thresholds.
 
 ## 4. Call confirmation «آره» never accepted (proven by timing; one step hypothesis)
@@ -129,13 +129,13 @@ Changes (all inside rule §1; thresholds unchanged, "unsure is never the owner f
 نَه؟» (exactly 33 characters, exactly 9 s = `waitForSpeechMs` after the capture started ⇒ **attempt 1 captured nothing**) → 21:16:05 capture → 21:16:09
 `speak: 32 chars` = «جَوابی نَشنیدَم؛ دُکمه رو بِزَن.» (32 characters, ~4 s after the capture started ⇒ **speech was captured but not accepted**).
 - Proven in code: 2.32.8 judged the answer with the normal turn table with `retried=true`: UNSURE (80–199 frames, between reject and accept) and any
-  clip touched by Velora's sound ⇒ **silently ignored**; a short «آره» below reject ⇒ ignored. No line of this was in the short log.
+  clip touched by Tiralta's sound ⇒ **silently ignored**; a short «آره» below reject ⇒ ignored. No line of this was in the short log.
 - Hypothesis: attempt 1 missed because the owner said «آره» during/right after the question (the confirm capture opens after the question ends + 250 ms)
   or quietly below the onset threshold. The full diagnostics of that minute were not in the copy.
 
 Rule §11 `ConfirmGate.decide` (single decision point, `listenYesNo` → `VoiceSecurityHub.confirmDecision`): VERIFIED ⇒ accept; clearly another voice
 (clean, ≥ 80 frames, below reject) ⇒ ignore; task started by a VERIFIED owner turn and score ≥ reject ⇒ accept (continuity); otherwise (too short, no
-voiceprint, overlapped Velora's sound) ⇒ one audible «صدات واضح نبود؛ آره یا نه؟» and one extra attempt. Owner-only (guest) tasks unchanged.
+voiceprint, overlapped Tiralta's sound) ⇒ one audible «صدات واضح نبود؛ آره یا نه؟» and one extra attempt. Owner-only (guest) tasks unchanged.
 Capture opens 60 ms after the question (was 250 ms); every attempt is in the short log (`confirm: attempt N captured …`, `confirm: voice ACCEPT…`).
 Residual risk (documented): another person's «آره» inside the owner's verified task is accepted if it scores ≥ reject (CAM++ other-speaker scores
 0.14 ± 0.09 ⇒ ≈ 2 % per answer). Test: `confirmGate_table`, `confirmGate_clearlyOtherNeverAccepted`.
@@ -167,7 +167,7 @@ cannot be guaranteed without the phone test.
 | 2 | offline Vosk text could start a song by name and was never shown | found in review (code) | offline ⇒ short media commands only, shown |
 | 2 | waiting up to 0.6 s for a live final that never comes | found in review | wait only if live text exists, 0.4 s |
 | 2 | filler rule removed «ام» (a real word/suffix) | found by scanning all literals | removed from list |
-| 3 | VERIFIED confirm answer over Velora's sound was asked again | found in review | VERIFIED always accepted |
+| 3 | VERIFIED confirm answer over Tiralta's sound was asked again | found in review | VERIFIED always accepted |
 | 3 | (no new finding in the third pass of the changed code) | — | — |
 | — | quick route has no current-weather answer (opens a page) | proven (L62–65) | not changed (feature — see suggestions) |
 | — | call monitor "in call" 2 min with line IDLE, mode 3 not ours (20:34:44–20:36:45) | unclear (could be a real VoIP call) | not changed |
@@ -182,7 +182,7 @@ automatic pause over own music, confirm capture timing, adaptation from short co
 1. Install over 2.32.8 (same key). Lock on. Speaker, no headphones.
 2. «سارا آهنگ بذار» → music, **no spoken sentence over it**. Then «سارا» → «جانم؟» → «آهنگو قطع کن» ⇒ music stops (never another song).
    Also «قطعش کن»، «بسه»، «آهنگ بعدی»، «صدا رو کم کن».
-3. During the music, without the name, say a command: Velora pauses and says «آهنگ رو نگه داشتم؛ بگو.» → say it again ⇒ done.
+3. During the music, without the name, say a command: Tiralta pauses and says «آهنگ رو نگه داشتم؛ بگو.» → say it again ⇒ done.
 4. Say something that is not a command («صداش قشنگ‌تره») ⇒ no action; at most one question («صدا رو زیاد کنم؟») → «نه» ⇒ «باشه، دوباره بگو.»
 5. Wait for a re-ask («صدات رو درست نشناختم…»): it must say «صدات»; never «صدامو».
 6. «به [contact] زنگ بزن» → «زنگ بزنم؟» → «آره» (once, normal voice) ⇒ call. A second person answering «آره» ⇒ not accepted.

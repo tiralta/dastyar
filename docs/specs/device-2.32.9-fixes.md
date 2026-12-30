@@ -1,11 +1,11 @@
-# Velora 2.32.10 (vc100) — fixes from the owner's 2.32.9 device logs (22:12–22:19)
+# Tiralta 2.32.10 (vc100) — fixes from the owner's 2.32.9 device logs (22:12–22:19)
 
 Branch `hark-2.32.9`, PR #22 (same PR as 2.32.9). **Not merged; merge only with the owner's explicit approval.** UI unchanged.
 **Not tested on the phone.** Rules: `docs/specs/policy-rules.md` §12–§17. Table tests: `Policy23210Test`.
 Evidence: `docs/specs/evidence/device-2.32.9-*.txt`, `docs/specs/evidence/sim-2.32.10-sensitive-tier.{py,txt}`.
 
 ## خلاصه‌ی فارسی
-- §12 گوش دادن روی آهنگ خود ولورا: صدای کاربر روی خروجی AEC دیده می‌شود ⇒ همان لحظه آهنگ ۱۵ dB آرام (مرجع AEC با همان بهره)؛ میکروفون
+- §12 گوش دادن روی آهنگ خود تیرالتا: صدای کاربر روی خروجی AEC دیده می‌شود ⇒ همان لحظه آهنگ ۱۵ dB آرام (مرجع AEC با همان بهره)؛ میکروفون
   بیدارباش فقط وقتی منبع واقعاً عوض می‌شود دوباره باز می‌شود؛ شکل‌های اول‌پوشیده‌ی اسم («لورا»، «ولی را») روی آهنگ = بیدارباش ضعیف که **همیشه**
   به سنجش ابری اسم می‌رسد (نه پیش از آن رد، نه «وسط موزیک نادیده»).
 - §13 سیم تماس: یک قانون (گفته‌شده > سیم آخر همین مخاطب > پیش‌فرض گوشی > یادگرفته > یک بار پرسیدن) و `placeCall` با `EXTRA_PHONE_ACCOUNT_HANDLE`؛
@@ -32,7 +32,7 @@ Evidence: `docs/specs/evidence/device-2.32.9-*.txt`, `docs/specs/evidence/sim-2.
 | a | `MessageSlots` matched «بله» anywhere ⇒ «بله، به علی پیام بده…» (= "yes") read as the Bale app | app names that are everyday words (`EVERYDAY_WORD_APPS`) count only after «تو/توی/در/با» | `messageSlotsTable` (+5 rows) |
 | b | `AdaptRule.apply/prune` always return a new list ⇒ `next !== p.adapted` ⇒ the voiceprint setting was re-encoded and rewritten on **every** accepted turn | `AdaptRule.changed(d, pruned)`; written only on add/replace/prune; log «(profile saved)» | `adaptWritesOnlyOnChange` |
 | c | `AdaptRule` and the sensitive bar ran for the Vosk x-vector engine too (all numbers are CAM++ numbers) | `SensitiveBar.applies(engine)` = CAM++ only; Vosk keeps the 2.32.9 rules (old `shouldAdapt`, no tiering); `tierLine` says «tiers: off» | `tiersOnlyForCamPlusPlus` |
-| d | second utterance for «این چتو بخون» (read_page inside a task on another app): `askOnce` had no recovery when the background mic is silenced and recorded over Velora's own music | `askOnce` re-holds the mic once (like `listenYesNo`) and pauses the own player for that one answer; logs captured length/voiced/ownAudio | (device only) |
+| d | second utterance for «این چتو بخون» (read_page inside a task on another app): `askOnce` had no recovery when the background mic is silenced and recorded over Tiralta's own music | `askOnce` re-holds the mic once (like `listenYesNo`) and pauses the own player for that one answer; logs captured length/voiced/ownAudio | (device only) |
 | e | a weak **variant** wake over own playback set `wakeMusic=true`, and the stage-2 rule «over music the cloud check is skipped» (`WakeVerify.decide(music)`=ACCEPT) applied to it ⇒ the cloud name check never decided | `VariantWake.musicRule(music, variant)` = music && !variant; variant flag carried `WakeWordService → startVoiceSession(wakeVariant)`; `VariantWake.decide`: name in transcript ⇒ run; transcript starts with a variant + words ⇒ run the rest; else the normal stage-2 failure path (short ⇒ greeting + listen, long ⇒ close). Checked: variant is never `strongHit`, never the bare fast path, and the wake-moment voice check never ignores playback audio | `variantWakeDecision` |
 
 ## 3. Sensitive tier tuning (§16) — honest numbers
@@ -60,9 +60,9 @@ SIM selection with `placeCall` on the SM-A266B dialer and the accessibility pick
 another app (background mic), the real owner false-reject rate of §16, adaptation pool pruning on a 2.32.9 profile.
 
 ## 5. Phone test steps (short)
-1. Play a song with Velora, speak normally (not loud): «ولورا آهنگ بعدی». Expect the song to drop at once, then the next track. Log:
+1. Play a song with Tiralta, speak normally (not loud): «ولورا آهنگ بعدی». Expect the song to drop at once, then the next track. Log:
    `own music ducked −15dB`, no `reopening mic`. Try «لورا…» softly: log `second-stage for a playback-variant hit`.
-2. «به مامان زنگ بزن» on a two-SIM phone set to "ask every time": Velora asks once «با کدوم سیم‌کارت؟», then calls with that SIM; next
+2. «به مامان زنگ بزن» on a two-SIM phone set to "ask every time": Tiralta asks once «با کدوم سیم‌کارت؟», then calls with that SIM; next
    call to the same contact uses it without asking. Log `call: sim slotN by …`.
 3. Locked screen: «تو تلگرام به علی پیام بده»: once «اول قفل گوشی رو باز کن»; then «به علی چی بنویسم؟» before Telegram opens.
 4. «بله، به علی پیام بده که میام» ⇒ no Bale app; «تو بله به علی پیام بده» ⇒ Bale.

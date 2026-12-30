@@ -1,4 +1,4 @@
-# Velora 2.32.12 (vc102) — fixes from the owner's 2.32.11 device logs (2026-12-21 00:41–00:52, SM-A266B, Android 17)
+# Tiralta 2.32.12 (vc102) — fixes from the owner's 2.32.11 device logs (2026-12-21 00:41–00:52, SM-A266B, Android 17)
 
 Branch `fix/v2.32.12` from main 57461d6 (2.32.11). **Not merged; merge only with the owner's explicit approval.** **Not tested on the phone.**
 Rules: `docs/specs/policy-rules.md` §28–§35 (code `Policy23212.kt`), tests `Policy23212Test`.
@@ -49,6 +49,6 @@ evidence, contacts cache, light continuation, latency lines.
 1. Install over 2.32.11 (same cert).
 2. «<wake> به سمانه زنگ بزن» ⇒ call with no question (SIM known). Say it fast/mumbled ⇒ at most «به سمانه؟».
 3. «<wake> تو تلگرام به سمانه پیام بده که سلام» ⇒ sent with no «بفرستم؟».
-4. While Velora talks/works: short tap on the orb ⇒ orb goes up, speech continues; long press ⇒ stops with a light vibration; touch the background ⇒ nothing stops.
+4. While Tiralta talks/works: short tap on the orb ⇒ orb goes up, speech continues; long press ⇒ stops with a light vibration; touch the background ⇒ nothing stops.
 5. Leave a task unfinished, wake again, answer the «ادامه بدم؟» with «به علی زنگ بزن» ⇒ calls Ali (not "continue").
 6. Send «کپی گزارش صدا»: look for `[confirm] policy`, `stage=plan`, `resolve … read= rank=`, `orb touch`, `session N: voice evidence … cleared`, `continue-offer answer kind=`.

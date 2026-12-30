@@ -1,6 +1,6 @@
 ---
 name: mobile-ui-design-pack
-description: UI/UX, mobile app screen, Android, design-system, logo and visual-art design guidance (index of skills/design/*), plus the house rules learned with the Velora user.
+description: UI/UX, mobile app screen, Android, design-system, logo and visual-art design guidance (index of skills/design/*), plus the house rules learned with the Tiralta user.
 source: Hark custom skill "mobile-ui-design-pack" (written for this user, Dec 19 2026); the files it points to are listed in skills/design/SOURCES.md
 ---
 
@@ -16,7 +16,7 @@ Read the ones that fit the task before designing:
 - design/canvas-design.md — producing high-quality static visual art/assets (anthropics/skills)
 - design/logo-design.md — logo/brand-mark design to production files, lockups, app icons, clear space, transparent exports (kaankiziltug/logo-design-skill)
 
-## House rules learned with this user (Velora app)
+## House rules learned with this user (Tiralta app)
 - When the user sends a mockup, it is the pixel spec: match layout, sizes, spacing, glow, card art and fonts; slice art from the mockup or generate photo-real assets in the same style. Simple vector approximations read as cartoonish and were rejected.
 - Logos/wordmarks must be cut out with transparent alpha (soft glow kept), never pasted as a boxed image.
 - Always render the screens and compare side by side with the mockup before delivering an APK.

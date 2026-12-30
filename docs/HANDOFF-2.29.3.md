@@ -1,7 +1,7 @@
-# Velora — Handoff (2.29.3 implemented, 2026-12-20)
+# Tiralta — Handoff (2.29.3 implemented, 2026-12-20)
 
 > خلاصه‌ی فارسی: ۲.۲۹.۳ (versionCode 86) رفتار را درست کرد و ظاهر ۲.۲۹.۲ را دست نزد (رندر CI با ۲.۲۹.۲ پیکسل‌به‌پیکسل یکی است).
-> دکمه‌ها، یک گوی برای هر بیدار شدن، گوی انتخابی (پیش‌فرض نشان ولورا)، میکروفون (VOICE_RECOGNITION + بهره‌ی نرم‌افزاری + VAD نسبی)
+> دکمه‌ها، یک گوی برای هر بیدار شدن، گوی انتخابی (پیش‌فرض نشان تیرالتا)، میکروفون (VOICE_RECOGNITION + بهره‌ی نرم‌افزاری + VAD نسبی)
 > و رونویسی با زمینه انجام شد. چیدمان تازه‌ی تنظیمات فقط پیش‌نمایش است و منتظر تأیید کاربر. هیچ‌کدام روی SM-A266B آزموده نشده.
 > قبل از هر چیز `skills/README.md` را بخوان.
 
@@ -49,7 +49,7 @@ Turn VAD: `VadGate(relative = true)` → threshold = max(noise × 2.6 (≥ 8 dB)
 Tests: `softGain*`, `relativeVadHearsFarSpeechButNotSteadyNoise`, `wakeUsesVoiceRecognitionFirst`, `PlaybackTalkTest.micSources`.
 
 ### 5. Context-based reconstruction (no live transcript yet)
-Main command turns call `ContextTranscriber.transcribeInContext` with the last 6 turns, the pending Velora question and a
+Main command turns call `ContextTranscriber.transcribeInContext` with the last 6 turns, the pending Tiralta question and a
 vocabulary ≤ 100 (wake word, learned contact aliases, 45 starred/recent contact names, 30 app labels, current song queue; numbers/emails never sent).
 Answer: JSON `{text, confidence, uncertain[]}`. `SttConfirm`: one short «منظورت «علی» بود؟» only when confidence < 0.5,
 or a sensitive action (call/message/payment) with confidence < 0.8 and a guessed word; «آره» runs the held text, «نه» → «دوباره بگو».
@@ -106,7 +106,7 @@ On wake both the new header-emblem orb AND the old personalized/overlay orb show
 **Decided behaviour:** exactly one orb per wake. In-app: header emblem stays at rest and on wake morphs/grows to centre as the **user's chosen (personalized) orb style**; returns to header when done. App in background: only the old floating overlay orb.
 
 ### 3. Orb personalization integration
-The app already had orb customization (styles/colours). Find its prefs keys/renderers. The new centre orb must use the chosen style. Add the gold Velora emblem orb as the **default** and as one of the options. Place orb settings under «صدا و گوی».
+The app already had orb customization (styles/colours). Find its prefs keys/renderers. The new centre orb must use the chosen style. Add the gold Tiralta emblem orb as the **default** and as one of the options. Place orb settings under «صدا و گوی».
 
 ### 4. Mic hears poorly — must speak into the top/earpiece end
 Likely the audio source selects the top mic (e.g. VOICE_COMMUNICATION/CAMCORDER) or no gain. Check AudioRecord setup in voice + wake-word paths: source (prefer VOICE_RECOGNITION), mono, sample rate/channel, AGC/NoiseSuppressor/AEC, `setPreferredDevice` (builtin bottom mic), MODE_IN_COMMUNICATION/speakerphone side effects, software gain/normalization (~-20 dBFS + limiter), VAD thresholds. Compare to 2.28.2.

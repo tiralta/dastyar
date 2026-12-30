@@ -1,4 +1,4 @@
-# Velora 2.32.6 (vc96): fixes from the 2.32.5 device logs
+# Tiralta 2.32.6 (vc96): fixes from the 2.32.5 device logs
 
 Source: the owner's SM-A266B (Android 17), 2026-12-20, two «عیب‌یابی صدا» exports and the short app logs (copies:
 `docs/specs/evidence/device-2.32.5-audio-diag-17-19.txt`, `device-2.32.5-app-log-17-19.txt` (17:19–17:20),
@@ -12,13 +12,13 @@ UI untouched (no layout, asset or text-on-screen change apart from the spoken/sh
 ## خلاصه‌ی فارسی
 - «اسکرین‌شات بگیر» گفتی، آهنگ پخش شد: (۱) رونویسی نوبت اول فقط «سارا سارا» بود و چون فقط اولین «سارا» برداشته می‌شد، کلمه‌ی «سارا» به‌عنوان
   درخواست به مدل رفت (اثبات‌شده). حالا اسم تکراری/«سارا جان» یعنی فقط اسم؛ اگر Vosk بعد از اسم حرفی شنیده بود یک بار بی‌زمینه دوباره رونویسی،
-  وگرنه «جانم؟» و گوش دادن. (۲) حرفی که وسط صدای خود ولورا زدی با زمینه‌ی آهنگ‌ها «آهنگ بذارم» رونویسی شد و خودِ رونویسی آن را «حدسی»
+  وگرنه «جانم؟» و گوش دادن. (۲) حرفی که وسط صدای خود تیرالتا زدی با زمینه‌ی آهنگ‌ها «آهنگ بذارم» رونویسی شد و خودِ رونویسی آن را «حدسی»
   علامت زده بود (اثبات‌شده)؛ این‌که واقعاً «اسکرین‌شات» گفته بودی فرضیه است. حالا صدای آلوده بی آهنگ‌ها و بی نوبت‌های قبلی رونویسی می‌شود
   و هر «اقدام» از صدای آلوده/جمله‌ی حدسی یک بار بی‌زمینه دوباره رونویسی می‌شود؛ ناهم‌خوان ⇒ فقط یک سؤال کوتاه («آهنگ بذارم؟»).
   «اسکرین‌شات بگیر / عکس از صفحه» حالا مستقیم و بی‌مدل اجرا می‌شود.
 - حرف وسط کار با صدایی که قفل صدا «رد» کرده بود (۰٫۲۴ < ۰٫۳۳) در صف رفت و اجرا شد (اثبات‌شده)؛ دیگر اجرا نمی‌شود، فقط ثبت.
-- ولورا صدای خودش را قطع می‌کرد: صدای امضای «پایان کار» (۰٫۶۲ ثانیه) که درست پیش از جواب پخش می‌شود در مرجع حذف پژواک نبود و «حرف
-  کاربر» حساب شد (شروع «حرف» پیش از اولین صدای Live؛ اثبات‌شده تا حد لاگ). حالا تا پایان صدای خود ولورا و ۸۰۰ میلی‌ثانیه‌ی اول جواب
+- تیرالتا صدای خودش را قطع می‌کرد: صدای امضای «پایان کار» (۰٫۶۲ ثانیه) که درست پیش از جواب پخش می‌شود در مرجع حذف پژواک نبود و «حرف
+  کاربر» حساب شد (شروع «حرف» پیش از اولین صدای Live؛ اثبات‌شده تا حد لاگ). حالا تا پایان صدای خود تیرالتا و ۸۰۰ میلی‌ثانیه‌ی اول جواب
   بی مرجع، قطع پذیرفته نمی‌شود؛ و اگر قطع‌کننده پژواک خودش بود، جواب دوباره گفته می‌شود.
 - «توقف»ها: فقط از چهار مسیر لمسی می‌آیند (دکمه‌ی ✕ سربرگ، «توقف» کارت کار، تپ روی اُرب وقتی کار در جریان است، لمس طولانی گوی شناور)؛
   هیچ دستور صوتی stopAgent صدا نمی‌زند (اثبات‌شده از کد). کدام یکی بود معلوم نیست؛ حالا هر توقف منشأ و وضعیت را ثبت می‌کند.
@@ -50,7 +50,7 @@ UI untouched (no layout, asset or text-on-screen change apart from the spoken/sh
   "sensitive" (call/message/payment) text, so a media action ran, and (c) the context vocabulary includes the 15 most recent song titles and the
   last 6 chat turns (`sttVocabulary`, `SttContext.Request`). That the user actually said «اسکرین‌شات بگیر» and the bias produced «آهنگ بذارم» is a
   *hypothesis* (the user's report; the audio is not in the log).
-- Fix: (1) contaminated clips (barge-in over Velora's speech, or own playback at the start) are transcribed with the vocabulary minus song titles,
+- Fix: (1) contaminated clips (barge-in over Tiralta's speech, or own playback at the start) are transcribed with the vocabulary minus song titles,
   no previous turns and no pending question (`ActionSafety.contextFor`; log `contaminated clip → context without recent songs/turns`).
   (2) `ActionSafety` gate before any local media route or model call: if the text is an action (`MediaCommands`, `FastIntent`, `ScreenshotIntent`,
   `RequestRoute.isDeviceCommand`) **and** (clip contaminated **or** the uncertain guess covers ≥ half the phrase), the same audio is re-transcribed
@@ -93,8 +93,8 @@ UI untouched (no layout, asset or text-on-screen change apart from the spoken/sh
   used tools (device command / task step 4), so `onReply` played `Sounds.done` (`velora_earcon_done.wav`, 620 ms, peak −6 dBFS) right before
   `speak`. The earcon is a `MediaPlayer` sound and is not in the barge-in echo reference (`ref=-1`). At 17:25:13 the interrupt transcript was
   `self-echo, ignored` and the reply was lost.
-- Fix: `Sounds.ownSoundUntil` (every Velora earcon); `SelfSoundHold.hold` in both barge-in loops (`AudioCapture.duplexListen`, legacy): no onset
-  while an own earcon plays (+250 ms) and during the first 800 ms of Velora speech while the TTS reference is not live (`ref < 0`). With a live
+- Fix: `Sounds.ownSoundUntil` (every Tiralta earcon); `SelfSoundHold.hold` in both barge-in loops (`AudioCapture.duplexListen`, legacy): no onset
+  while an own earcon plays (+250 ms) and during the first 800 ms of Tiralta speech while the TTS reference is not live (`ref < 0`). With a live
   reference (the real 17:19:50 barge-in, ref=2119) nothing changes. After a self-echo interrupt the cut reply is spoken again (whole reply if
   < 35 % was played, else the rest). Logs `onset hold: Velora's own sound …`, `self-echo cut the reply at N% → replaying …`.
 - Test: `selfSoundHold_earconAndUnreferencedStartDoNotBargeIn`.
@@ -154,11 +154,11 @@ UI untouched (no layout, asset or text-on-screen change apart from the spoken/sh
 1. Install over 2.32.5. Say «سارا سارا» and stop: expect «جانم؟» + listening, never a model reply. Log: `wake transcript is only the name … → greet`.
 2. «سارا اسکرین‌شات بگیر» (one breath) and, separately, «سارا» … «عکس از صفحه بگیر»: screenshot in the gallery, no model call
    (`route local global_action (fast intent)`, `action: global_action (action=screenshot)`).
-3. While Velora is answering, interrupt with «اسکرین‌شات بگیر»: either it runs, or you hear one question («اسکرین شات بگیر؟»); never music.
+3. While Tiralta is answering, interrupt with «اسکرین‌شات بگیر»: either it runs, or you hear one question («اسکرین شات بگیر؟»); never music.
    Log: `contaminated clip → context without …`, `action check …`.
-4. Ask for something that makes Velora act (e.g. «یه آهنگ بذار» then «آلارم ۷ صبح بذار»): the done chime + reply must play to the end
+4. Ask for something that makes Tiralta act (e.g. «یه آهنگ بذار» then «آلارم ۷ صبح بذار»): the done chime + reply must play to the end
    (`onset hold: Velora's own sound`), no `voice stopped at 1x%`.
-5. Have someone else talk while Velora works on a task: `during task: IGNORE (during task: below reject …)`, nothing queued.
+5. Have someone else talk while Tiralta works on a task: `during task: IGNORE (during task: below reject …)`, nothing queued.
 6. Wake test, quiet and loud: say «سارا» softly from ~1 m, normally, and loudly close to the phone, 5× each; send the log. Each miss now shows
    `guesses «…»` and `[voiced … dBFS, peak …, clipped …%]`; a gain line appears if your speech is consistently quiet. Try «ساره» too.
 7. After any unwanted stop, send the log: `stopAgent from <source>`.

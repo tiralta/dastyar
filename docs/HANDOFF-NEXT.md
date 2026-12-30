@@ -1,4 +1,4 @@
-# Velora — Handoff (2026-12-21 13:50, main = 29e3365 = 2.32.15 merged; PR #27 = 2.32.16 vc106)
+# Tiralta — Handoff (2026-12-21 13:50, main = 29e3365 = 2.32.15 merged; PR #27 = 2.32.16 vc106)
 
 > **۲.۳۲.۱۶ (vc106، شاخه‌ی `fix/v2.32.16` بر پایه‌ی main `29e3365`، PR #27) — merge فقط با تأیید صریح صاحب پروژه.**
 > فهرست کامل کارهای این نسخه با وضعیت، معیار پذیرش و شواهد: **`docs/HANDOFF-2.32.16.md`** (issueها با برچسب `v2.32.16`).
@@ -6,7 +6,7 @@
 
 ---
 
-# Velora — Handoff (2026-12-21, main = 2.32.11; PR #23 = 2.32.12; #24 = 2.32.13; #25 = 2.32.14; PR #26 = 2.32.15 vc105)
+# Tiralta — Handoff (2026-12-21, main = 2.32.11; PR #23 = 2.32.12; #24 = 2.32.13; #25 = 2.32.14; PR #26 = 2.32.15 vc105)
 
 > **۲.۳۲.۱۵ (vc105، شاخه‌ی `fix/v2.32.15` بر پایه‌ی ۲.۳۲.۱۴ `76f50b5`، PR #26 شامل #25/#24/#23) — merge فقط با تأیید صریح صاحب پروژه.**
 > از اولین آزمون گوشی ۲.۳۲.۱۴ (۱۲:۳۲–۱۲:۴۳) و تصمیم‌های صاحب پروژه (۱۲:۳۹–۱۲:۴۵): §62 پاک‌سازی متن در خود موتور، §63 رونوشت عقب‌مانده‌ی Live،
@@ -23,7 +23,7 @@
 
 ---
 
-# Velora — Handoff (2026-12-21, main = 2.32.11; PR #23 = 2.32.12 vc102; PR #24 = 2.32.13 vc103; PR #25 = 2.32.14 vc104)
+# Tiralta — Handoff (2026-12-21, main = 2.32.11; PR #23 = 2.32.12 vc102; PR #24 = 2.32.13 vc103; PR #25 = 2.32.14 vc104)
 
 > **۲.۳۲.۱۴ (vc104، شاخه‌ی `fix/v2.32.14` بر پایه‌ی ۲.۳۲.۱۳) — merge فقط با تأیید صریح صاحب پروژه.** از اولین آزمون گوشی ۲.۳۲.۱۳ (۱۱:۲۹–۱۱:۳۲) و
 > درخواست‌های صاحب پروژه (۱۱:۳۳–۱۱:۴۶): §45 نگهبان ادعای ابزار فقط وقتی همان ابزار خواسته شده، §46 لمس پرده/میان‌بر گفت‌وگو را نمی‌بندد، §47 سؤال کهنه‌ی
@@ -54,7 +54,7 @@
 
 ---
 
-# Velora — Handoff (2026-12-21, main = 2.32.11; branch fix/v2.32.12 / PR = 2.32.12 vc102)
+# Tiralta — Handoff (2026-12-21, main = 2.32.11; branch fix/v2.32.12 / PR = 2.32.12 vc102)
 
 > **۲.۳۲.۱۲ (vc102، شاخه‌ی `fix/v2.32.12`) — merge فقط با تأیید صریح صاحب پروژه.** از لاگ‌های گوشی ۲.۳۲.۱۱: §28 یک قانون تأیید برای همه‌ی ابزارها
 > (قطعی + صدای کافی ⇒ بی سؤال؛ وگرنه یک سؤال گفتاری؛ پرداخت/حذف/نصب/تنظیم امنیتی فعلاً یک سؤال)، §29 تأیید فقط با صدا (همه‌ی دکمه/کارت‌های تأیید
@@ -69,7 +69,7 @@
 
 ---
 
-# Velora — Handoff for the next agent (2026-12-21, main = 2.32.8; branch hark-2.32.9 / PR #22 = 2.32.9 + 2.32.10 + 2.32.11)
+# Tiralta — Handoff for the next agent (2026-12-21, main = 2.32.8; branch hark-2.32.9 / PR #22 = 2.32.9 + 2.32.10 + 2.32.11)
 
 > **وضعیت:** `main` = ۲.۳۲.۸ (vc98). **۲.۳۲.۱۱ (vc101)** روی شاخه‌ی `hark-2.32.9` (PR #22) — **merge فقط با تأیید صریح صاحب پروژه.**
 > **۲.۳۲.۱۱ (لاگ‌های گوشی ۲.۳۲.۱۰):** ده قانون با یک نقطه‌ی تصمیم (`policy-rules.md` §18–§27): نتیجه‌ی صادق ابزار، جواب سیم با رونویسی خراب،
@@ -93,7 +93,7 @@ check `call stage=plan` / `message stage=plan` lines for how often the direct pa
 
 > **وضعیت:** `main` = ۲.۳۲.۸ (vc98). **۲.۳۲.۱۰ (vc100)** روی همان شاخه‌ی `hark-2.32.9` (PR #22، بالای ۲.۳۲.۹) — **merge فقط با تأیید صریح صاحب پروژه.**
 > **۲.۳۲.۱۰ (لاگ‌های گوشی ۲.۳۲.۹، ۲۲:۱۲–۲۲:۱۹):** شش قانون تازه با یک نقطه‌ی تصمیم (`docs/specs/policy-rules.md` §12–§17): §12 گوش دادن روی آهنگ خود
-> ولورا (آرام شدن ۱۵ dB همان لحظه‌ی حرف، میکروفون بی‌جا باز نمی‌شود، بیدارباش ضعیفِ «لورا/ولی را» همیشه به سنجش ابری اسم می‌رسد)، §13 سیم تماس
+> تیرالتا (آرام شدن ۱۵ dB همان لحظه‌ی حرف، میکروفون بی‌جا باز نمی‌شود، بیدارباش ضعیفِ «لورا/ولی را» همیشه به سنجش ابری اسم می‌رسد)، §13 سیم تماس
 > (`SimRule` + `placeCall` با سیم)، §14 قفل صفحه (یک بار «اول قفل گوشی رو باز کن»)، §15 کار بی‌صدا تمام نمی‌شود + گیرنده/متن پیام اول، §16 کار
 > حساس با مرز بالاتر فقط برای CAM++ و یک «یه بار دیگه بگو» با شواهد ترکیبی (رد کاذب صاحب گوشی ≈۲۱٪ → ≈۶٪، تخمین شبیه‌سازی)، §17 یادگیری صدا
 > امن (فقط CAM++، نوشتن نمایه فقط با تغییر واقعی). جزئیات، اثبات‌شده/فرضیه، آزمون گوشی: `docs/specs/device-2.32.9-fixes.md` (تست `Policy23210Test`).
@@ -145,16 +145,16 @@ in the quick route, extend §8 table to more tools only with log evidence, confi
 ## (previous) 2.32.8 handoff
 
 > **وضعیت:** `main` = ۲.۳۲.۶ (vc96). **۲.۳۲.۸ (vc98)** روی همان شاخه‌ی `hark-2.32.7` (PR #21، بالای ۲.۳۲.۷) — **merge فقط با تأیید صریح صاحب پروژه.**
-> **۲.۳۲.۸ (رفع‌های لاگ گوشی ۲.۳۲.۷، ۱۹:۲۰–۱۹:۲۳):** (B) قطع کاذب با صدای خود ولورا: پنجره‌ی پهن تشخیص صدای کاربر تا قفل تأخیر پژواک، توقف
+> **۲.۳۲.۸ (رفع‌های لاگ گوشی ۲.۳۲.۷، ۱۹:۲۰–۱۹:۲۳):** (B) قطع کاذب با صدای خود تیرالتا: پنجره‌ی پهن تشخیص صدای کاربر تا قفل تأخیر پژواک، توقف
 > واقعی TTS (ماشین حالت با حالت لحظه‌ی تصمیم)، قانون پژواک پیش از هر قانون دیگر؛ (C) آلودگی صدا فقط از همین ضبط (نه پرچم گفت‌وگو)، «سارا»ی تنها
-> از دروازه نمی‌گذرد، امتیاز پذیرش روی آهنگ خود ولورا؛ (A) اسم بیدارباش جدا سنجیده (دستور کوتاه بعد از اسمِ تأییدشده)، صدای بلندِ آمیخته ⇒ «دوباره بگو»؛
+> از دروازه نمی‌گذرد، امتیاز پذیرش روی آهنگ خود تیرالتا؛ (A) اسم بیدارباش جدا سنجیده (دستور کوتاه بعد از اسمِ تأییدشده)، صدای بلندِ آمیخته ⇒ «دوباره بگو»؛
 > آستانه پایین نیامد (0.14 احتمالاً صدای دیگری است — فرضیه)؛ (D) سلام ≤ ۲ کلمه، «دوباره بگو» محلی، اتصال گرم دور ریخته نمی‌شود — زمان رونویسی ابری
 > کم نشد؛ (E) قانون ۵ `QuickSpeech`. جزئیات، اثبات‌شده/فرضیه، آزمون گوشی: `docs/specs/device-2.32.7-fixes.md` (تست `Policy2328Test`). ظاهر دست
 > نخورده. **روی گوشی آزموده نشده.**
 > **۲.۳۲.۷:** چهار قانون کلی با یک نقطه‌ی تصمیم (`docs/specs/policy-rules.md`) — جزئیات `docs/specs/device-2.32.6-fixes.md`.
 
 **Next:** device test of 2.32.8 (device-2.32.7-fixes.md §Phone test steps). Then: STT latency (streaming transcript / gate before STT), seed the
-echo delay from the last lock, owner decision on media control of Velora's own player without a voice check, merge `SttConfirm` into `ActionSafety`.
+echo delay from the last lock, owner decision on media control of Tiralta's own player without a voice check, merge `SttConfirm` into `ActionSafety`.
 Owner's standing rule: general rules / single decision points (policy-rules.md), table-driven tests, no per-phrase special cases.
 
 ## 2.32.8 in one table (English)
@@ -164,7 +164,7 @@ Owner's standing rule: general rules / single decision points (policy-rules.md),
 | TTS really stops on a confirmed barge-in when the reply started after the mic opened | `Duplex.kt` → `DuplexMachine.onset/confirmed(now, speakingNow)`; `AgentService.duplexListenOnce` (truthful log) |
 | Self-echo rule first (before the gate), long transcripts 60 %, tolerant tokens | `SelfEcho.isEcho(t, spoken, lastReply)`; `AgentService` (after STT; `decideDuringTask`) |
 | Contamination only from this capture; other-app playback flag; session `unreliable` removed | `ClipAudit.forTurn(…, otherAudio)`, `Clip.ownPlaybackOnly`; `AudioCapture.Result.otherAudio`; `AgentService.secDropped` |
-| VERIFIED over Velora's own music counts; mixed long clips are not "other voice"; wake name scored on its own | `OwnerGate.Input.ownPlaybackOnly/mixedSpeakers/wakeNameVerified`, `evidence`, `decide`; `VoiceSecurityHub.compute/decideTurn`; `SpeechSpan.halfSplit`; `AgentService` (`wakeNameCheck`) |
+| VERIFIED over Tiralta's own music counts; mixed long clips are not "other voice"; wake name scored on its own | `OwnerGate.Input.ownPlaybackOnly/mixedSpeakers/wakeNameVerified`, `evidence`, `decide`; `VoiceSecurityHub.compute/decideTurn`; `SpeechSpan.halfSplit`; `AgentService` (`wakeNameCheck`) |
 | Name-only turn mid-session not gated | `AgentService` (`nameOnlyMid`) |
 | Greeting ≤ 2 words; re-ask lines cached/local; prewarm keeps the connection | `SelfLine.MAX_GREETING_WORDS`; `WakeGreeting` id 5; `AgentService.greet/sayFallback/prefetchGreetings`; `GeminiClient.prewarm/lastPrewarmOkAt` |
 | Rule 5: short quick spoken answers | `Policy2328.kt` → `QuickSpeech`; `AgentRunner` finish |
@@ -186,9 +186,9 @@ Owner's standing rule: general rules / single decision points (policy-rules.md),
 ## (previous) after 2.32.6
 
 > **۲.۳۲.۶ (versionCode 96):** رفع‌های لاگ‌های گوشی ۲.۳۲.۵: «سارا سارا» دیگر درخواست یک‌کلمه‌ای به مدل نیست (فقط اسم ⇒ یک بار رونویسی
-> بی‌زمینه، وگرنه «جانم؟»)؛ اقدام از صدای آلوده (حرف وسط صدای ولورا) یا جمله‌ی «حدسی» مستقیم اجرا نمی‌شود: رونویسی بی آهنگ‌ها/نوبت‌های قبلی،
+> بی‌زمینه، وگرنه «جانم؟»)؛ اقدام از صدای آلوده (حرف وسط صدای تیرالتا) یا جمله‌ی «حدسی» مستقیم اجرا نمی‌شود: رونویسی بی آهنگ‌ها/نوبت‌های قبلی،
 > یک بار دوباره بی‌زمینه، ناهم‌خوان ⇒ یک سؤال کوتاه («آهنگ بذارم؟»)؛ «اسکرین‌شات بگیر / عکس از صفحه» محلی و بی‌مدل؛ حرف وسط کار با صدای
-> «رد»شده اجرا نمی‌شود؛ ولورا با صدای امضای «پایان کار» خودش را قطع نمی‌کند و اگر پژواک خودش بود جواب را دوباره می‌گوید؛ هر «توقف» منشأ
+> «رد»شده اجرا نمی‌شود؛ تیرالتا با صدای امضای «پایان کار» خودش را قطع نمی‌کند و اگر پژواک خودش بود جواب را دوباره می‌گوید؛ هر «توقف» منشأ
 > لمسی‌اش را ثبت می‌کند؛ فهرست توانایی‌ها بعد از برداشت اشتباه ⇒ یک سؤال کوتاه؛ «نشنیدن»: هر جمله‌ی Vosk با ۵ حدس و سطح صدا، «ساره» برای
 > «سارا» (با تأیید ابری)، بهره‌ی ملایم برای صدای آرام، کف نویز بلندمدت؛ درخواست دوم رونویسی بعد از نصب ۲٫۵ ثانیه و تطبیقی از اولین نمونه؛ متن،
 > مسیر، ابزار و جواب هر نوبت در «عیب‌یابی صدا». جزئیات، اثبات‌شده/فرضیه، کارهای انجام‌نشده و آزمون گوشی: `docs/specs/device-2.32.5-fixes.md`
@@ -221,7 +221,7 @@ See `docs/specs/device-2.32.5-fixes.md` §11.
 
 > **۲.۳۲.۵ (versionCode 95):** رفع‌های لاگ گوشی ۲.۳۲.۴: «سارا + دستور» در یک نفس دیگر نصفه اجرا نمی‌شود (پیش‌صدا تا شروع اسم/جمله؛
 > رونویسیِ بی اولِ دستور هرگز اجرا نمی‌شود: یک بار رونویسی کامل، وگرنه فقط فرمان سریع پخش، وگرنه یک سؤال کوتاه)؛ بیدارباش بی دستور =
-> «جانم؟» و گوش دادن (هر بستن گفت‌وگو علتش را ثبت می‌کند)؛ آهنگ خود ولورا با پژواک خودش مکث نمی‌شود؛ درخواست دوم رونویسی/جواب از زمان‌های
+> «جانم؟» و گوش دادن (هر بستن گفت‌وگو علتش را ثبت می‌کند)؛ آهنگ خود تیرالتا با پژواک خودش مکث نمی‌شود؛ درخواست دوم رونویسی/جواب از زمان‌های
 > واقعیِ ذخیره‌شده (فراخوانی کمتر)؛ سلام‌سازی پس‌زمینه با بیدارباش عقب می‌افتد؛ سلامِ شخص دیگر سؤال بله/نه نیست. **بازبینی ریشه‌ای**
 > قابلیت‌های موجود: نشانه‌ی اصلاح («نه » در «خونه»)، سبک («را » در «سارا»)، حال («فوت» در «فوتبال»)، کلید صدای ذخیره‌شده بعد از اصلاح تلفظ،
 > اسم خود دستیار در سلام، ثبت لحن. **شخصیت:** هفت حال تازه + نشانه‌ی نرم صدا، لحن/طول جواب بر اساس حال، چهار سطح خنده، قاعده‌های پرامپت.
@@ -261,7 +261,7 @@ See `docs/specs/device-2.32.4-fixes.md` §9.
 
 ## (previous) after 2.32.3
 
-> **۲.۳۲.۳ (versionCode 93):** بازبینی ایستای ۲.۳۲.۰–۲.۳۲.۲ و رفع سه باگ قفل صدا/بیدارباش: دستورِ وسط سلام/جواب ولورا دیگر با صدای اسم
+> **۲.۳۲.۳ (versionCode 93):** بازبینی ایستای ۲.۳۲.۰–۲.۳۲.۲ و رفع سه باگ قفل صدا/بیدارباش: دستورِ وسط سلام/جواب تیرالتا دیگر با صدای اسم
 > چسبانده و «تمیز» سنجیده نمی‌شود؛ صدای آلوده مهمان را نمی‌گیرد؛ سنجش دیررس لحظه‌ی بیدارباش دیگر بوق وسط گفت‌وگو نمی‌زند (یک تصمیم برای
 > هر بیدارباش). جزئیات و فهرست صادقانه‌ی موارد باز: `docs/specs/audit-2.32.3.md` (تست `Audit2323Test`). ظاهر دست نخورده.
 > **روی گوشی آزموده نشده.** شاخه `hark-2.32`، PR #19 — **هرگز merge نکن.**
@@ -272,7 +272,7 @@ See `docs/specs/device-2.32.4-fixes.md` §9.
 
 > **۲.۳۲.۲ (versionCode 92):** «سارا» تنها → همان لحظه گوی + سلامِ ذخیره‌شده (پخش محلی) و گوش دادن؛ بی انتظار برای دستور و بی رونویسی ابری
 > اسم (`FastWake`)، سلام‌ها بی‌صدا از قبل ساخته می‌شوند، سکوت پایان حرف ۶۰۰–۷۰۰، مدل رونویسی سریع‌تر اول (`SttLatency`)، خط‌های `timing:`.
-> قفل صدا: صدای آلوده (حرف وسط جواب ولورا، اسم روی آهنگ) دیگر سنجیده نمی‌شود (`ClipAudit`)، فقط قاب‌های گفتار به CAM++، «صدای دیگر» فقط
+> قفل صدا: صدای آلوده (حرف وسط جواب تیرالتا، اسم روی آهنگ) دیگر سنجیده نمی‌شود (`ClipAudit`)، فقط قاب‌های گفتار به CAM++، «صدای دیگر» فقط
 > روی صدای تمیز با ≥ ۲ ثانیه گفتار؛ شروع کوتاه/آلوده پذیرفته و با نوبت تمیز بعدی سنجیده می‌شود (**برای جمله‌ی کوتاه قفل عملاً باز است**)،
 > تطبیق نمایه از نوبت‌های تمیز واقعی. جزئیات و اعداد: `docs/specs/fast-wake-safe-lock-2.32.2.md` (تست `FastWake2322Test`). ظاهر دست نخورده.
 > **روی گوشی آزموده نشده.** شاخه `hark-2.32`، PR #19 — **هرگز merge نکن.**
@@ -288,7 +288,7 @@ See `docs/specs/device-2.32.4-fixes.md` §9.
 > (`WakeGreet.kt`, تست `WakeGreet2321Test`). ظاهر دست نخورده. **روی گوشی آزموده نشده.** شاخه `hark-2.32`، PR #19 — **هرگز merge نکن.**
 
 
-> **۲.۳۲.۰ (versionCode 90), قفل صدای صاحب گوشی + مهمان پنج‌دقیقه‌ای:** با کلید موجود «فقط به صدای من جواب بده» ولورا به هیچ صدای
+> **۲.۳۲.۰ (versionCode 90), قفل صدای صاحب گوشی + مهمان پنج‌دقیقه‌ای:** با کلید موجود «فقط به صدای من جواب بده» تیرالتا به هیچ صدای
 > دیگری جواب نمی‌دهد (بیدارباش پیش از بوق، هر نوبت، حرف وسط کار، جواب آره/نه)؛ صدای ناشناس بی‌صدا نادیده و فقط در «عیب‌یابی صدا»
 > (`owner-lock`) ثبت می‌شود. «به این صدا جواب بده» (فقط صاحب گوشیِ تأییدشده) صدای بعدی را ۵ دقیقه مجاز می‌کند؛ «دیگه به اون جواب نده»
 > لغوش می‌کند. موتور اصلی بردار صدا CAM++ روی sherpa-onnx شد (Vosk فقط پشتیبان)، ثبت صدا ۸ جمله، آستانه برای هر کاربر از پراکندگی
@@ -311,7 +311,7 @@ See `docs/specs/device-2.32.4-fixes.md` §9.
 ### Device check for 2.32.0
 Re-enrol (8 phrases) → «آزمایش» a few sentences (look at «مرز پذیرش») → with «فقط به صدای من جواب بده» on: owner wake + commands;
 another person says the wake word / a command (no beep or silence, nothing spoken; log `owner-lock … IGNORED`); owner «به این صدا جواب
-بده» → guest asks the time / music → answered; guest «به علی زنگ بزن» → Velora asks the owner; after 5 min the expiry sentence; owner
+بده» → guest asks the time / music → answered; guest «به علی زنگ بزن» → Tiralta asks the owner; after 5 min the expiry sentence; owner
 «دیگه به اون جواب نده». Send «کپی گزارش صدا» (look for `engine=campplus-zh-en-v1`, `accept=`, `owner-lock`).
 
 ---
@@ -349,7 +349,7 @@ audio focus after another app, notification «پایان گفت‌وگو»).
 
 ## (previous) after 2.30.1
 
-> **۲.۳۰.۱ (versionCode 88), باگ گوشی:** ولورا یادداشت پنهان لحن را بلند می‌خواند («با لحن گرم و صمیمی گفته شود»).
+> **۲.۳۰.۱ (versionCode 88), باگ گوشی:** تیرالتا یادداشت پنهان لحن را بلند می‌خواند («با لحن گرم و صمیمی گفته شود»).
 > علت: `Expressive.LIVE` در ۲.۳۰.۰ جلوی هر جمله‌ی غیرخنثی `⟦یادداشت لحن⟧` می‌گذاشت و همان به‌عنوان متن نوبت کاربر به Gemini Live می‌رفت.
 > حالا: هیچ یادداشتی در نوبت‌ها نیست (`LivePayload.turn` فقط متن)، لحن یک بار در دستورالعمل سیستم (Live خودش از معنی انتخاب می‌کند)،
 > پاک‌کن `StageDirections` روی همه‌ی متن‌های گفتاری و نمایشی، رونوشت صدای خروجی Live بررسی و هر نشت در «عیب‌یابی صدا» ثبت می‌شود
@@ -366,7 +366,7 @@ audio focus after another app, notification «پایان گفت‌وگو»).
 | Audit report | `docs/specs/pronunciation-audit-2.30.1.md` |
 
 ### Device check for 2.30.1
-Say something sad, a joke, good news → Velora must **not** say «لحن…»/«گفته شود»/«با خنده». Then «کپی گزارش صدا» and search for
+Say something sad, a joke, good news → Tiralta must **not** say «لحن…»/«گفته شود»/«با خنده». Then «کپی گزارش صدا» and search for
 `stage direction` (`removed before speech` = model wrote one and it was stripped; `⚠ Live spoke…` = Live still voiced one → report).
 If the log shows `live … error: …transcription…` once, that model rejected output transcription and was reconnected without it (fine).
 Listen to the phone voice (turn internet off): «حتماً» should sound "hatman", «صفحه‌ی اول» "safhe-ye avval".
@@ -418,10 +418,10 @@ Listen to the phone voice (turn internet off): «حتماً» should sound "hatm
 1. **Market:** this build is the user's personal sideload build (for his own website). If they decide to publish, build a *separate* store build that complies with Cafe Bazaar and Myket rules (see critic review: no self-ADB/WRITE_SECURE_SETTINGS, no VPN/proxy text, privacy policy + consent, fewer permissions, target SDK). Google Play later, if ever.
 2. **AI engine:** Gemini is for testing only. For a public release the user wants OpenAI (ChatGPT). Keep new AI logic behind provider-neutral interfaces (`SttContext` / `ContextTranscriber` pattern). Note: Iran is not on OpenAI's API supported-countries list (checked 2026-12-20) — legal review needed before a public release.
 3. **Shortcut buttons** (call/music/alarm/message): tap = start listening with a short question. **Chat gear** = «شخصی‌سازی».
-4. **Orb:** gold Velora emblem is the default and one option; its colour follows the app accent; other orbs keep their tint.
+4. **Orb:** gold Tiralta emblem is the default and one option; its colour follows the app accent; other orbs keep their tint.
 5. **Settings:** 8 sections incl. «تماس و پیام». Design = approved v2 previews: grouped inset lists, real controls (gold switches, value + chevron, sliders, swatches), status summary card with «بررسی», search, count/attention badges **hollow** (thin amber ring, dark centre, Persian digit in amber, 24 dp), «نیاز به دسترسی» chip hollow with «فعال‌سازی ›».
 7. **Strict lock + music (2.29.4/2.30, user-approved):** with «قفل سخت» on, play_media (audio kinds) and media_control are allowed on the lock screen; everything else needs unlock.
-8. **One launcher icon:** VoiceLaunchActivity has no MAIN/LAUNCHER (only ASSIST + VOICE_COMMAND). The side key reaches Velora through «دستیار دیجیتال پیش‌فرض».
+8. **One launcher icon:** VoiceLaunchActivity has no MAIN/LAUNCHER (only ASSIST + VOICE_COMMAND). The side key reaches Tiralta through «دستیار دیجیتال پیش‌فرض».
 9. **Natural talk ships default-on behind a switch** (user, 2026-12-20: implement the plan in the same build; never merge before review).
 6. **Parked (user said «فعلاً نه»):** background SMS via `SmsManager` without opening the SMS app; Telegram via TDLib login; WhatsApp only via notification direct-reply. Do not build unless the user asks.
 
@@ -430,7 +430,7 @@ Listen to the phone voice (turn internet off): «حتماً» should sound "hatm
 Ask for the «عیب‌یابی صدا» / «کپی گزارش صدا» log after: lock-screen music with «قفل سخت» on; a few voice turns (does the live transcript
 appear word by word? `live transcript ready in …ms`); a joke and a sad sentence (does Live **read** the ⟦…⟧ note aloud or ignore it? real
 laughter? `tone <id>` lines); «ولورا رو وِلورا بخون» then a reply containing «ولورا»; the new settings pages + search + drawer; the
-launcher should show **one** Velora icon (re-check «دستیار دیجیتال پیش‌فرض» → Velora for the side key).
+launcher should show **one** Tiralta icon (re-check «دستیار دیجیتال پیش‌فرض» → Tiralta for the side key).
 ~~If Live reads the note aloud…~~ It did (user, 2026-12-20 morning) → fixed in 2.30.1 (no per-turn note at all).
 
 ### B. Still open

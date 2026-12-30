@@ -1,4 +1,4 @@
-# Velora 2.32.21 (vc111) — handoff
+# Tiralta 2.32.21 (vc111) — handoff
 
 Branch `fix/v2.32.17`, **PR #48** (stacked on #27). **Never merge, tag or release without the owner's explicit approval for this version; #27 and #48 stay unmerged.**
 Same keystore (CN=Dastyar, cert SHA-256 `6d59360321e62ec3795f7a647f38983d214ab694bbcff3d1ee1729f8b75d2cb4`). No UI change.

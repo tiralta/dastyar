@@ -1,4 +1,4 @@
-# Velora 2.32.11 (vc101) — fixes from the owner's 2.32.10 device logs (23:43–23:48, 00:05)
+# Tiralta 2.32.11 (vc101) — fixes from the owner's 2.32.10 device logs (23:43–23:48, 00:05)
 
 Branch `hark-2.32.9`, PR #22 (same PR as 2.32.9/2.32.10). **Not merged; merge only with the owner's explicit approval.** UI layout unchanged.
 **Not tested on the phone.** Rules: `docs/specs/policy-rules.md` §18–§27 (code: `Policy23211.kt`, §24 in `Policy23210.kt`).
@@ -10,10 +10,10 @@ Table tests: `Policy23211Test` (17 tests). Evidence: `docs/specs/evidence/device
 - §20 قانون تأییدشده‌ی صاحب پروژه برای تماس: مخاطب قطعی + سیم معلوم + صدا ≥ مرز حساس ⇒ تماس مستقیم بی «زنگ بزنم؟»؛ وگرنه **یک** سؤال
   برای همان مجهول‌ها («به سمانه زنگ بزنم؟ با سیم ۱ یا ۲»). شماره‌ی تازه همیشه یک تأیید. پیام هم همین قانون: گیرنده‌ی قطعی + صدای کافی ⇒ بی سؤال
   (متن پیام روی صفحه نشان داده می‌شود).
-- §21 جواب «آره/نه» به هر سؤال ولورا با همان قانون تأیید §11 (`YesNoTurn` → `ConfirmGate`)؛ سؤال کم‌خطر (پخش، باز کردن) «آره»ی نامطمئن را می‌پذیرد، تماس/پیام نه.
+- §21 جواب «آره/نه» به هر سؤال تیرالتا با همان قانون تأیید §11 (`YesNoTurn` → `ConfirmGate`)؛ سؤال کم‌خطر (پخش، باز کردن) «آره»ی نامطمئن را می‌پذیرد، تماس/پیام نه.
 - §22 «نه، به سمانه زنگ بزن» دیگر «ساعت نه» نیست (`ClockWords`)؛ اسم خراب‌شده‌ی مخاطب («زمان» ⇒ «سمانه») نامزد مبهم با یک سؤال (`PhoneticName`).
 - §23 چند جمله در یک نوبت: فرمان پخش فقط از جمله‌ی آخر (`CommandClause`).
-- §24 آرام کردن آهنگ خود ولورا: بعد از برگشت به بلندی کامل ۱٫۵ ثانیه دوباره آرام نمی‌شود و با ERLE منفی (AEC بی‌اعتبار) آرام نمی‌شود (آرام/کامل هر ~۴ ثانیه در لاگ).
+- §24 آرام کردن آهنگ خود تیرالتا: بعد از برگشت به بلندی کامل ۱٫۵ ثانیه دوباره آرام نمی‌شود و با ERLE منفی (AEC بی‌اعتبار) آرام نمی‌شود (آرام/کامل هر ~۴ ثانیه در لاگ).
 - §25 هیچ متن «فکر می‌کنم» روی صفحه؛ انتظار فقط انیمیشن گوی (بعد از ۱۵ ثانیه «اینترنت کند است… N ثانیه»).
 - §26 بیدارباش کاذب (لاگ ۰۰:۰۵:۴۸، آهنگ اپ دیگر): بیدارباش ضعیف (مرحله‌ی ۱ نامطمئن) **بی بوق، بی گوی، بی سلام** تا رونویسی ابری اسم را تأیید کند؛
   تأیید نشد ⇒ بی‌صدا بسته. «روی موزیک اسم لازم نیست» فقط برای بیدارباش مطمئن.
@@ -57,5 +57,5 @@ expect ~1–4 s with no beep), duck re-arm on own music, identity answers and na
 5. «نه، به <مخاطب> زنگ بزن» ⇒ call, not a 9 o'clock task.
 6. «<wake name> اسمت چیه؟» ⇒ «من <wake name> هستم.»; «اسم من چیه؟» ⇒ your name if remembered, else one question. Change the wake name in settings and repeat.
 7. «به <مخاطب> پیام بده سلام» ⇒ message prepared without «بفرستم؟» when the voice is verified; text shown on screen.
-8. Play Velora's own music and speak ⇒ duck once, no pumping every few seconds.
+8. Play Tiralta's own music and speak ⇒ duck once, no pumping every few seconds.
 9. Send the AudioDiag report.

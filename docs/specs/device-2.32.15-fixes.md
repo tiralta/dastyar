@@ -1,6 +1,6 @@
 # 2.32.15 phone test → 2.32.16 fixes (§77–§89)
 
-Evidence: `evidence/device-2.32.15-full-diag.txt` (header «Velora 2.32.15 (105)», "diag N") and `evidence/device-2.32.15-app-log.txt` ("line N").
+Evidence: `evidence/device-2.32.15-full-diag.txt` (header «Tiralta 2.32.15 (105)», "diag N") and `evidence/device-2.32.15-app-log.txt` ("line N").
 Phone SM-A266B, 2026-12-21 13:10–13:38 Tehran. Nothing below is device-tested yet.
 
 ## 1. Findings — proven (log + code) vs hypothesis

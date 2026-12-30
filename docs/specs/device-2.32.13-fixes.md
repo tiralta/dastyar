@@ -53,7 +53,7 @@ Everything above. In particular: §46 (touch consumption), §48 end-to-end send,
 ## 5. Phone test (short)
 
 1. «ولورا» → «چیکار می‌تونی انجام بدی؟» ⇒ a real list, no «زمان‌بندی نشد» (§45).
-2. During a conversation tap anywhere outside the orb, then tap a shortcut while Velora speaks ⇒ orb docks, conversation continues (§46).
+2. During a conversation tap anywhere outside the orb, then tap a shortcut while Tiralta speaks ⇒ orb docks, conversation continues (§46).
 3. Tap «زنگ» shortcut, then say «به سمانه پیام بده» ⇒ asks «به سمانه چی بنویسم؟» before opening any app; say «سلام خوبی» ⇒ message sent once, no second question (§47, §48).
 4. Listen: no read-out punctuation/diacritics; «جانم؟» short; «ادامه بدم؟» complete (§50–§52).
 5. Watch the orb: centre while you talk, header when you stop; one status text at a time (§54, §55).
@@ -67,4 +67,4 @@ Everything above. In particular: §46 (touch consumption), §48 end-to-end send,
 - Short first turn ⇒ owner-lock REPEAT («ساعت تایمر بذار», diag 128–133): run low-tier tasks (timer) without a voiceprint, or keep asking to repeat?
 - Offer «ادامه بدم؟» after a long-press stop (diag 293–306): keep or drop?
 - Remove the «اعراب‌گذاری کامل» toggle (no effect since §50 strips harakat for every engine)?
-- Shortcut tap while Velora only listens (no task, not speaking): today = new question (§46 `NEW_ASK`); should it only dock?
+- Shortcut tap while Tiralta only listens (no task, not speaking): today = new question (§46 `NEW_ASK`); should it only dock?

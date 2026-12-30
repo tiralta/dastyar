@@ -1,4 +1,4 @@
-# Velora 2.32.4 (vc94): fixes from the first 2.32.3 device logs, speech-marker guard, context-aware greetings, style mirroring, gradual learning
+# Tiralta 2.32.4 (vc94): fixes from the first 2.32.3 device logs, speech-marker guard, context-aware greetings, style mirroring, gradual learning
 
 Source: two logs from the owner's SM-A266B (Android 17, SDK 37), 2026-12-20 15:03–15:06 (full «عیب‌یابی صدا», 471 lines, and the short app log).
 Tests: `app/src/test/java/ir/dastyar/agent/Device2324Test.kt`, `Speech2324Test.kt`. UI untouched (no layout/asset change).
@@ -29,7 +29,7 @@ Tests: `app/src/test/java/ir/dastyar/agent/Device2324Test.kt`, `Speech2324Test.k
 ## 3. Spotify on the locked phone (15:05:36–43) and «بهرام» NOT_FOUND (15:05:25)
 - Evidence: `online music: locked=true target=com.spotify.music routes=FOREGROUND_INTENT` → unlock screen → `not unlocked` → NOT_PLAYING.
   The unlock wait itself is fine (user barged in over the prompt; it ended when the keyguard request was cancelled).
-- Fix: when the named online app needs an unlock that does not happen, Velora now looks for the same song on the phone and plays it with
+- Fix: when the named online app needs an unlock that does not happen, Tiralta now looks for the same song on the phone and plays it with
   the in-app player (music is allowed on lock, strict mode included), telling the model to say it played from the phone, not Spotify
   (`LockedMusic.onlineFellBackToLocal`). If nothing matches, the NOT_PLAYING text says the song is not on the phone either and offers local music.
 - Matching: MediaStore search now also checks `ALBUM` (title/artist/file name before), adds «بهرام»→Bahram and a few more artists to
@@ -76,7 +76,7 @@ Tests: `app/src/test/java/ir/dastyar/agent/Device2324Test.kt`, `Speech2324Test.k
 ## 8. Other log items
 - `Socket closed` on the Live greeting prefetch (15:03:51): the audio (2210 ms) was cached anyway → a greeting could be cached half-cut
   forever. Now only audio of a cleanly completed turn is cached (`LiveTts.lastComplete`); otherwise `not cached (incomplete audio)`.
-- STT `chars=0 confidence=0` turns (15:04:49, 15:06:09): 15:04:49 is item 4. 15:06:09 is a 280 ms voiced blip right after Velora's reply
+- STT `chars=0 confidence=0` turns (15:04:49, 15:06:09): 15:04:49 is item 4. 15:06:09 is a 280 ms voiced blip right after Tiralta's reply
   (snr 9.7) — correctly ignored as noise, not a bug.
 
 ## 9. New: context-aware, varied greetings and replies (owner request for 2.32.4)
@@ -124,17 +124,17 @@ Tests: `app/src/test/java/ir/dastyar/agent/Device2324Test.kt`, `Speech2324Test.k
 
 ## 11. Style mirroring («مثل خودم حرف بزن»)
 - `StyleMirror.kt` → `StyleProfile`: EWMA of colloquial vs formal cues, words per turn, share of Latin words, politeness, the user's
-  own slang words (from a fixed list, counted) and how he addresses Velora («سارا جون», «عزیزم»). Ready after 4 turns; one prompt line
+  own slang words (from a fixed list, counted) and how he addresses Tiralta («سارا جون», «عزیزم»). Ready after 4 turns; one prompt line
   («سبک حرف زدن کاربر …؛ با همین سبک جواب بده») added to the memory block of every model turn, and a formal profile makes the context
   greetings formal (`ContextGreeting.Ctx.formal`). Only with «گفت‌وگوی طبیعی» on; off = neutral (not sent).
 - Learns only from clean owner turns: `StyleMirror.mayLearn` = not guest, not replay, and typed, or voice VERIFIED, or voice lock off;
   never contaminated audio (`VoiceSecurityHub.lastClean` from `ClipAudit`) or UNSURE/REJECTED with the lock on.
-- Stored in the existing encrypted memory store (EncryptedSharedPreferences, key `mem_style`), shown in «تنظیمات ← حافظه ولورا → آنچه
-  ولورا الان به یاد دارد», cleared with «فراموش کردن گفت‌وگوها» or «پاک کردن همه‌ی حافظه».
+- Stored in the existing encrypted memory store (EncryptedSharedPreferences, key `mem_style`), shown in «تنظیمات ← حافظه تیرالتا → آنچه
+  تیرالتا الان به یاد دارد», cleared with «فراموش کردن گفت‌وگوها» or «پاک کردن همه‌ی حافظه».
 - Not done: no separate per-item delete for the style line; slang is detected from a fixed word list, not open vocabulary.
 
 ## 12. Gradual learning
-- `LearnCues`: besides «یادت باشه…» (always) and corrections («نه، منظورم…», always), Velora now also extracts from turns where the
+- `LearnCues`: besides «یادت باشه…» (always) and corrections («نه، منظورم…», always), Tiralta now also extracts from turns where the
   owner talks about himself/his people/preferences («خواهرم…», «دوست دارم…», «همیشه…») and defines his own words («وقتی میگم …»,
   «بهش میگم …»), at most once per 3 minutes (one light model call each), only from clean owner turns (`mayLearn`), only with
   «گفت‌وگوی طبیعی» on. Results go into the existing typed memory (`UserFacts`/`FactKind`): duplicates merge, corrections mark the old
