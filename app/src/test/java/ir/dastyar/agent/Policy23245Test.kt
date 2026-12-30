@@ -96,8 +96,8 @@ class Policy23245Test {
         val s = OwnerTrack.sttSpan(m, keep, pcm = pcm(2700L to 3000, 3500L to 500, 5000L to 100))
         assertEquals(0L to 2800L, s)
         assertTrue("owner end 2698 kept", s.second >= 2698)
-        // the floor lastO − 1000: loud only to 1200 ⇒ max(1500, 1500) = 1500
-        assertEquals(0L to 1500L, OwnerTrack.sttSpan(m, keep, pcm = pcm(1200L to 3000, 5000L to 100)))
+        // the floor lastO − 1000: loud only to 1200 ⇒ max(1500, 1500) = 1500; §154 then floors the end at keptTo − 1000 = 2500 (levels present)
+        assertEquals(0L to 2500L, OwnerTrack.sttSpan(m, keep, pcm = pcm(1200L to 3000, 5000L to 100)))
     }
 
     @Test fun energy_ends_on_owner_and_start_untouched() {
@@ -107,16 +107,16 @@ class Policy23245Test {
         // late start: keep 1500–4500, window rule 1500–3800; owner loud 1500–3600 ⇒ max(2500, 3900) = 3900 ⇒ 3800; the start stays 1500
         val late = marks("1500:0.20A/400 2000:0.20A/400 2500:0.25A/400 3000:0.60O/3000 3500:0.62O/3000 4000:0.40U/2500 4500:0.38U/2500")
         assertEquals(1500L to 3800L, OwnerTrack.sttSpan(late, 1500L to 4500L, pcm = pcm(1500L to 400, 3600L to 3000, 4500L to 500)))
-        // …owner loud only 1500–2900 ⇒ max(2500, 3200) = 3200; start still 1500
-        assertEquals(1500L to 3200L, OwnerTrack.sttSpan(late, 1500L to 4500L, pcm = pcm(1500L to 400, 2900L to 3000, 4500L to 500)))
+        // …owner loud only 1500–2900 ⇒ max(2500, 3200) = 3200; §154 floors the end at keptTo − 1000 = 3500; start still 1500
+        assertEquals(1500L to 3500L, OwnerTrack.sttSpan(late, 1500L to 4500L, pcm = pcm(1500L to 400, 2900L to 3000, 4500L to 500)))
     }
 
     @Test fun energy_fallbacks() {
         val m = marks("1500:0.60O/3000 2000:0.62O/3000 2500:0.30A/2500 3000:0.36U/2500 3500:0.31A/2500 4000:0.38U/2500")
         val keep = 0L to 4000L
-        // no frame ≥ 0.35 × owner level ⇒ the window rule (2000 + 300)
+        // no frame ≥ 0.35 × owner level ⇒ the window rule (2000 + 300); §154 floors the end at keptTo − 1000 = 3000 (levels present)
         assertEquals(-1L, OwnerTrack.energyEnd(pcm(4000L to 500), keep, 3000.0))
-        assertEquals(0L to 2300L, OwnerTrack.sttSpan(m, keep, pcm = pcm(4000L to 500)))
+        assertEquals(0L to 3000L, OwnerTrack.sttSpan(m, keep, pcm = pcm(4000L to 500)))
         // unknown owner level (no levels in the marks) ⇒ the window rule
         assertEquals(0L to 2300L, OwnerTrack.sttSpan(marks("1500:0.60O 2000:0.62O 2500:0.30A 3000:0.36U 3500:0.31A 4000:0.38U"), keep, pcm = pcm(4000L to 3000)))
         // no OWNER window ⇒ whole keep
