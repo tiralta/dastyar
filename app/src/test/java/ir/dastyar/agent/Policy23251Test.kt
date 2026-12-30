@@ -8,7 +8,7 @@ import org.junit.Test
 /** 2.32.52: the reports repo moved to the tiralta org; a stale owner name 301s on PUT and silently drops every report. */
 class Policy23251Test {
     @Test fun reportsRepoIsCurrentOrg() {
-        assertEquals("tiralta/hamzad-reports", ProblemReport.REPO)
+        assertEquals("tiralta/hamzad-reports", ReportText.REPO)
     }
 
     @Test fun noStaleOrgInReportPaths() {
