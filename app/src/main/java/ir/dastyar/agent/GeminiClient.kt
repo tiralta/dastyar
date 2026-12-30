@@ -613,7 +613,7 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
         val key = prefs.apiKey
         if (key.isBlank()) return@withContext null
         val first = firstPath.removePrefix("gemini:").substringBefore('+').trim()
-        val m = SttSecondOpinion.pickModel(usable(ModelQuota.quickChain(prefs.quickModel)), first) ?: return@withContext null
+        val m = MainSpeakerRoute.secondModel(usable(ModelQuota.quickChain(prefs.quickModel)), first, otherVoices) ?: return@withContext null
         val prompt = "Transcribe exactly what is said, in its original language and script (usually colloquial Persian). " +
             "Output only the transcript, nothing else. If there is no clear speech, output an empty string." + SttScript.PROMPT_RULE +
             (if (!wakeWord.isNullOrBlank()) " The assistant's name is «$wakeWord»; only if the speaker clearly says that exact name, write it exactly as «$wakeWord». Never insert it otherwise." else "") +
@@ -631,22 +631,30 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
     override suspend fun transcribeInContext(wav: ByteArray, req: SttContext.Request): SttContext.Result = withContext(Dispatchers.IO) {
         val key = prefs.apiKey
         if (key.isBlank()) throw GeminiException("کلید API وارد نشده است.")
-        val raw = transcribeHedged(key, wav, SttContext.buildPrompt(req, SttScript.PROMPT_RULE), structured = true)
+        val raw = transcribeHedged(key, wav, SttContext.buildPrompt(req, SttScript.PROMPT_RULE), structured = true, otherVoices = req.otherVoices)
         val r = SttContext.parse(raw) ?: SttContext.fallback(TurnFallback.cleanTranscript(raw))
         r.copy(text = TurnFallback.cleanTranscript(r.text))
     }
 
     /** همان مسیر رونویسی (مدل اصلی + پشتیبان هم‌زمان، سقف زمانی کل) برای هر دو نوع پرامپت */
-    private suspend fun transcribeHedged(key: String, wav: ByteArray, prompt: String, structured: Boolean): String = coroutineScope {
+    private suspend fun transcribeHedged(key: String, wav: ByteArray, prompt: String, structured: Boolean, otherVoices: Boolean = false): String = coroutineScope {
         val audio = android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)
         val chain = ModelQuota.quickChain(prefs.quickModel)
         val usableModels = usable(chain)
         // ۲.۳۲.۲: مدلی که اخیراً سریع‌تر رونویسی کرده اول (SttLatency)
-        val plan = SttLatency.stt.order(SttPolicy.hedgePlan(usableModels))
+        val byLatency = SttLatency.stt.order(SttPolicy.hedgePlan(usableModels))
+        // 2.32.50 §149: صدای چند نفر (§109) ⇒ مدلی که فقط گوینده‌ی اصلی را می‌نویسد اول (MainSpeakerRoute، ریشه‌ی TS-20261230-01)
+        val plan = MainSpeakerRoute.order(byLatency, usableModels, otherVoices)
         if (plan.isEmpty()) throw GeminiException("تشخیص گفتار: ${ModelQuota.TODAY_TEXT}", quotaToday = true)
+        if (plan != byLatency) try { AudioDiag.log("stt", "other voices (§149): main-speaker model first → ${plan.joinToString("+")} (latency order ${byLatency.joinToString("+")})") } catch (_: Throwable) {}
         // ۲.۳۰.۲: مدل سوم زنجیره فقط وقتی هر دو مدل اول شکست خوردند (قبلاً با دو 429 رونویسی شکست می‌خورد و flash-lite-latest هرگز امتحان نمی‌شد)
-        val backup = SttPolicy.backup(usableModels)
+        val backup = MainSpeakerRoute.backup(SttPolicy.backup(usableModels), plan)
         val all = plan + backup
+        // 2.32.50 §149: پایان (شکست) مدل وفادار به گوینده‌ی اصلی؛ اگر در این درخواست نیست، از اول تمام
+        val faithfulGone = CompletableDeferred<Unit>()
+        if (all.none { MainSpeakerRoute.faithful(it) }) faithfulGone.complete(Unit)
+        val faithfulTotal = all.count { MainSpeakerRoute.faithful(it) }
+        val faithfulFailures = java.util.concurrent.atomic.AtomicInteger()
         val done = CompletableDeferred<String>()
         val primaryFailed = CompletableDeferred<Unit>()
         val planFailed = CompletableDeferred<Unit>()
@@ -677,6 +685,12 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
                         val t0 = System.currentTimeMillis()
                         val t = transcribeWith(key, m, audio, prompt, structured, client = if (i > 0) FRESH_HTTP else http)
                         SttLatency.stt.record(m, System.currentTimeMillis() - t0, audioMs)
+                        if (MainSpeakerRoute.mustWait(m, otherVoices, all)) {
+                            // 2.32.50 §149: جواب مدل دیگر روی صدای چند نفر منتظر مدل وفادار می‌ماند (تا GRACE_MS یا شکست آن)
+                            val failed = withTimeoutOrNull(MainSpeakerRoute.GRACE_MS) { faithfulGone.await() } != null
+                            if (done.isCompleted) return@launch
+                            try { AudioDiag.log("stt", "other voices (§149): $m answered first; ${if (failed) "main-speaker model failed" else "no main-speaker answer in ${MainSpeakerRoute.GRACE_MS}ms"} → its text is used") } catch (_: Throwable) {}
+                        }
                         if (done.complete(t)) {
                             lastSttPath = "gemini:$m" + if (i > 0) "+hedge(${hedgeAfter}ms)" else ""
                             // درخواست دوم برد: مدل اول دست‌کم تا الان طول کشید (زمانش برای انتخاب بعدی)
@@ -684,6 +698,7 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
                         }
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                         if (i == 0) primaryFailed.complete(Unit)
+                        if (MainSpeakerRoute.faithful(m) && faithfulFailures.incrementAndGet() >= faithfulTotal) faithfulGone.complete(Unit)
                         val n = failures.incrementAndGet()
                         if (n >= plan.size) planFailed.complete(Unit)
                         if (n >= all.size) done.completeExceptionally(if (e is GeminiException && e.message?.contains("429") == true) allOutError(chain, true, e, "تشخیص گفتار: ") else e)

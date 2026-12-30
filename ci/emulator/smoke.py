@@ -1683,6 +1683,9 @@ def phase_audio():
         lines = open(f"{OUT}/audio/{args.api}_owner_bg_lock1.diag.txt", encoding="utf-8").read()
         r["owner_track"] = (re.findall(r"owner track windows: [^\n]*", lines) or [""])[-1][:1200]
         r["owner_part"] = (re.findall(r"owner part only \(§109\): [^\n]*", lines) or [""])[-1][:160]
+        # 2.32.50 §149: which STT model heard the multi-voice capture (evidence for the per-model table, TS-20261230-01)
+        r["stt_route"] = (re.findall(r"other voices \(§149\)[^\n]*", lines) or [""])[-1][:200]
+        r["stt_path"] = (re.findall(r"\[stt\] path=\S+", lines) or [""])[-1][:80]
         r["owner_end_in_clip_s"] = man["owner_end_s"]
         if r["capture_end"] == "silence":
             # only an energy end-of-speech can end it by «silence» before the other voice stops: on API 34 that is the HAL's inserted silence
