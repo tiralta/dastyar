@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *   this version only records where it starts), then [schedule]: WorkManager, network required, exponential backoff. No battery
  *   exemption needed (works with Samsung «بهینه» and Xiaomi's default saver: the job runs whenever the system allows it).
  * - [SendWorker] applies the per-device caps (§133) and writes `reports/dastyar/<type>/<sig>/<UTC>_<device>/report.md` in
- *   veloratrade/hamzad-reports; over the caps only the signature's summary.md is updated.
+ *   tiralta/hamzad-reports; over the caps only the signature's summary.md is updated.
  * - Off (nothing written, nothing sent) without BuildConfig.REPORTS_TOKEN (debug/PR builds, a release build without the secret) and on an
  *   emulator (CI runs the release APK; it must not fill the reports repo). On an emulator `adb shell setprop debug.velora.reports 1` turns
  *   it on for one CI self-test; `debug.velora.reports.selftest 1` then files one synthetic non-fatal at start.

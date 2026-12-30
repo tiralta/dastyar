@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 2.32.40 §131: end-to-end check of the automatic problem-report path, run by the release job AFTER the tested APK artifact is uploaded
 # (the step is continue-on-error: it never holds the APK back). With the same token the APK carries (DASTYAR_REPORTS_TOKEN, fine-grained,
-# Contents read/write on veloratrade/hamzad-reports only) it does what the app does with the Contents API:
+# Contents read/write on tiralta/hamzad-reports only) it does what the app does with the Contents API:
 #   1. PUT a new file  reports/dastyar/_ci-selftest/<ver>_<sha7>_<run>/report.md   (the app's report write)
 #   2. GET it back and compare the text                                            (the app's summary read)
 #   3. PUT it again with its sha                                                   (the app's summary update)
@@ -11,7 +11,7 @@
 set -u
 VER=${1:?versionName}; SHA=${2:?sha}
 API=${REPORTS_API:-https://api.github.com}
-REPO=${REPORTS_REPO:-veloratrade/hamzad-reports}
+REPO=${REPORTS_REPO:-tiralta/hamzad-reports}
 RUN=${GITHUB_RUN_ID:-local}
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/null}
 P="reports/dastyar/_ci-selftest/${VER}_${SHA:0:7}_${RUN}/report.md"
