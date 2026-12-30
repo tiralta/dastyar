@@ -42,9 +42,11 @@ object AudioCapture {
         @Volatile var ownAudioMs: Long = 0L
         /** 2.32.24 §113: §109 cut this capture to the owner's part — other voices were in it (the kept part can still hold them under the owner) */
         @Volatile var otherVoices: Boolean = false
-        /** 2.32.45 §143: the STT input when it is narrower than [pcm] (the owner's part only); null = [pcm]. The voice check always uses [pcm]. */
+        /** 2.32.45 §143: the STT input when it is narrower than [pcm] (the owner's part only); null = [pcm]. The voice check uses [forVoice] (§153). */
         @Volatile var sttPcm: ByteArray? = null
         val forStt: ByteArray get() = sttPcm ?: pcm
+        /** 2.32.55 §153: the voice check hears the same owner-only part as the STT (Policy23254.voiceInput). */
+        val forVoice: ByteArray get() = Policy23254.voiceInput(pcm, sttPcm, otherVoices)
         /** ۲.۳۲.۲: سکوت پایانی که ضبط برای تشخیص پایان حرف منتظر ماند (StageTiming) */
         @Volatile var endSilenceMs: Long = 0L
         /** ۲.۳۲.۸: پخش اپ دیگری (بی مرجع) در همین ضبط شنیدنی بود */
@@ -447,7 +449,7 @@ object AudioCapture {
             if (a == k.first && z == k.second) null else {
                 val from = (a * 32).toInt().coerceIn(0, pcmAll.size) and 1.inv()
                 val to = (z * 32).toInt().coerceIn(from, pcmAll.size) and 1.inv()
-                pcmAll.copyOfRange(from, to).also { AudioDiag.log("turn", "STT input = owner's audio only (§143): kept ${k.first}–${k.second}ms → STT $a–${z}ms (voice check keeps ${k.first}–${k.second}ms)") }
+                pcmAll.copyOfRange(from, to).also { AudioDiag.log("turn", "STT input = owner's audio only (§143): kept ${k.first}–${k.second}ms → STT $a–${z}ms (voice check hears the same part, §153)") }
             }
         }
         // 2.32.43 (owner 2026-12-24, §109 on API 30): emulator CI only (SttDump gate: emulator kernel AND debug.velora.sttdump=1) — what this

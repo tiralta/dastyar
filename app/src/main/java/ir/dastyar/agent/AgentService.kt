@@ -706,9 +706,9 @@ class AgentService : AccessibilityService() {
                         AudioDiag.log("owner-lock", "first command after a bare-name wake: voice check on the command only (${heard.pcm.size / 32}ms; name ${n.size / 32}ms not joined, scored on its own${if (!nameClean) " — name not clean, not used" else ""})")
                         if (nameClean && security.lockOn()) wakeNameCheck = security.check(this, n, true, ClipAudit.CLEAN)
                         null
-                    } ?: heard.pcm
+                    } ?: heard.forVoice
                     // ۲.۳۲.۲: بخش آلوده‌ی صدا (حرف وسط صدای ولورا، آهنگِ پیش‌صدای بیدارباش، پخش‌کننده‌ی ولورا پیش از مکث) سنجیده نمی‌شود
-                    val clip = if (wakeTurn) wakeClip else if (gatePcm !== heard.pcm) ClipAudit.CLEAN else cmdClip
+                    val clip = if (wakeTurn) wakeClip else if (gatePcm !== heard.forVoice) ClipAudit.CLEAN else cmdClip
                     val secCheck = if (queuedText == null && !nameOnlyTurn) security.check(this, gatePcm, wakeTurn, clip) else null
                     var secResult: VoiceSecurityHub.TurnCheck? = null
                     var secDone = false
