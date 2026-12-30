@@ -1603,3 +1603,37 @@ Blolabel 1 brightness 100 % vs 0 % with identical screens and with an «OK» sli
 named folder; Blolabel 3 own result; bare yes ⇒ RETRY then honest «هنوز کاری…»; Wi-Fi claim held with the measured value in the honest line;
 claim table; refused send; say lint incl. the director sentence; legacy rows E-01/E-02/F-02 unchanged; report without speech; notes; loop
 replay; critic parse/apply/prompt; watcher; statement-never-opens-an-app; source wiring).
+
+## 149. A capture with other voices goes to the STT model that writes only the main speaker — `MainSpeakerRoute` (pure, `Policy23250.kt`)
+2.32.50 vc140, BLOCKER TS-20261230-01 (API 30 §109 «STT gets the owner text» flaky, not root-caused).
+
+Evidence: 15 API 30 attempts 2026-12-25 … 12-29 (runs 51690176981 … 52585447947). §109 result: 8 PASS, 7 FAIL on STT text, 2 FAIL on
+capture-end timing (4582 / 4769 ms > 4500; separate cause, see below). The audio sent to STT (SttDump `*_stt_sent.wav`) is the same in passing
+and failing runs: 3.6–4.0 s after §140 gap removal, 20–24 % of 20 ms frames ≥ 8 dB under the owner (other talker alone) in every run. The
+transcript follows the model that answered first; `SttLatency.order` puts the lately faster quick model first, so it changed per run:
+
+| model that answered | runs | text |
+|---|---|---|
+| gemini-3.5-flash-lite | 51939940458/1, 52411893143/3, 52440232756/1, 52473437481/1, 52514579161, 52568083160 | background talker (6/6), e.g. «روزنامه صبا رو زحمت بکشید برای آخر هفته», «لوتوس آی سی ال بلوزه… آخر هفته» |
+| gemini-flash-lite-latest (hedge) | 52440232756/2 | background talker «لوتوس‌سوارز دوباره درباره برنامه‌ای» |
+| gemini-3.5-flash-lite | 51690176981 | both voices mixed «لوس آنجلس روبرهاموگو. ساعت چنده؟» (passed only because «ساعت» was in it) |
+| gemini-3.1-flash-lite | 52499722240, 52585447947 (hedge) | owner «ساعت چند است؟» (2/2) |
+
+The «main speaker only» prompt (§124) is identical for both models; only 3.1-flash-lite follows it. This is a phone bug too: people talking
+around the owner can become the command whenever 3.5-flash-lite is the faster model.
+
+Rule: when §109 cut other voices (`AudioCapture.Result.otherVoices`), `MainSpeakerRoute.order` puts a model of `FAITHFUL` first (from the
+usable chain if the two-model hedge plan left it out; plan size unchanged); an answer of another model (hedge/backup) waits up to `GRACE_MS`
+2500 ms for the faithful model or its failure, then is used; the §102 second opinion prefers a faithful model other than the first. Single-voice
+captures keep the latency order and first-answer-wins. No faithful model usable (429, outage) ⇒ nothing changes, nothing waits.
+Diag lines: `other voices (§149): main-speaker model first → …`, `other voices (§149): <model> answered first; … → its text is used`.
+smoke.py records `stt_route` and `stt_path` for owner_bg_lock1 so every gate extends the per-model table. `FAITHFUL` is data: if a gate shows
+the faithful model writing the background talker, the table above is re-measured, not the test loosened.
+
+Separate cause, still open: the capture-end bound (OWNER_BG_MAX_MS 4500) is measured from the owner's end in CLIP time; API 30 delivers the
+clip ≈ 1.4× slower (§142), so passing runs measured 3765 / 4165 ms and the two failures 4582 / 4769 ms. Next: measure against the device-time
+owner end (app owner track), without raising the bound.
+Tests: `Policy23250Test` (order table 10 rows, single-voice invariance over all model pairs, faithful path parsing, mustWait, backup, second
+opinion, source wiring).
+Not proven on a phone: latency cost on a real multi-voice turn (≤ 2.5 s extra only when a non-faithful model answers first), and whether
+3.1-flash-lite stays faithful on real room speech (only the synthetic two-voice clip is measured).
