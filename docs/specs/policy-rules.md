@@ -1607,7 +1607,7 @@ replay; critic parse/apply/prompt; watcher; statement-never-opens-an-app; source
 ## 149. A capture with other voices goes to the STT model that writes only the main speaker — `MainSpeakerRoute` (pure, `Policy23250.kt`)
 2.32.50 vc140, BLOCKER TS-20261230-01 (API 30 §109 «STT gets the owner text» flaky, not root-caused).
 
-Evidence: 15 API 30 attempts 2026-12-25 … 12-29 (runs 51690176981 … 52585447947). §109 result: 8 PASS, 7 FAIL on STT text, 2 FAIL on
+Evidence: 17 API 30 attempts 2026-12-25 … 12-29 (runs 51690176981 … 52585447947). §109 result: 8 PASS, 7 FAIL on STT text, 2 FAIL on
 capture-end timing (4582 / 4769 ms > 4500; separate cause, see below). The audio sent to STT (SttDump `*_stt_sent.wav`) is the same in passing
 and failing runs: 3.6–4.0 s after §140 gap removal, 20–24 % of 20 ms frames ≥ 8 dB under the owner (other talker alone) in every run. The
 transcript follows the model that answered first; `SttLatency.order` puts the lately faster quick model first, so it changed per run:
