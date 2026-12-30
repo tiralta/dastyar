@@ -1646,3 +1646,8 @@ Gate 52803287879 (d02af06) API 35 [upgrade]: the statement «پیام بعد ا�
 Rule: `ToolOutcome.clarifies(claimed, message, phoneActions, owesNothing)` — finish success=false whose message is a question («؟»/«?»), with no phone action and no owed clause, is success=true. A question after an order, after a phone action, or a non-question failure keeps success=false.
 Tests: `Policy23253Test` (22 Persian/English question rows, 8 non-question rows, owed/acted/claimed invariants, wiring). Compiled and run locally (stub of the function): OK.
 Still open on this gate: API 30 wake-word synthetic voice FAIL «damaged inside: 6 shifted, 6 weak» (audio delivery of a slow emulator, previously passed on the same clip); API 35 first boot showed adb «device offline» before recovering (infra).
+
+## §153 — the voice check hears the owner-only part (2.32.55)
+Gate 52817513439 (500758d) API 30 owner_bg_lock1: capture end fine (owner windows to 3.5 s, §109 kept 0–5500 ms), STT input cut to 0–3800 ms (§143) and read correctly, but the speaker check scored the whole kept 5500 ms (last ≈1.8 s = other voice): score 0.30 < reject 0.33 → «IGNORE (other voice)», session ended quiet, test FAIL «Velora stayed silent». Root cause: §143 narrowed the STT input only.
+Rule: `Policy23254.voiceInput(pcm, sttPcm, otherVoices)` — when other voices were cut and a narrower owner span exists, the voice check (AgentService gate) uses it (`Result.forVoice`). Tests: `Policy23254Test` (invariants + wiring). Not compiled locally (no kotlinc this fire); CI unit job compiles.
+Also seen on this gate (passed on rerun-less same run): API 30 wake-word audio PASS this time (flaky earlier). Phone not tested.
