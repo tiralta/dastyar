@@ -1637,3 +1637,6 @@ Tests: `Policy23250Test` (order table 10 rows, single-voice invariance over all 
 opinion, source wiring).
 Not proven on a phone: latency cost on a real multi-voice turn (≤ 2.5 s extra only when a non-faithful model answers first), and whether
 3.1-flash-lite stays faithful on real room speech (only the synthetic two-voice clip is measured).
+
+## §151 — a finish-rejection note is not a failed action (2.32.53)
+Gate 52785201038 (e898aef) API 30 [upgrade]: the statement «پیام بعد از به‌روزرسانی» was answered «انجام نشد.» (success=false). Log: quick model claimed a result → contract SEND (CLAIM clause) unmet → RETRY note `finish پذیرفته نشد…` attached to the finish call → on the next finish `lastAct` was that note, `ToolOutcome.of` read its `finish پذیرفته نشد` prefix as FAILED → «انجام نشد.» with actions=0. Fix: `ToolOutcome.lastAction` skips `say` and `finish` results (only real tool results count). Test: Policy23252Test (23 Persian replies). Same gate: API 30 §109 passed this time (flake table unchanged, TS-20261230-01 still open until a green gate).
