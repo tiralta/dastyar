@@ -1670,3 +1670,11 @@ Gate 52882230344 (9ec84a7) API 30 owner_bg_lock1: kept 0–5000 ms contained the
 Rule: `MainSpeakerRoute.blankAnswer(raw)` (plain or structured JSON text empty). A blank answer from a non-faithful model on a multi-voice capture waits for the faithful model up to the request deadline − 1.5 s (`graceMs(.., blank=true)`), and while a faithful model is in the request the deadline is `FAITHFUL_EXTRA_MS` (4 s) longer (`deadlineMs`). Non-blank answers and single-voice captures are unchanged.
 Tests: `Policy23257Test` (8 blank forms, 22 non-blank Persian/English rows, grace/deadline tables, wiring); `Policy23250Test` wiring pin updated for the new call. Compiled and run locally with a stub: OK.
 Not proven: whether 3.1-flash-lite answers inside the extended deadline on API 30; the faithful model's own slowness (>9 s) is not fixed.
+
+## §157 (2.32.59, vc149) BargeVad FEATURE verdict needs a locked echo delay
+
+Gate 52943214582 (df6976d) API 30 and gate 52902208518 attempt 2 API 34, check «§91 own-TTS echo»: `duplex: user speech confirmed (windowed VAD) → voice stopped at 48%` from Velora's own loopback. Log: `mode=feature ERLE=0.0dB nearEnd=true aligned=false`, raw≈390 vs ref≈9800 (raw/ref 0.04 = echo coupling), `delay=0.0ms`. Two lanes, two gates, same signature ⇒ app bug, not infra.
+Root cause: with ERLE < 3 dB the mode is FEATURE, which ignores the energy threshold and the residual/raw echo guard. `NearEndDetector` is fed `aligned=delayKnown`; before the GCC delay lock it searches the whole lag range and reads the echo as near-end.
+Rule: `BargeVad.Frame.aligned` (from `delayKnown`; default true); `modeFor` gives FEATURE only when aligned. Unaligned frames use the ENERGY path (threshold + echo ratio guard), so a clearly louder user still barges in.
+Tests: `Policy23258Test` (≥20-row mode table, echo frames before lock never confirm over 80 frames, same frames after lock confirm, loud user without lock confirms, wiring). Compiled and run locally: OK (6 tests).
+Not proven on a phone: a quiet user in the first ≈130 ms–1 s of speech before the delay lock waits for the lock.
