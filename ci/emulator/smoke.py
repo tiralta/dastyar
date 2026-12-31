@@ -1610,12 +1610,24 @@ def phase_audio():
     res = {}
 
     def mic_alive():
-        pos, _ = start_listening()
-        play("cmd_clock_owner")
-        h = wait_diag(pos, r"\[turn\] capture end:", 25)
-        mic_close()
-        raw = logcat_since(pos)
-        stop_session()
+        # 2.32.58 (gate 52902208518 API 34 attempt 1, also 52856691375): the guest's virtio-snd capture delivered digital zeros on EVERY
+        # source («delivered only silence for 1s → trying next source» ×3, «no microphone source delivered audio») for the very first
+        # capture of the run although the host had streamed the clip — never reproduced on the next capture (attempt 2 passed in the
+        # same job config). That is the emulator's capture path not being up yet, not an app-side defect (the app tried all 3 sources),
+        # so ONE fresh attempt is made after re-enabling the host mic, and only for exactly that signature; the retry is logged loudly
+        # and any other failure (mic works but wrong audio, no capture start, …) is never retried.
+        for attempt in (1, 2):
+            pos, _ = start_listening()
+            play("cmd_clock_owner")
+            h = wait_diag(pos, r"\[turn\] capture end:", 25)
+            mic_close()
+            raw = logcat_since(pos)
+            stop_session()
+            if h or attempt == 2 or not all_of(diag(raw), r"no microphone source delivered audio"):
+                break
+            log("WARN first capture: the guest mic delivered digital silence on every source (emulator capture path not up) — re-enabling hostmicon and retrying ONCE:",
+                adb("emu", "avd", "hostmicon").strip()[:80])
+            time.sleep(3)
         if not h:
             hal = hal_io_errors(raw)
             if hal["read"] >= 3 and all_of(diag(raw), r"no microphone source delivered audio"):
