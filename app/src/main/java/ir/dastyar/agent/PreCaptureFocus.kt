@@ -36,15 +36,25 @@ object OtherPlayback {
      * @param ownSpeaking صدای ولورا (TTS/بوق) همین حالا پخش می‌شود
      * @param musicActive AudioManager.isMusicActive (برای گوشی‌هایی که پیکربندی‌ها را نمی‌دهند)
      */
-    fun detect(configs: List<Config>, ownPlayer: Boolean, ownSpeaking: Boolean, musicActive: Boolean): Boolean {
+    fun detect(configs: List<Config>, ownPlayer: Boolean, ownSpeaking: Boolean, musicActive: Boolean, ownEndedAgoMs: Long = -1L): Boolean {
         var music = configs.count { audibleUsage(it.usage) && it.contentType != CONTENT_SPEECH }
         var speech = configs.count { audibleUsage(it.usage) && it.contentType == CONTENT_SPEECH }
         if (ownPlayer) music = (music - 1).coerceAtLeast(0)
         if (ownSpeaking) speech = (speech - 1).coerceAtLeast(0)
         if (music + speech > 0) return true
         // بدون پیکربندی: isMusicActive فقط وقتی خود ولورا هیچ صدایی ندارد معتبر است
-        return configs.isEmpty() && musicActive && !ownPlayer && !ownSpeaking
+        return configs.isEmpty() && musicActive && !ownPlayer && !ownSpeaking && !musicFlagIsOwnTail(ownEndedAgoMs)
     }
+
+    /**
+     * 2.32.57 §155: Android keeps `isMusicActive` true for seconds after the app's own TTS stopped (stream-inactive delay), while a
+     * non-system app sees only its own playback configurations, so «no configuration + isMusicActive» right after our own sentence is our own
+     * tail, not another app's music. Gate 52856691375 API 30 speech_flat_lock1: configs empty, musicActive=true 1563/2282 ms after the TTS
+     * ended ⇒ otherAudible ⇒ max=12000 ms ⇒ the capture closed 6.7 s before the speech ended. Within [MUSIC_FLAG_TAIL_MS] of our own
+     * playback end the flag alone proves nothing (real music still shows a configuration or stays on after the window).
+     */
+    const val MUSIC_FLAG_TAIL_MS = 6000L
+    fun musicFlagIsOwnTail(ownEndedAgoMs: Long): Boolean = ownEndedAgoMs in 0 until MUSIC_FLAG_TAIL_MS
 }
 
 /**
