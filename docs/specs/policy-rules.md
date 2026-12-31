@@ -1678,3 +1678,11 @@ Root cause: with ERLE < 3 dB the mode is FEATURE, which ignores the energy thres
 Rule: `BargeVad.Frame.aligned` (from `delayKnown`; default true); `modeFor` gives FEATURE only when aligned. Unaligned frames use the ENERGY path (threshold + echo ratio guard), so a clearly louder user still barges in.
 Tests: `Policy23258Test` (≥20-row mode table, echo frames before lock never confirm over 80 frames, same frames after lock confirm, loud user without lock confirms, wiring). Compiled and run locally: OK (6 tests).
 Not proven on a phone: a quiet user in the first ≈130 ms–1 s of speech before the delay lock waits for the lock.
+
+## §158 (2.32.60, vc150) BargeVad energy threshold before the echo delay lock
+
+Gate 52964510401 (96f9825) API 34 «§91 own-TTS echo»: after §157 the mode was ENERGY (`aligned=false`) yet `barge-in confirmed ... rms=665 raw=669 ref=10145 coupling=0.01 ERLE=0.0dB delay=0.0ms`. Root cause: the coupling (residual/ref, p85) was learned from frames before the echo had reached the mic (earcon/first playback), so thr = max(minAbs 350, 1.6×0.01×ref) = 350 while the real echo is raw/ref 0.04–0.13 with ERLE 0 (NLMS not converged, residual≈raw so the residual/raw guard cannot tell it from a user).
+Rule: `BargeVad.threshold(ref, aligned)`: while the delay is not locked and the reference is active, the echo estimate is at least `UNLOCKED_COUPLING (0.2) × ref` ⇒ thr ≥ 0.32×ref. After the lock the learned coupling and FEATURE mode apply as before. A clearly louder user (raw/ref ≳ 0.35) still barges in before the lock.
+Tests: `Policy23259Test` (echo table ≥20 rows over ref/coupling/verdict never confirms, the two real log levels, louder user passes, threshold ceiling only when unlocked+playing, wiring). Compiled and run locally with Policy23258Test: OK (11 tests).
+Not proven on a phone: a user speaking at a level below ≈0.3×speaker-reference in the first moments before the delay lock is heard only after the lock.
+Also seen, not fixed (first occurrence): API 30 wake check «ولورا» in the same gate — the listener (VOICE_COMMUNICATION) got only `no result` finals while the clip played, then «digital silence for 10s → reopening»; passed on the previous gates. Treated as a bug if it recurs.
