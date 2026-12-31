@@ -669,6 +669,8 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
         }
         try { AudioDiag.log("stt", "hedge after ${hedgeAfter}ms (${SttPolicy.hedgeReason(SttLatency.stt, plan[0])}, ${SttLatency.stt.samples(plan[0])} samples of ${plan[0]}, ${audioMs}ms audio)") } catch (_: Throwable) {}
         val tStart = System.currentTimeMillis()
+        val baseLimit = SttPolicy.deadlineMs(audioMs)
+        val limit = MainSpeakerRoute.deadlineMs(baseLimit, otherVoices, all)
         coroutineScope {
             val jobs = all.mapIndexed { i, m ->
                 launch {
@@ -685,9 +687,10 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
                         val t0 = System.currentTimeMillis()
                         val t = transcribeWith(key, m, audio, prompt, structured, client = if (i > 0) FRESH_HTTP else http)
                         SttLatency.stt.record(m, System.currentTimeMillis() - t0, audioMs)
+                        val blank = MainSpeakerRoute.blankAnswer(t)
                         if (MainSpeakerRoute.mustWait(m, otherVoices, all)) {
                             // 2.32.50 §149: جواب مدل دیگر روی صدای چند نفر منتظر مدل وفادار می‌ماند (تا GRACE_MS یا شکست آن)
-                            val failed = withTimeoutOrNull(MainSpeakerRoute.graceMs(System.currentTimeMillis() - tStart, SttPolicy.deadlineMs(audioMs))) { faithfulGone.await() } != null
+                            val failed = withTimeoutOrNull(MainSpeakerRoute.graceMs(System.currentTimeMillis() - tStart, if (blank) limit else baseLimit, blank)) { faithfulGone.await() } != null
                             if (done.isCompleted) return@launch
                             try { AudioDiag.log("stt", "other voices (§149): $m answered first; ${if (failed) "main-speaker model failed" else "no main-speaker answer in time"} → its text is used") } catch (_: Throwable) {}
                         }
@@ -708,7 +711,6 @@ class GeminiClient(private val prefs: Prefs) : ContextTranscriber {
             // ۲.۲۷.۱: سقف کل رونویسی. لاگ ۲.۲۷.۰: «stt 46270ms» (۱۷:۰۶:۳۹) و «stt 54888ms» (۱۷:۲۰:۰۱) — هر دو درخواست (اصلی و
             // پشتیبان) روی شبکه گیر کردند و فقط callTimeout شصت‌ثانیه‌ای OkHttp آن‌ها را بست؛ کاربر یک دقیقه بی‌جواب ماند
             // (۱۷:۰۸:۲۷ و ۱۷:۱۵:۴۱ نوبت بی‌هیچ رونویسی رها شد). حالا بعد از SttPolicy.deadlineMs خطای «پاسخی نیامد» → مسیر خطای گفتار.
-            val limit = SttPolicy.deadlineMs((wav.size - 44).coerceAtLeast(0) / 32L)
             try {
                 withTimeoutOrNull(limit) { done.await() } ?: run {
                     dropStaleConnections()

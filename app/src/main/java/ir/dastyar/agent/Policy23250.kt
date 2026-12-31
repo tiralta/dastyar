@@ -32,6 +32,31 @@ object MainSpeakerRoute {
      */
     fun graceMs(elapsedMs: Long, limitMs: Long): Long = (limitMs - elapsedMs - 1500L).coerceIn(0L, GRACE_MS)
 
+    /**
+     * 2.32.58 §156 (gate 52882230344 API 30 owner_bg_lock1): the faithful model was still silent 9 s in (emulator network), the other model
+     * answered with an EMPTY text for the voiced 5 s clip and that blank was used («chars=0») ⇒ no command. A blank answer from a non-faithful
+     * model on a multi-voice capture is not a transcript: it keeps waiting for the faithful model, and the request's deadline for such a
+     * capture is longer by [FAITHFUL_EXTRA_MS] (only while a faithful model is in the request).
+     */
+    const val FAITHFUL_EXTRA_MS = 4000L
+
+    fun deadlineMs(baseMs: Long, otherVoices: Boolean, requestModels: List<String>): Long =
+        if (otherVoices && requestModels.any { faithful(it) }) baseMs + FAITHFUL_EXTRA_MS else baseMs
+
+    /** Wait for the faithful model after a [blank] answer: everything left before [limitMs] (minus 1.5 s), not just [GRACE_MS]. */
+    fun graceMs(elapsedMs: Long, limitMs: Long, blank: Boolean): Long =
+        if (blank) (limitMs - elapsedMs - 1500L).coerceAtLeast(0L) else graceMs(elapsedMs, limitMs)
+
+    private val TEXT_FIELD = Regex("\"text\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+
+    /** Is the raw STT answer (plain text or the structured JSON of [SttContext]) empty of any words? */
+    fun blankAnswer(raw: String?): Boolean {
+        val s = raw?.trim().orEmpty()
+        if (s.isEmpty()) return true
+        val m = TEXT_FIELD.find(s) ?: return false
+        return m.groupValues[1].isBlank()
+    }
+
     fun faithful(model: String): Boolean = model.removePrefix("gemini:").substringBefore('+').trim() in FAITHFUL
 
     /**

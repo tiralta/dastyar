@@ -110,7 +110,7 @@ class Policy23250Test {
         assertTrue("faithful failures release the wait", g.contains("faithfulGone.complete(Unit)"))
         assertTrue("second opinion", g.contains("MainSpeakerRoute.secondModel("))
         assertTrue("diag line for CI", g.contains("other voices (§149): main-speaker model first"))
-        assertTrue("wait is bounded by the request deadline", g.contains("MainSpeakerRoute.graceMs(System.currentTimeMillis() - tStart, SttPolicy.deadlineMs(audioMs))"))
+        assertTrue("wait is bounded by the request deadline", g.contains("MainSpeakerRoute.graceMs(System.currentTimeMillis() - tStart, if (blank) limit else baseLimit, blank)") && g.contains("val baseLimit = SttPolicy.deadlineMs(audioMs)"))
         val a = src("AgentService.kt")
         assertTrue("the §109 flag still reaches the STT request", a.contains("otherVoices = heard.otherVoices"))
     }
