@@ -337,7 +337,7 @@ object AudioCapture {
                     // مکث‌های کوتاه وسط جمله قطع نمی‌کند؛ پایان تطبیقی (EndOfSpeech)
                     if (track != null) {
                         // §109: سطح «شاید پس‌زمینه» (§83) فقط ورودی تصمیم پنجره‌ها است؛ سنجش کل پنجره‌ی ۳ ثانیه‌ای (§90/§101) کنار می‌رود
-                        val levelBg = pausedThr == 0.0 && bg.feed(rms, gate.noise)
+                        val levelBg = pausedThr == 0.0 && bg.feed(DigitalGap.activeRms(buf, n), gate.noise)
                         val audioMs = out.size() / 32L
                         if (OwnerTrack.due(audioMs, trackAskedEnd, trackBusy.get())) {
                             trackAskedEnd = audioMs
@@ -374,7 +374,7 @@ object AudioCapture {
                             }
                         }
                     }
-                    val bgLevel = track == null && pausedThr == 0.0 && !ownPlayingAtStart && !bgCleared && bg.feed(rms, gate.noise)
+                    val bgLevel = track == null && pausedThr == 0.0 && !ownPlayingAtStart && !bgCleared && bg.feed(DigitalGap.activeRms(buf, n), gate.noise) // §159: level without transport dropouts
                     if (bgLevel && !bgProbing && elapsed >= bgNextAt) {
                         bgLevelWhy = bg.why()
                         val probe = backgroundProbe
