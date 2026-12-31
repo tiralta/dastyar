@@ -35,7 +35,7 @@ android {
         applicationId = "ir.dastyar.agent"
         minSdk = 26
         targetSdk = 34
-        versionCode = (System.getenv("VERSION_CODE") ?: "148").toInt()
+        versionCode = (System.getenv("VERSION_CODE") ?: "149").toInt()
         versionName = System.getenv("VERSION_NAME") ?: "2.32.58"
         // ۲.۳۲.۱۸: APK تحویلی فقط arm64-v8a/armeabi-v7a. VELORA_EXTRA_ABIS=x86_64 فقط در CI یک APK دوم برای شبیه‌ساز x86_64 می‌سازد
         // (همان کد/dex/منابع، فقط lib/x86_64 اضافه): Vosk و sherpa-onnx بازو زیر مترجم ARM→x86 شبیه‌ساز کرش می‌کنند

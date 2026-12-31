@@ -704,7 +704,8 @@ object AudioCapture {
                     if (stats.feed(rms, ref, thrNow)) AudioDiag.log(tag, "stats ${stats.window(vad.coupling(), vad.floor(), erleNow)} raw=${raw.toInt()} echoRatio=${"%.2f".format(vad.echoRatio())}")
                     // ۲.۲۵.۲: ERLE و حکم ویژگی‌های طیفی/زیروبم در هر قاب (BargeVad با ERLE کم به حالت FEATURE می‌رود)
                     val near = if (ttsAec.used) ttsAec.nearEndNow() else if (ownAec.used) ownAec.nearEndNow() else null
-                    val f = BargeVad.Frame(rms, raw, ref, BargeVad.zcr(buf, n), ttsAec.used || ownAec.used, erleNow ?: Double.NaN, near)
+                    val f = BargeVad.Frame(rms, raw, ref, BargeVad.zcr(buf, n), ttsAec.used || ownAec.used, erleNow ?: Double.NaN, near,
+                        aligned = if (ttsAec.used) ttsAec.delayKnown else if (ownAec.used) ownAec.delayKnown else true)
                     // ۲.۳۲.۶ (A): صدای خود ولورا که در مرجع نیست (امضای «پایان کار») یا ۸۰۰ میلی‌ثانیه‌ی اول حرفش بی مرجع زنده: شروع حرف پذیرفته نمی‌شود
                     val held = selfHold(ref)
                     if (held && !heldLogged) { heldLogged = true; AudioDiag.log(tag, "onset hold: Velora's own sound (earcon ${Sounds.ownSoundUntil.let { u -> if (u <= 0L) "none" else "until +${u - System.currentTimeMillis()}ms" }}, ref=${ref.toInt()}, speaking ${try { System.currentTimeMillis() - DastyarApp.app.speaker.speakStartedAt } catch (_: Throwable) { -1 }}ms) → no barge-in yet") }

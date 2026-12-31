@@ -39,7 +39,9 @@ class BargeVad(
      * ۲.۲۵.۲: [erleDb] کاهش پژواک فعلی NLMS (NaN نامعلوم) و [nearEnd] حکم ویژگی‌های طیفی/زیروبم ([NearEndDetector]؛ null نامعلوم).
      */
     data class Frame(val residual: Double, val raw: Double, val ref: Double, val zcr: Double, val aecActive: Boolean,
-                     val erleDb: Double = Double.NaN, val nearEnd: Boolean? = null)
+                     val erleDb: Double = Double.NaN, val nearEnd: Boolean? = null,
+                     /** §157: تأخیر پژواک در همین ضبط قفل شده؛ پیش از آن حکم nearEnd با پنجره‌ی پهن است و پژواک خودِ ولورا را «کاربر» می‌بیند */
+                     val aligned: Boolean = true)
 
     /**
      * ۲.۲۵.۲: حالت تصمیم این قاب. لاگ ۲.۲۵.۱: NLMS روی SM-A266B همگرا نشد (ERLE ≈ ۰، حتی ‎−۵ dB)، ته‌مانده همان پژواک بود و
@@ -49,7 +51,7 @@ class BargeVad(
     enum class Mode { ENERGY, FEATURE }
 
     fun modeFor(f: Frame): Mode =
-        if (f.ref > REF_ACTIVE && f.aecActive && f.nearEnd != null && !(f.erleDb >= ERLE_OK)) Mode.FEATURE else Mode.ENERGY
+        if (f.ref > REF_ACTIVE && f.aecActive && f.nearEnd != null && f.aligned && !(f.erleDb >= ERLE_OK)) Mode.FEATURE else Mode.ENERGY
 
     /** حالت قاب آخر (برای لاگ) */
     var lastMode: Mode = Mode.ENERGY
