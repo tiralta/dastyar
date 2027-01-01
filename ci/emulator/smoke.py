@@ -59,6 +59,7 @@ PHASE = ["setup"]
 # owner ends 2.1 s after the owner's last word; + scoring time on the emulator (a 3 s window took 166–226 ms in run 51096775473) + margin.
 OWNER_BG_CHECK = "§109 lock ON: owner command with another voice talking on — capture ends on the OWNER's end, STT gets the owner text"
 OWNER_BG_MAX_MS = 4500
+CLIP_LEAD_S = 0.6  # gen_clips.py: silence before the owner's first word in cmd_bg_other_owner
 try:
     OWNER_END = {k: v["owner_end_s"] for k, v in json.load(open(os.path.join(args.clips, "manifest.json"), encoding="utf-8")).items()
                  if isinstance(v, dict) and "owner_end_s" in v}
@@ -1475,6 +1476,13 @@ def audio_turn(name, clip, expect_close, timeout=40, stt_expect=None, lock=False
     man = OWNER_END.get(clip)
     if man is not None:
         out["capture_end_after_owner_ms"] = int((h[0] - (d0 / 1000 + man)) * 1000)
+        # 2.32.62: the same gap in DEVICE time (the app's own audio clock). The line above uses the host's wall clock from the clip start,
+        # which also contains the emulator's delivery lag (API 30 runs the clip ~1.4x slow: 4582/4769 ms vs 3765/4165 ms in passing runs, TS-20261230-01).
+        # device gap = audio the app captured by the capture end − (its speech onset + owner end − the clip's leading silence); onset is detected
+        # no earlier than the real start, so this can only under-read by the detector latency (≤ ~100 ms), never hide a late end.
+        _am = re.search(r"(\d+)ms audio", h[1]); _on = re.search(r"speech onset at (\d+)ms", on[1]) if on else None
+        if _am and _on:
+            out["capture_end_after_owner_dev_ms"] = int(_am.group(1)) - int(_on.group(1)) - int((man - CLIP_LEAD_S) * 1000)
     elif expect_close == "not-background":
         assert not reason.startswith("background audio"), f"{name}: continuous speech was closed as background audio (§90 regression): {h[1][:200]}"
         eos = h[0] - speech_end_dev
@@ -1703,7 +1711,7 @@ def phase_audio():
             # only an energy end-of-speech can end it by «silence» before the other voice stops: on API 34 that is the HAL's inserted silence
             raise SilenceEndMismatch(f"capture ended by «silence», not by the owner's end (§109): {r['line'][:200]}")
         assert r["capture_end"].startswith("owner finished"), f"capture did not end on the owner's end (§109): «{r['capture_end']}» — {r['line'][:200]} — {r['owner_track']}"
-        late = r.get("capture_end_after_owner_ms")
+        late = r.get("capture_end_after_owner_dev_ms", r.get("capture_end_after_owner_ms"))
         assert late is not None and late <= OWNER_BG_MAX_MS, f"capture ended {late} ms after the owner's last word (> {OWNER_BG_MAX_MS}; the other voice went on to the clip end)"
         assert r["owner_part"], "no «owner part only» line: the whole capture went to STT"
         assert r["never_silent"], "Velora stayed silent after the turn (§92)"
