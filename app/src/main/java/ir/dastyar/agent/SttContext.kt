@@ -20,7 +20,9 @@ object SttContext {
         val vocabulary: List<String> = emptyList(),
         val wakeWord: String? = null,
         /** 2.32.38 §124: §109 found other people talking in this capture ([AudioCapture.Result.otherVoices]) */
-        val otherVoices: Boolean = false
+        val otherVoices: Boolean = false,
+        /** 2.32.62 §160: the audio is owner span + separator + whole capture ([Policy23260.twoPart]) */
+        val twoPart: Boolean = false
     )
     data class Guess(val heard: String, val guess: String, val p: Double)
     /** [structured] = جواب JSON معتبر بود (اگر نبود، متن خام به‌عنوان رونویسی با اطمینان نامعلوم) */
@@ -59,7 +61,7 @@ object SttContext {
         sb.append(" pick the most likely word from the vocabulary or context; never add, reorder or invent words that were not spoken,")
         sb.append(" and never replace a clearly heard word. If there is no clear speech, text must be an empty string.")
         if (!req.wakeWord.isNullOrBlank()) sb.append(" The assistant's name is «${req.wakeWord}»; write it only if it is clearly said.")
-        sb.append(MainSpeaker.rule(req.otherVoices))
+        sb.append(MainSpeaker.rule(req.otherVoices)).append(Policy23260.rule(req.twoPart))
         sb.append("\nReturn ONLY JSON: {\"text\": string, \"confidence\": number 0..1 (how sure the whole transcript is right),")
         sb.append(" \"uncertain\": [{\"heard\": what it sounded like, \"guess\": the word you chose, \"p\": 0..1}]}. ")
         sb.append("Empty uncertain list when every word was clear.")

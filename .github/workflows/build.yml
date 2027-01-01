@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ver: ${{ steps.ver.outputs.ver }}
-    # 2.32.40 §131: automatic problem reports — the fine-grained token (Contents RW on veloratrade/hamzad-reports only) goes into the
+    # 2.32.40 §131: automatic problem reports — the fine-grained token (Contents RW on tiralta/hamzad-reports only) goes into the
     # release build (BuildConfig.REPORTS_TOKEN) only for push / manual runs of feat/execution-core, never for PRs; empty ⇒ reporting off.
     env:
       DASTYAR_REPORTS_TOKEN: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/feat/execution-core') && secrets.DASTYAR_REPORTS_TOKEN || '' }}

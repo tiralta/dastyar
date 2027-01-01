@@ -23,7 +23,7 @@ enum class ReportKind(val dir: String) { CRASH("crash"), ANR("anr"), NATIVE("nat
 // ───────────────────────────────── §131 report text, signature, path, skin
 
 object ReportText {
-    const val REPO = "veloratrade/hamzad-reports"
+    const val REPO = "tiralta/hamzad-reports"
     const val ROOT = "reports/dastyar"
     /** A local pending file and an uploaded report.md are at most this many bytes (UTF-8). */
     const val MAX_BYTES = 64 * 1024

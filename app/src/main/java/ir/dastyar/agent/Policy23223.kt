@@ -188,6 +188,26 @@ object OwnerTrack {
     fun sttSpan(marks: List<Mark>, keep: Pair<Long, Long>, ownerEndMs: Long = -1L, pcm: ShortArray? = null): Pair<Long, Long> {
         val (from, to) = keep
         if (to <= from || from < 0) return keep
+        val cut = sttSpanRaw(marks, keep, ownerEndMs, pcm)
+        // 2.32.56 §154: floor of the end at keptTo − STT_TAIL_FLOOR_MS when the windows carry levels (see the constant)
+        if (cut.second >= to || marks.none { it.endMs in (from + 1)..to && !it.level.isNaN() }) return cut
+        val floored = maxOf(cut.second, to - STT_TAIL_FLOOR_MS)
+        return if (floored - from < STT_MIN_MS) keep else from to floored
+    }
+
+    /**
+     * 2.32.56 §154 (gate 52832762723 API 30 owner_bg_lock1): when the other voice overlaps the owner from t=0, CAM++ scores of the later
+     * windows fall below the reject bar (1500:0.53O 2000:0.50O 2500:0.17A …) though the owner is still speaking until ≈4.4 s, so the
+     * last OWNER window ended at 2000 and the §143 cut (2300 ms) removed the owner's «ساعت…» → STT heard only the other voice. The §109
+     * kept range ends at the last window that does NOT show the owner gone (still loud at the owner's level), so the owner can speak up
+     * to ≥ that last window's start + 500 ms: the STT end is never earlier than keptTo − [STT_TAIL_FLOOR_MS] (same bound as
+     * [STT_O_BACK_MS]). Marks without levels keep the §143 rule unchanged. Offline on the 9 gemclips cases with an owner end:
+     * keptTo − 1000 ≤ owner end in all 9, so the floor never adds audio past the owner's speech.
+     */
+    const val STT_TAIL_FLOOR_MS = 1000L
+
+    private fun sttSpanRaw(marks: List<Mark>, keep: Pair<Long, Long>, ownerEndMs: Long, pcm: ShortArray?): Pair<Long, Long> {
+        val (from, to) = keep
         val cur = windowSpan(marks, keep, ownerEndMs)
         if (pcm == null) return cur
         val lastOwner = marks.lastOrNull { it.endMs in (from + 1)..to && it.seg == Seg.OWNER } ?: return cur

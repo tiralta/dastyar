@@ -3,12 +3,12 @@
 # The reporter is off on emulators; this turns it on for one start (adb setprop debug.velora.reports 1) and asks the app for one synthetic
 # non-fatal (debug.velora.reports.selftest 1, emulator only). The app then does the real thing: Reporter.problem → redacted local file →
 # WorkManager (network constraint) → Contents API PUT with the token compiled into this release APK. This script then looks the file up in
-# veloratrade/hamzad-reports with the same token (DASTYAR_REPORTS_TOKEN), checks its fields and redaction, and deletes it.
+# tiralta/hamzad-reports with the same token (DASTYAR_REPORTS_TOKEN), checks its fields and redaction, and deletes it.
 # Never fails the emulator job: result in <out>/reports-e2e.txt, an annotation and the job summary.
 # Usage: app_e2e.sh <out dir> <versionName>   env: DASTYAR_REPORTS_TOKEN [REPORTS_REPO]
 set -u
 OUT=${1:?out}; VER=${2:?ver}
-REPO=${REPORTS_REPO:-veloratrade/hamzad-reports}
+REPO=${REPORTS_REPO:-tiralta/hamzad-reports}
 API=https://api.github.com
 PKG=ir.dastyar.agent
 LOG="$OUT/reports-e2e.txt"
@@ -23,7 +23,7 @@ result() {
   exit 0
 }
 [ -n "${DASTYAR_REPORTS_TOKEN:-}" ] || result "skipped: no token for this build"
-gh() { curl -sS -H "Authorization: Bearer $DASTYAR_REPORTS_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$@"; }
+gh() { curl -sSL -H "Authorization: Bearer $DASTYAR_REPORTS_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$@"; }
 
 T0=$(date -u +%Y-%m-%dT%H%M%SZ)
 adb shell setprop debug.velora.reports 1

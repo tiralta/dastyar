@@ -39,7 +39,9 @@ class BargeVad(
      * ۲.۲۵.۲: [erleDb] کاهش پژواک فعلی NLMS (NaN نامعلوم) و [nearEnd] حکم ویژگی‌های طیفی/زیروبم ([NearEndDetector]؛ null نامعلوم).
      */
     data class Frame(val residual: Double, val raw: Double, val ref: Double, val zcr: Double, val aecActive: Boolean,
-                     val erleDb: Double = Double.NaN, val nearEnd: Boolean? = null)
+                     val erleDb: Double = Double.NaN, val nearEnd: Boolean? = null,
+                     /** §157: تأخیر پژواک در همین ضبط قفل شده؛ پیش از آن حکم nearEnd با پنجره‌ی پهن است و پژواک خودِ ولورا را «کاربر» می‌بیند */
+                     val aligned: Boolean = true)
 
     /**
      * ۲.۲۵.۲: حالت تصمیم این قاب. لاگ ۲.۲۵.۱: NLMS روی SM-A266B همگرا نشد (ERLE ≈ ۰، حتی ‎−۵ dB)، ته‌مانده همان پژواک بود و
@@ -49,7 +51,7 @@ class BargeVad(
     enum class Mode { ENERGY, FEATURE }
 
     fun modeFor(f: Frame): Mode =
-        if (f.ref > REF_ACTIVE && f.aecActive && f.nearEnd != null && !(f.erleDb >= ERLE_OK)) Mode.FEATURE else Mode.ENERGY
+        if (f.ref > REF_ACTIVE && f.aecActive && f.nearEnd != null && f.aligned && !(f.erleDb >= ERLE_OK)) Mode.FEATURE else Mode.ENERGY
 
     /** حالت قاب آخر (برای لاگ) */
     var lastMode: Mode = Mode.ENERGY
@@ -101,8 +103,12 @@ class BargeVad(
         else -> 0.0
     }
 
-    fun threshold(ref: Double): Double {
-        val base = maxOf(minAbs, noiseK * floor(), echoK * echoEstimate(ref))
+    fun threshold(ref: Double, aligned: Boolean = true): Double {
+        val est = echoEstimate(ref)
+        // §158: before the echo delay is locked the learned coupling comes from frames in which the echo had not arrived yet (gate 52964510401 API34: coupling 0.01
+        // vs real echo raw/ref 0.066, ERLE 0) — use a conservative ceiling so own echo is never taken for the user; a clearly louder user still passes.
+        val e = if (!aligned && ref > REF_ACTIVE) maxOf(est, UNLOCKED_COUPLING * ref) else est
+        val base = maxOf(minAbs, noiseK * floor(), echoK * e)
         return if (ref < 0 && strictWhenNoRef) base * 1.4 else base
     }
 
@@ -131,7 +137,7 @@ class BargeVad(
             lastReject = ""
             return true
         }
-        if (f.residual <= threshold(f.ref)) { lastReject = "below"; return false }
+        if (f.residual <= threshold(f.ref, f.aligned)) { lastReject = "below"; return false }
         if (f.zcr < zcrMin || f.zcr > zcrMax) { lastReject = "zcr"; return false }
         if (f.aecActive && f.ref > REF_ACTIVE && f.raw > 1.0) {
             val ratio = f.residual / f.raw
@@ -174,6 +180,8 @@ class BargeVad(
         const val REF_ACTIVE = 150.0
         /** ۲.۲۵.۲: کمتر از این ERLE یعنی NLMS عملاً پژواک را کم نمی‌کند → تصمیم با ویژگی‌ها */
         const val ERLE_OK = 3.0
+        /** §158: upper bound of the own-echo raw/ref ratio assumed while the echo delay is not locked (seen 0.04–0.13) */
+        const val UNLOCKED_COUPLING = 0.2
 
         /** نرخ عبور از صفر (تعداد تغییر علامت ÷ نمونه‌ها) */
         fun zcr(buf: ShortArray, n: Int): Double {

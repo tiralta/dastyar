@@ -50,6 +50,28 @@ object ToolOutcome {
 
     fun success(result: String): Boolean = of(result).kind == Kind.SUCCESS
 
+    /** tools whose result is never «the last action»: `say` speaks, `finish` only carries the gate's own rejection note */
+    val NOT_ACTIONS = setOf("say", "finish")
+
+    /**
+     * 2.32.53 §151 (gate 52785201038 API 30 [upgrade]): the last REAL action of a task for [finish]. A `finish پذیرفته نشد…` note the
+     * gate attached to an earlier finish is the gate talking, not a failed phone action — taking it as one answered «انجام نشد.» to a
+     * plain statement that never needed an action. Newest first: this batch, then the previous step's calls. «» = no action yet.
+     */
+    fun lastAction(results: List<Pair<String, String>>, previous: List<Pair<String, String>>): String =
+        (results.lastOrNull { it.first !in NOT_ACTIONS } ?: previous.lastOrNull { it.first !in NOT_ACTIONS })?.second ?: ""
+
+    /**
+     * 2.32.54 §152 (gate 52803287879 API 35 [upgrade]): a clarifying QUESTION is not a failed task. The statement «پیام بعد از به‌روزرسانی»
+     * owed nothing; the model claimed a send, the gate held it, and the retry answered «منظورت کدوم پیامه؟» with success=false. When nothing
+     * was asked of the phone (no clause owed, no phone action) and the model's finish is a question to the user, the turn went fine.
+     */
+    fun clarifies(claimed: Boolean, message: String, phoneActions: Boolean, owesNothing: Boolean): Boolean {
+        if (claimed || phoneActions || !owesNothing) return false
+        val t = message.trim().trimEnd('.', '!', ' ', '…', '"', '»', ')')
+        return t.endsWith("؟") || t.endsWith("?")
+    }
+
     /** جمله‌ی نفیِ صادق در پیام مدل («نتونستم…»، «زنگ نزدم…») */
     private val honestNeg = Regex("(نشد|نزدم|نتونستم|نتوانستم|نکردم|نفرستادم|پیدا نکردم|نیست|نبود|نمی ?شه|نمی ?تونم)")
 

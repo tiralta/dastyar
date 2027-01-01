@@ -1603,3 +1603,94 @@ Blolabel 1 brightness 100 % vs 0 % with identical screens and with an «OK» sli
 named folder; Blolabel 3 own result; bare yes ⇒ RETRY then honest «هنوز کاری…»; Wi-Fi claim held with the measured value in the honest line;
 claim table; refused send; say lint incl. the director sentence; legacy rows E-01/E-02/F-02 unchanged; report without speech; notes; loop
 replay; critic parse/apply/prompt; watcher; statement-never-opens-an-app; source wiring).
+
+## 149. A capture with other voices goes to the STT model that writes only the main speaker — `MainSpeakerRoute` (pure, `Policy23250.kt`)
+2.32.50 vc140, BLOCKER TS-20261230-01 (API 30 §109 «STT gets the owner text» flaky, not root-caused).
+
+Evidence: 17 API 30 attempts 2026-12-25 … 12-29 (runs 51690176981 … 52585447947). §109 result: 8 PASS, 7 FAIL on STT text, 2 FAIL on
+capture-end timing (4582 / 4769 ms > 4500; separate cause, see below). The audio sent to STT (SttDump `*_stt_sent.wav`) is the same in passing
+and failing runs: 3.6–4.0 s after §140 gap removal, 20–24 % of 20 ms frames ≥ 8 dB under the owner (other talker alone) in every run. The
+transcript follows the model that answered first; `SttLatency.order` puts the lately faster quick model first, so it changed per run:
+
+| model that answered | runs | text |
+|---|---|---|
+| gemini-3.5-flash-lite | 51939940458/1, 52411893143/3, 52440232756/1, 52473437481/1, 52514579161, 52568083160 | background talker (6/6), e.g. «روزنامه صبا رو زحمت بکشید برای آخر هفته», «لوتوس آی سی ال بلوزه… آخر هفته» |
+| gemini-flash-lite-latest (hedge) | 52440232756/2 | background talker «لوتوس‌سوارز دوباره درباره برنامه‌ای» |
+| gemini-3.5-flash-lite | 51690176981 | both voices mixed «لوس آنجلس روبرهاموگو. ساعت چنده؟» (passed only because «ساعت» was in it) |
+| gemini-3.1-flash-lite | 52499722240, 52585447947 (hedge) | owner «ساعت چند است؟» (2/2) |
+
+The «main speaker only» prompt (§124) is identical for both models; only 3.1-flash-lite follows it. This is a phone bug too: people talking
+around the owner can become the command whenever 3.5-flash-lite is the faster model.
+
+Rule: when §109 cut other voices (`AudioCapture.Result.otherVoices`), `MainSpeakerRoute.order` puts a model of `FAITHFUL` first (from the
+usable chain if the two-model hedge plan left it out; plan size unchanged); an answer of another model (hedge/backup) waits up to `GRACE_MS`
+2500 ms for the faithful model or its failure, then is used; the §102 second opinion prefers a faithful model other than the first. Single-voice
+captures keep the latency order and first-answer-wins. No faithful model usable (429, outage) ⇒ nothing changes, nothing waits.
+Diag lines: `other voices (§149): main-speaker model first → …`, `other voices (§149): <model> answered first; … → its text is used`.
+smoke.py records `stt_route` and `stt_path` for owner_bg_lock1 so every gate extends the per-model table. `FAITHFUL` is data: if a gate shows
+the faithful model writing the background talker, the table above is re-measured, not the test loosened.
+
+Separate cause, still open: the capture-end bound (OWNER_BG_MAX_MS 4500) is measured from the owner's end in CLIP time; API 30 delivers the
+clip ≈ 1.4× slower (§142), so passing runs measured 3765 / 4165 ms and the two failures 4582 / 4769 ms. Next: measure against the device-time
+owner end (app owner track), without raising the bound.
+Tests: `Policy23250Test` (order table 10 rows, single-voice invariance over all model pairs, faithful path parsing, mustWait, backup, second
+opinion, source wiring).
+Not proven on a phone: latency cost on a real multi-voice turn (≤ 2.5 s extra only when a non-faithful model answers first), and whether
+3.1-flash-lite stays faithful on real room speech (only the synthetic two-voice clip is measured).
+
+## §151 — a finish-rejection note is not a failed action (2.32.53)
+Gate 52785201038 (e898aef) API 30 [upgrade]: the statement «پیام بعد از به‌روزرسانی» was answered «انجام نشد.» (success=false). Log: quick model claimed a result → contract SEND (CLAIM clause) unmet → RETRY note `finish پذیرفته نشد…` attached to the finish call → on the next finish `lastAct` was that note, `ToolOutcome.of` read its `finish پذیرفته نشد` prefix as FAILED → «انجام نشد.» with actions=0. Fix: `ToolOutcome.lastAction` skips `say` and `finish` results (only real tool results count). Test: Policy23252Test (23 Persian replies). Same gate: API 30 §109 passed this time (flake table unchanged, TS-20261230-01 still open until a green gate).
+
+## §152 — a clarifying question is not a failed turn (2.32.54)
+Gate 52803287879 (d02af06) API 35 [upgrade]: the statement «پیام بعد از به‌روزرسانی» (contract owes nothing). Log: quick model claimed a send → §148 held it (RETRY, unmet SEND from the claim, no request clause) → task step answered «پیامی برای فرستادن پیدا نکردم، منظورت کدوم پیامه؟» via finish success=false → the smoke check failed on success=false.
+Rule: `ToolOutcome.clarifies(claimed, message, phoneActions, owesNothing)` — finish success=false whose message is a question («؟»/«?»), with no phone action and no owed clause, is success=true. A question after an order, after a phone action, or a non-question failure keeps success=false.
+Tests: `Policy23253Test` (22 Persian/English question rows, 8 non-question rows, owed/acted/claimed invariants, wiring). Compiled and run locally (stub of the function): OK.
+Still open on this gate: API 30 wake-word synthetic voice FAIL «damaged inside: 6 shifted, 6 weak» (audio delivery of a slow emulator, previously passed on the same clip); API 35 first boot showed adb «device offline» before recovering (infra).
+
+## §153 — the voice check hears the owner-only part (2.32.55)
+Gate 52817513439 (500758d) API 30 owner_bg_lock1: capture end fine (owner windows to 3.5 s, §109 kept 0–5500 ms), STT input cut to 0–3800 ms (§143) and read correctly, but the speaker check scored the whole kept 5500 ms (last ≈1.8 s = other voice): score 0.30 < reject 0.33 → «IGNORE (other voice)», session ended quiet, test FAIL «Velora stayed silent». Root cause: §143 narrowed the STT input only.
+Rule: `Policy23254.voiceInput(pcm, sttPcm, otherVoices)` — when other voices were cut and a narrower owner span exists, the voice check (AgentService gate) uses it (`Result.forVoice`). Tests: `Policy23254Test` (invariants + wiring). Not compiled locally (no kotlinc this fire); CI unit job compiles.
+Also seen on this gate (passed on rerun-less same run): API 30 wake-word audio PASS this time (flaky earlier). Phone not tested.
+
+## §154 (2.32.56, vc146) STT end floor under overlap
+
+Gate 52832762723 API 30 owner_bg_lock1: the other voice overlapped the owner from t=0, so CAM++ scored later windows absent/unsure (1500:0.53O 2000:0.50O 2500:0.17A …) although the owner spoke until ≈4.4 s. §143 cut the STT input at last OWNER window + 300 ms = 2300 ms, removing «ساعت…»; STT heard only the other voice. The §143 comment «never cuts real command speech» does not hold under overlap.
+Rule: when the windows carry levels, `OwnerTrack.sttSpan` end ≥ keptTo − `STT_TAIL_FLOOR_MS` (1000 ms; the §109 kept range ends at the last window not showing the owner gone, so the owner can speak to ≥ its start + 500 ms). Marks without levels keep §143. Offline on 9 gemclips cases: floor ≤ owner end in all 9. Pinned values changed in Policy23245Test (3 expectations, reasoning inline). Tests: Policy23255Test (15-row table, 7 keep lengths, energy rule + floor).
+
+## §155 (2.32.57, vc147) our own playback tail is not «other audio»
+
+Gate 52856691375 (02b4744) API 30 speech_flat_lock1: precapture log `configs n=0, musicActive=true, own TTS ended 1563 ms / 2282 ms ago` ⇒ `otherAudible=true` ⇒ `max=12000ms` (PlaybackTalk) ⇒ the capture closed at 12 s, 6.7 s before the 17.6 s speech ended. Earlier gates (52832762723) captured 25.7 s on the same clip. A non-system app sees only its own playback configurations, so «no configuration + isMusicActive» was the rule for another app's music; but Android keeps isMusicActive true for seconds after our own TTS stops (past the §106 own-tail of 1.5 s).
+Rule: `OtherPlayback.detect(..., ownEndedAgoMs)`: the flag-only path is ignored while our own playback ended < `MUSIC_FLAG_TAIL_MS` (6000 ms) ago. Any playback configuration still counts at once. Wiring in `MediaFocus.observe`. Tests: `Policy23256Test` (11-row time table, config invariants, wiring). Compiled and run locally: OK (12 tests with PreCaptureFocusTest).
+Trade-off: another app's music that starts within 6 s after our sentence and shows no configuration is noticed at the next precapture check after the window. Not proven on a phone.
+Same gate, still open: API 30 owner_bg_lock1 (STT sent 0–3500 ms of the overlapped clip, heard «لطفاً هم‌صدا رو به هم بگون», missing «ساعت»; owner's real end ≈ 4.4 s, floor keptTo−1000 cuts it) and API 34 first audio check «emulator mic did not deliver the clip» (2nd occurrence, infra, no app-code cause).
+
+## §156 (2.32.58, vc148) a blank STT answer is not a transcript on a multi-voice capture
+
+Gate 52882230344 (9ec84a7) API 30 owner_bg_lock1: kept 0–5000 ms contained the owner («ساعت…», owner end ≈ 4.4 s, §154 floor fine) but STT returned `chars=0`: gemini-3.1-flash-lite (faithful, §149) had not answered 9 s in (slow emulator network; hedge fired at 2.3 s), gemini-3.5-flash-lite answered at ≈ 9.2 s with an EMPTY text, the §149 grace was already used up (limit − elapsed − 1.5 s ≈ 0.2 s) and the blank was taken as the transcript ⇒ no command.
+Rule: `MainSpeakerRoute.blankAnswer(raw)` (plain or structured JSON text empty). A blank answer from a non-faithful model on a multi-voice capture waits for the faithful model up to the request deadline − 1.5 s (`graceMs(.., blank=true)`), and while a faithful model is in the request the deadline is `FAITHFUL_EXTRA_MS` (4 s) longer (`deadlineMs`). Non-blank answers and single-voice captures are unchanged.
+Tests: `Policy23257Test` (8 blank forms, 22 non-blank Persian/English rows, grace/deadline tables, wiring); `Policy23250Test` wiring pin updated for the new call. Compiled and run locally with a stub: OK.
+Not proven: whether 3.1-flash-lite answers inside the extended deadline on API 30; the faithful model's own slowness (>9 s) is not fixed.
+
+## §157 (2.32.59, vc149) BargeVad FEATURE verdict needs a locked echo delay
+
+Gate 52943214582 (df6976d) API 30 and gate 52902208518 attempt 2 API 34, check «§91 own-TTS echo»: `duplex: user speech confirmed (windowed VAD) → voice stopped at 48%` from Velora's own loopback. Log: `mode=feature ERLE=0.0dB nearEnd=true aligned=false`, raw≈390 vs ref≈9800 (raw/ref 0.04 = echo coupling), `delay=0.0ms`. Two lanes, two gates, same signature ⇒ app bug, not infra.
+Root cause: with ERLE < 3 dB the mode is FEATURE, which ignores the energy threshold and the residual/raw echo guard. `NearEndDetector` is fed `aligned=delayKnown`; before the GCC delay lock it searches the whole lag range and reads the echo as near-end.
+Rule: `BargeVad.Frame.aligned` (from `delayKnown`; default true); `modeFor` gives FEATURE only when aligned. Unaligned frames use the ENERGY path (threshold + echo ratio guard), so a clearly louder user still barges in.
+Tests: `Policy23258Test` (≥20-row mode table, echo frames before lock never confirm over 80 frames, same frames after lock confirm, loud user without lock confirms, wiring). Compiled and run locally: OK (6 tests).
+Not proven on a phone: a quiet user in the first ≈130 ms–1 s of speech before the delay lock waits for the lock.
+
+## §158 (2.32.60, vc150) BargeVad energy threshold before the echo delay lock
+
+Gate 52964510401 (96f9825) API 34 «§91 own-TTS echo»: after §157 the mode was ENERGY (`aligned=false`) yet `barge-in confirmed ... rms=665 raw=669 ref=10145 coupling=0.01 ERLE=0.0dB delay=0.0ms`. Root cause: the coupling (residual/ref, p85) was learned from frames before the echo had reached the mic (earcon/first playback), so thr = max(minAbs 350, 1.6×0.01×ref) = 350 while the real echo is raw/ref 0.04–0.13 with ERLE 0 (NLMS not converged, residual≈raw so the residual/raw guard cannot tell it from a user).
+Rule: `BargeVad.threshold(ref, aligned)`: while the delay is not locked and the reference is active, the echo estimate is at least `UNLOCKED_COUPLING (0.2) × ref` ⇒ thr ≥ 0.32×ref. After the lock the learned coupling and FEATURE mode apply as before. A clearly louder user (raw/ref ≳ 0.35) still barges in before the lock.
+Tests: `Policy23259Test` (echo table ≥20 rows over ref/coupling/verdict never confirms, the two real log levels, louder user passes, threshold ceiling only when unlocked+playing, wiring). Compiled and run locally with Policy23258Test: OK (11 tests).
+Not proven on a phone: a user speaking at a level below ≈0.3×speaker-reference in the first moments before the delay lock is heard only after the lock.
+Also seen, not fixed (first occurrence): API 30 wake check «ولورا» in the same gate — the listener (VOICE_COMMUNICATION) got only `no result` finals while the clip played, then «digital silence for 10s → reopening»; passed on the previous gates. Treated as a bug if it recurs.
+
+## §159 (2.32.61, vc151) background-audio level rule measures sound, not transport dropouts
+Root cause (gate 53032333845, API 30, madahi_lock1 «silence» at 13.9 s instead of the background line): §83's level depth (p90/p10 of 20 ms frame RMS over 3 s, bound 3) was computed on raw RMS; the API 30 emulator inserts ≈14 ms of exact zeros every ≈53–61 ms (§140), scaling each frame's RMS by 0.55…1 at random. Offline on the dumped capture: raw median depth 3.39 (22/547 windows pass), RMS over non-gap samples 2.24 (522/547); loud fraction identical (0.95). Fix: `DigitalGap.activeRms` (same 3–40 ms zero runs as §140) feeds both `bg.feed` calls; clean microphones are unchanged. Test Policy23261Test. API 34 failure in the same gate = emulator boot «adb: device offline» then mic injection dead (infra, not app).
+
+## §160 (2.32.62, vc152) §109-cut captures reach the model as owner span + whole capture in ONE call
+Root cause (TS-20261230-01): when §109 cut a capture to the owner's part because other voices were in it, the narrow span could clip the tail of the owner's sentence, and a single-model transcript of that span has no independent witness (red text «…رو به هم بگو» is not a prefix of the full text); any keyword/intent rule to choose would be a sentence-fitted patch. Owner D-008 (2027-01-01) picked option 2.
+Rule: `Policy23260.twoPart(pcm, sttPcm, otherVoices)` = owner span + 600 ms non-zero separator + whole kept capture (null when no other voices, no narrower span, or > 24 s); the STT prompt (`Policy23260.rule`) says part 1 is the main speaker's part, part 2 the fuller recording, write one complete transcript once, never the background voices. Cloud STT only (not wake verify, local STT or §102 second opinion). Test: Policy23260Test (22 Persian sentences, separator, fallbacks, prompt, wiring).
+Not proven on a phone or in CI yet: gate on this commit pending.

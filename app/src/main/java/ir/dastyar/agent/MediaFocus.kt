@@ -59,7 +59,8 @@ object MediaFocus {
         val configs = raw.map { OtherPlayback.Config(it.audioAttributes.usage, it.audioAttributes.contentType) }
         val ownPlayer = LocalPlayer.isPlaying()
         val music = am.isMusicActive
-        val r = OtherPlayback.detect(configs, ownPlayer = ownPlayer, ownSpeaking = speaking, musicActive = music)
+        val r = OtherPlayback.detect(configs, ownPlayer = ownPlayer, ownSpeaking = speaking, musicActive = music,
+            ownEndedAgoMs = if (ended > 0 && now >= ended) now - ended else -1L)
             .also { if (it) lastMediaSeenAt = System.currentTimeMillis() }
         Obs(r) { phase ->
             val entries = raw.map { c -> PlaybackLog.Entry(c.audioAttributes.usage, c.audioAttributes.contentType, try { c.toString() } catch (_: Throwable) { null }) }

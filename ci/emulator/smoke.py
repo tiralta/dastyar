@@ -59,6 +59,7 @@ PHASE = ["setup"]
 # owner ends 2.1 s after the owner's last word; + scoring time on the emulator (a 3 s window took 166–226 ms in run 51096775473) + margin.
 OWNER_BG_CHECK = "§109 lock ON: owner command with another voice talking on — capture ends on the OWNER's end, STT gets the owner text"
 OWNER_BG_MAX_MS = 4500
+CLIP_LEAD_S = 0.6  # gen_clips.py: silence before the owner's first word in cmd_bg_other_owner
 try:
     OWNER_END = {k: v["owner_end_s"] for k, v in json.load(open(os.path.join(args.clips, "manifest.json"), encoding="utf-8")).items()
                  if isinstance(v, dict) and "owner_end_s" in v}
@@ -1475,6 +1476,13 @@ def audio_turn(name, clip, expect_close, timeout=40, stt_expect=None, lock=False
     man = OWNER_END.get(clip)
     if man is not None:
         out["capture_end_after_owner_ms"] = int((h[0] - (d0 / 1000 + man)) * 1000)
+        # 2.32.62: the same gap in DEVICE time (the app's own audio clock). The line above uses the host's wall clock from the clip start,
+        # which also contains the emulator's delivery lag (API 30 runs the clip ~1.4x slow: 4582/4769 ms vs 3765/4165 ms in passing runs, TS-20261230-01).
+        # device gap = audio the app captured by the capture end − (its speech onset + owner end − the clip's leading silence); onset is detected
+        # no earlier than the real start, so this can only under-read by the detector latency (≤ ~100 ms), never hide a late end.
+        _am = re.search(r"(\d+)ms audio", h[1]); _on = re.search(r"speech onset at (\d+)ms", on[1]) if on else None
+        if _am and _on:
+            out["capture_end_after_owner_dev_ms"] = int(_am.group(1)) - int(_on.group(1)) - int((man - CLIP_LEAD_S) * 1000)
     elif expect_close == "not-background":
         assert not reason.startswith("background audio"), f"{name}: continuous speech was closed as background audio (§90 regression): {h[1][:200]}"
         eos = h[0] - speech_end_dev
@@ -1610,12 +1618,24 @@ def phase_audio():
     res = {}
 
     def mic_alive():
-        pos, _ = start_listening()
-        play("cmd_clock_owner")
-        h = wait_diag(pos, r"\[turn\] capture end:", 25)
-        mic_close()
-        raw = logcat_since(pos)
-        stop_session()
+        # 2.32.58 (gate 52902208518 API 34 attempt 1, also 52856691375): the guest's virtio-snd capture delivered digital zeros on EVERY
+        # source («delivered only silence for 1s → trying next source» ×3, «no microphone source delivered audio») for the very first
+        # capture of the run although the host had streamed the clip — never reproduced on the next capture (attempt 2 passed in the
+        # same job config). That is the emulator's capture path not being up yet, not an app-side defect (the app tried all 3 sources),
+        # so ONE fresh attempt is made after re-enabling the host mic, and only for exactly that signature; the retry is logged loudly
+        # and any other failure (mic works but wrong audio, no capture start, …) is never retried.
+        for attempt in (1, 2):
+            pos, _ = start_listening()
+            play("cmd_clock_owner")
+            h = wait_diag(pos, r"\[turn\] capture end:", 25)
+            mic_close()
+            raw = logcat_since(pos)
+            stop_session()
+            if h or attempt == 2 or not all_of(diag(raw), r"no microphone source delivered audio"):
+                break
+            log("WARN first capture: the guest mic delivered digital silence on every source (emulator capture path not up) — re-enabling hostmicon and retrying ONCE:",
+                adb("emu", "avd", "hostmicon").strip()[:80])
+            time.sleep(3)
         if not h:
             hal = hal_io_errors(raw)
             if hal["read"] >= 3 and all_of(diag(raw), r"no microphone source delivered audio"):
@@ -1683,12 +1703,15 @@ def phase_audio():
         lines = open(f"{OUT}/audio/{args.api}_owner_bg_lock1.diag.txt", encoding="utf-8").read()
         r["owner_track"] = (re.findall(r"owner track windows: [^\n]*", lines) or [""])[-1][:1200]
         r["owner_part"] = (re.findall(r"owner part only \(§109\): [^\n]*", lines) or [""])[-1][:160]
+        # 2.32.50 §149: which STT model heard the multi-voice capture (evidence for the per-model table, TS-20261230-01)
+        r["stt_route"] = (re.findall(r"other voices \(§149\)[^\n]*", lines) or [""])[-1][:200]
+        r["stt_path"] = (re.findall(r"\[stt\] path=\S+", lines) or [""])[-1][:80]
         r["owner_end_in_clip_s"] = man["owner_end_s"]
         if r["capture_end"] == "silence":
             # only an energy end-of-speech can end it by «silence» before the other voice stops: on API 34 that is the HAL's inserted silence
             raise SilenceEndMismatch(f"capture ended by «silence», not by the owner's end (§109): {r['line'][:200]}")
         assert r["capture_end"].startswith("owner finished"), f"capture did not end on the owner's end (§109): «{r['capture_end']}» — {r['line'][:200]} — {r['owner_track']}"
-        late = r.get("capture_end_after_owner_ms")
+        late = r.get("capture_end_after_owner_dev_ms", r.get("capture_end_after_owner_ms"))
         assert late is not None and late <= OWNER_BG_MAX_MS, f"capture ended {late} ms after the owner's last word (> {OWNER_BG_MAX_MS}; the other voice went on to the clip end)"
         assert r["owner_part"], "no «owner part only» line: the whole capture went to STT"
         assert r["never_silent"], "Velora stayed silent after the turn (§92)"

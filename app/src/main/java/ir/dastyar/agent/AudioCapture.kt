@@ -42,9 +42,11 @@ object AudioCapture {
         @Volatile var ownAudioMs: Long = 0L
         /** 2.32.24 §113: §109 cut this capture to the owner's part — other voices were in it (the kept part can still hold them under the owner) */
         @Volatile var otherVoices: Boolean = false
-        /** 2.32.45 §143: the STT input when it is narrower than [pcm] (the owner's part only); null = [pcm]. The voice check always uses [pcm]. */
+        /** 2.32.45 §143: the STT input when it is narrower than [pcm] (the owner's part only); null = [pcm]. The voice check uses [forVoice] (§153). */
         @Volatile var sttPcm: ByteArray? = null
         val forStt: ByteArray get() = sttPcm ?: pcm
+        /** 2.32.55 §153: the voice check hears the same owner-only part as the STT (Policy23254.voiceInput). */
+        val forVoice: ByteArray get() = Policy23254.voiceInput(pcm, sttPcm, otherVoices)
         /** ۲.۳۲.۲: سکوت پایانی که ضبط برای تشخیص پایان حرف منتظر ماند (StageTiming) */
         @Volatile var endSilenceMs: Long = 0L
         /** ۲.۳۲.۸: پخش اپ دیگری (بی مرجع) در همین ضبط شنیدنی بود */
@@ -335,7 +337,7 @@ object AudioCapture {
                     // مکث‌های کوتاه وسط جمله قطع نمی‌کند؛ پایان تطبیقی (EndOfSpeech)
                     if (track != null) {
                         // §109: سطح «شاید پس‌زمینه» (§83) فقط ورودی تصمیم پنجره‌ها است؛ سنجش کل پنجره‌ی ۳ ثانیه‌ای (§90/§101) کنار می‌رود
-                        val levelBg = pausedThr == 0.0 && bg.feed(rms, gate.noise)
+                        val levelBg = pausedThr == 0.0 && bg.feed(DigitalGap.activeRms(buf, n), gate.noise)
                         val audioMs = out.size() / 32L
                         if (OwnerTrack.due(audioMs, trackAskedEnd, trackBusy.get())) {
                             trackAskedEnd = audioMs
@@ -372,7 +374,7 @@ object AudioCapture {
                             }
                         }
                     }
-                    val bgLevel = track == null && pausedThr == 0.0 && !ownPlayingAtStart && !bgCleared && bg.feed(rms, gate.noise)
+                    val bgLevel = track == null && pausedThr == 0.0 && !ownPlayingAtStart && !bgCleared && bg.feed(DigitalGap.activeRms(buf, n), gate.noise) // §159: level without transport dropouts
                     if (bgLevel && !bgProbing && elapsed >= bgNextAt) {
                         bgLevelWhy = bg.why()
                         val probe = backgroundProbe
@@ -447,7 +449,7 @@ object AudioCapture {
             if (a == k.first && z == k.second) null else {
                 val from = (a * 32).toInt().coerceIn(0, pcmAll.size) and 1.inv()
                 val to = (z * 32).toInt().coerceIn(from, pcmAll.size) and 1.inv()
-                pcmAll.copyOfRange(from, to).also { AudioDiag.log("turn", "STT input = owner's audio only (§143): kept ${k.first}–${k.second}ms → STT $a–${z}ms (voice check keeps ${k.first}–${k.second}ms)") }
+                pcmAll.copyOfRange(from, to).also { AudioDiag.log("turn", "STT input = owner's audio only (§143): kept ${k.first}–${k.second}ms → STT $a–${z}ms (voice check hears the same part, §153)") }
             }
         }
         // 2.32.43 (owner 2026-12-24, §109 on API 30): emulator CI only (SttDump gate: emulator kernel AND debug.velora.sttdump=1) — what this
@@ -702,7 +704,8 @@ object AudioCapture {
                     if (stats.feed(rms, ref, thrNow)) AudioDiag.log(tag, "stats ${stats.window(vad.coupling(), vad.floor(), erleNow)} raw=${raw.toInt()} echoRatio=${"%.2f".format(vad.echoRatio())}")
                     // ۲.۲۵.۲: ERLE و حکم ویژگی‌های طیفی/زیروبم در هر قاب (BargeVad با ERLE کم به حالت FEATURE می‌رود)
                     val near = if (ttsAec.used) ttsAec.nearEndNow() else if (ownAec.used) ownAec.nearEndNow() else null
-                    val f = BargeVad.Frame(rms, raw, ref, BargeVad.zcr(buf, n), ttsAec.used || ownAec.used, erleNow ?: Double.NaN, near)
+                    val f = BargeVad.Frame(rms, raw, ref, BargeVad.zcr(buf, n), ttsAec.used || ownAec.used, erleNow ?: Double.NaN, near,
+                        aligned = if (ttsAec.used) ttsAec.delayKnown else if (ownAec.used) ownAec.delayKnown else true)
                     // ۲.۳۲.۶ (A): صدای خود ولورا که در مرجع نیست (امضای «پایان کار») یا ۸۰۰ میلی‌ثانیه‌ی اول حرفش بی مرجع زنده: شروع حرف پذیرفته نمی‌شود
                     val held = selfHold(ref)
                     if (held && !heldLogged) { heldLogged = true; AudioDiag.log(tag, "onset hold: Velora's own sound (earcon ${Sounds.ownSoundUntil.let { u -> if (u <= 0L) "none" else "until +${u - System.currentTimeMillis()}ms" }}, ref=${ref.toInt()}, speaking ${try { System.currentTimeMillis() - DastyarApp.app.speaker.speakStartedAt } catch (_: Throwable) { -1 }}ms) → no barge-in yet") }

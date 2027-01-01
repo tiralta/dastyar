@@ -45,7 +45,7 @@ class ReportUploadTest {
         assertEquals(ReportUpload.Outcome.DONE, up.writeNew(path, "# crash\nسلام?\n", "report crash abcdefabcdef"))
         val r = reqs.single()
         assertEquals("PUT", r.method)
-        assertEquals("/repos/veloratrade/hamzad-reports/contents/$path", r.path)
+        assertEquals("/repos/tiralta/hamzad-reports/contents/$path", r.path)
         assertEquals("Bearer tok_test_0123456789abcdef", r.auth)
         assertEquals("# crash\nسلام?\n", decoded(r.body))
         assertTrue(r.body.contains("\"message\":\"report crash abcdefabcdef\""))

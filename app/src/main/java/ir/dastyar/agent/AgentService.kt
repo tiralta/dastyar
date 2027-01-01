@@ -706,9 +706,9 @@ class AgentService : AccessibilityService() {
                         AudioDiag.log("owner-lock", "first command after a bare-name wake: voice check on the command only (${heard.pcm.size / 32}ms; name ${n.size / 32}ms not joined, scored on its own${if (!nameClean) " — name not clean, not used" else ""})")
                         if (nameClean && security.lockOn()) wakeNameCheck = security.check(this, n, true, ClipAudit.CLEAN)
                         null
-                    } ?: heard.pcm
+                    } ?: heard.forVoice
                     // ۲.۳۲.۲: بخش آلوده‌ی صدا (حرف وسط صدای ولورا، آهنگِ پیش‌صدای بیدارباش، پخش‌کننده‌ی ولورا پیش از مکث) سنجیده نمی‌شود
-                    val clip = if (wakeTurn) wakeClip else if (gatePcm !== heard.pcm) ClipAudit.CLEAN else cmdClip
+                    val clip = if (wakeTurn) wakeClip else if (gatePcm !== heard.forVoice) ClipAudit.CLEAN else cmdClip
                     val secCheck = if (queuedText == null && !nameOnlyTurn) security.check(this, gatePcm, wakeTurn, clip) else null
                     var secResult: VoiceSecurityHub.TurnCheck? = null
                     var secDone = false
@@ -857,8 +857,10 @@ class AgentService : AccessibilityService() {
                                 "wake turn: verifyWake=$verifyWake vosk=«$firstVosk» wake=«${prefs.wakePhrase}» pcm=${rawW.size / 32}ms\n" +
                                 "the same WAV goes to the §102 second opinion and the script re-ask of this turn\n") } catch (_: Throwable) {}
                         }
+                        val twoPartPcm = if (verifyWake) null else Policy23260.twoPart(heard.pcm, heard.sttPcm, heard.otherVoices)
+                        if (twoPartPcm != null) AudioDiag.log("stt", "other voices cut (§160): owner span ${heard.forStt.size / 32}ms + whole capture ${heard.pcm.size / 32}ms in ONE model call")
                         val cloud = async { try { Result.success(if (verifyWake) gemini.transcribe(AudioCapture.wavForStt(heard.forStt), wake)
-                            else sttInContext(heard.forStt, wake, replyQ ?: if (runner.hasPendingQuestion || sttConfirmPending != null) lastReplyText else null, contaminated = cmdClip.whole || cmdClip.partial, otherVoices = heard.otherVoices)) } catch (e: CancellationException) { throw e } catch (e: Exception) { Result.failure(e) } }
+                            else sttInContext(twoPartPcm ?: heard.forStt, wake, replyQ ?: if (runner.hasPendingQuestion || sttConfirmPending != null) lastReplyText else null, contaminated = cmdClip.whole || cmdClip.partial, otherVoices = heard.otherVoices, twoPart = twoPartPcm != null)) } catch (e: CancellationException) { throw e } catch (e: Exception) { Result.failure(e) } }
                         val local = if (!verifyWake && OnDeviceStt.ready) async { OnDeviceStt.transcribe(this@AgentService, heard.forStt, 8000) } else null
                         // ۲.۳۲.۱۹ §100 (CloudWins، جای «لغو ابری» §95): رونویسی ابری هرگز برای متن زنده یا روی گوشی لغو نمی‌شود؛ ابری موفق ⇒ متن ابری
                         // (اگر با متن زنده فرق داشت هم ابری). فقط اگر ابری شکست خورد، متن نهایی، امن و نه کوتاه جایگزین می‌شود. درستی پیش از سرعت.
@@ -2491,7 +2493,7 @@ class AgentService : AccessibilityService() {
         return v
     }
 
-    private suspend fun sttInContext(pcm: ByteArray, wake: String?, pendingQuestion: String?, contaminated: Boolean = false, otherVoices: Boolean = false): String {
+    private suspend fun sttInContext(pcm: ByteArray, wake: String?, pendingQuestion: String?, contaminated: Boolean = false, otherVoices: Boolean = false, twoPart: Boolean = false): String {
         val turns0 = try { DastyarApp.app.chat.messages.takeLast(SttContext.MAX_TURNS).map { SttContext.Turn(if (it.role == "user") "user" else "assistant", it.text) } } catch (_: Throwable) { emptyList() }
         // واژه‌نامه (مخاطب‌ها، اپ‌ها) با پرس‌وجوی ContentResolver/PackageManager: بیرون از رشته‌ی اصلی
         val vocab0 = kotlinx.coroutines.withContext(Dispatchers.IO) { sttVocabulary() }
@@ -2500,7 +2502,7 @@ class AgentService : AccessibilityService() {
         val (turns, vocab) = ActionSafety.contextFor(contaminated, turns0, vocab0, songs, otherVoices)
         if (!contaminated && otherVoices && turns0.isNotEmpty()) AudioDiag.log("stt", "other voices in the clip (§109 cut) → context without previous turns (§113, turns ${turns0.size}→0)")
         if (contaminated) AudioDiag.log("stt", "contaminated clip → context without recent songs/turns (vocab ${vocab0.size}→${vocab.size}, turns ${turns0.size}→0)")
-        val req = SttContext.Request(turns, if (contaminated) null else pendingQuestion, vocab, wake, otherVoices = otherVoices)
+        val req = SttContext.Request(turns, if (contaminated) null else pendingQuestion, vocab, wake, otherVoices = otherVoices, twoPart = twoPart)
         if (otherVoices) AudioDiag.log("stt", "other voices in the clip (§109 cut) → STT prompt: main speaker only (§124)")
         lastVocab = req.vocabulary
         val r = (gemini as ContextTranscriber).transcribeInContext(AudioCapture.wavForStt(pcm), req)
