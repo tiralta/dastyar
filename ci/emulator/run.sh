@@ -2,11 +2,11 @@
 # Runs inside reactivecircus/android-emulator-runner (emulator booted, adb ready). See ci/emulator/smoke.py.
 set -u
 API="$1"
-APK=$(ls apk/Velora-*.apk | grep -v -- '-emu-' | head -1)
+APK=$(ls apk/Tiralta-*.apk | grep -v -- '-emu-' | head -1)
 # 2.32.18: same APK + lib/x86_64 (build.yml «Emulator-only APK»), used only for the native-library checks (wake word, voice enrolment, lock ON)
-NATIVE=$(ls apk/Velora-*-emu-x86_64.apk 2>/dev/null | head -1)
+NATIVE=$(ls apk/Tiralta-*-emu-x86_64.apk 2>/dev/null | head -1)
 OLD=$(ls apk/prev/*.apk 2>/dev/null | head -1)
-VER=$(basename "$APK" .apk); VER=${VER#Velora-}
+VER=$(basename "$APK" .apk); VER=${VER#Tiralta-}
 OUT="emu-out/api$API"
 mkdir -p "$OUT"
 adb shell getprop ro.product.cpu.abilist | tee "$OUT/abi.txt"

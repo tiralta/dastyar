@@ -84,18 +84,18 @@ jobs:
           echo "VER=$VER" >> $GITHUB_ENV
           echo "ver=$VER" >> $GITHUB_OUTPUT
           ci/gradle_retry.sh assembleRelease --no-daemon
-          mv app/build/outputs/apk/release/app-release.apk Velora-$VER.apk
+          mv app/build/outputs/apk/release/app-release.apk Tiralta-$VER.apk
 
       - name: Signer check (apksigner)
         run: |
           set -o pipefail
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --verbose --print-certs "Velora-$VER.apk" | tee apksigner.txt
-          "$BT/aapt2" dump badging "Velora-$VER.apk" | head -1 | tee -a apksigner.txt
+          "$BT/apksigner" verify --verbose --print-certs "Tiralta-$VER.apk" | tee apksigner.txt
+          "$BT/aapt2" dump badging "Tiralta-$VER.apk" | head -1 | tee -a apksigner.txt
 
       # ۲.۳۲.۱۸: APK دوم فقط برای شبیه‌ساز x86_64 — همان کد، همان کلید، فقط lib/x86_64 اضافه (apk_same.py ثابت می‌کند). Vosk و sherpa-onnx
       # بازو زیر مترجم ARM→x86 کرش می‌کنند (SIGILL vosk-load / SIGSEGV sherpa)، پس اسم بیدارباش و ثبت صدا بی این APK آزمودنی نیستند.
-      # هرگز تحویل نمی‌شود (کار release فقط Velora-<ver>.apk را برمی‌دارد).
+      # هرگز تحویل نمی‌شود (کار release فقط Tiralta-<ver>.apk را برمی‌دارد).
       - name: Emulator-only APK (delivered APK + lib/x86_64, never delivered)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -109,22 +109,22 @@ jobs:
           mkdir -p "$RUNNER_TEMP/jni/x86_64"
           unzip -p "$RUNNER_TEMP/sherpa.aar" jni/x86_64/libsherpa-onnx-jni.so > "$RUNNER_TEMP/jni/x86_64/libsherpa-onnx-jni.so"
           VELORA_EXTRA_ABIS=x86_64 VELORA_EXTRA_JNI="$RUNNER_TEMP/jni" ci/gradle_retry.sh assembleRelease --no-daemon
-          mv app/build/outputs/apk/release/app-release.apk "Velora-$VER-emu-x86_64.apk"
-          python3 ci/emulator/apk_same.py "Velora-$VER.apk" "Velora-$VER-emu-x86_64.apk" | tee emu-apk-diff.txt
+          mv app/build/outputs/apk/release/app-release.apk "Tiralta-$VER-emu-x86_64.apk"
+          python3 ci/emulator/apk_same.py "Tiralta-$VER.apk" "Tiralta-$VER-emu-x86_64.apk" | tee emu-apk-diff.txt
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          a=$("$BT/apksigner" verify --print-certs "Velora-$VER.apk" | grep -m1 'SHA-256'); b=$("$BT/apksigner" verify --print-certs "Velora-$VER-emu-x86_64.apk" | grep -m1 'SHA-256')
+          a=$("$BT/apksigner" verify --print-certs "Tiralta-$VER.apk" | grep -m1 'SHA-256'); b=$("$BT/apksigner" verify --print-certs "Tiralta-$VER-emu-x86_64.apk" | grep -m1 'SHA-256')
           [ "${a##*: }" = "${b##*: }" ] || { echo "::error::emulator APK has a different signer"; exit 1; }
           echo "emulator APK signer: ${b##*: }" | tee -a emu-apk-diff.txt
 
       # ۲.۳۲.۱۸ (قانون صاحب پروژه): APK آزموده‌نشده هرگز تحویل نمی‌شود. این artifact فقط ورودی کار «Emulator smoke» است (۱ روز، بعد از
-      # تحویل پاک می‌شود)؛ APK قابل‌تحویل «Velora-<ver>-apk» را فقط کار release بعد از سبز شدن همه‌ی شبیه‌سازها می‌سازد.
+      # تحویل پاک می‌شود)؛ APK قابل‌تحویل «Tiralta-<ver>-apk» را فقط کار release بعد از سبز شدن همه‌ی شبیه‌سازها می‌سازد.
       - name: Upload untested APK (emulator input only — never hand this to the owner)
         uses: actions/upload-artifact@v6
         with:
           name: untested-apk
           path: |
-            Velora-${{ env.VER }}.apk
-            Velora-${{ env.VER }}-emu-x86_64.apk
+            Tiralta-${{ env.VER }}.apk
+            Tiralta-${{ env.VER }}-emu-x86_64.apk
             apksigner.txt
             emu-apk-diff.txt
           retention-days: 1
@@ -229,7 +229,7 @@ jobs:
           mkdir -p apk/prev
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p '*.apk' -D apk/prev
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          NEW=$(ls apk/Velora-*.apk | grep -v -- '-emu-' ); OLD=$(ls apk/prev/*.apk)
+          NEW=$(ls apk/Tiralta-*.apk | grep -v -- '-emu-' ); OLD=$(ls apk/prev/*.apk)
           a=$("$BT/apksigner" verify --print-certs "$NEW" | grep -m1 'SHA-256'); b=$("$BT/apksigner" verify --print-certs "$OLD" | grep -m1 'SHA-256')
           echo "new: $a"; echo "old: $b"
           [ "${a##*: }" = "6d59360321e62ec3795f7a647f38983d214ab694bbcff3d1ee1729f8b75d2cb4" ] || { echo "::error::new APK is not signed with the Dastyar key"; exit 1; }
@@ -311,9 +311,9 @@ jobs:
       - name: Upload APK artifact (tested)
         uses: actions/upload-artifact@v6
         with:
-          name: Velora-${{ needs.build.outputs.ver }}-apk
+          name: Tiralta-${{ needs.build.outputs.ver }}-apk
           path: |
-            Velora-${{ needs.build.outputs.ver }}.apk
+            Tiralta-${{ needs.build.outputs.ver }}.apk
             apksigner.txt
             emulator-passed.txt
           retention-days: 14
@@ -333,7 +333,7 @@ jobs:
         with:
           tag_name: v${{ needs.build.outputs.ver }}
           name: ولورا ${{ needs.build.outputs.ver }}
-          files: Velora-${{ needs.build.outputs.ver }}.apk
+          files: Tiralta-${{ needs.build.outputs.ver }}.apk
           make_latest: true
 
       - name: Remove the untested-apk artifact
@@ -379,7 +379,7 @@ jobs:
       - name: Upload screen renders
         uses: actions/upload-artifact@v6
         with:
-          name: Velora-screens
+          name: Tiralta-screens
           path: |
             out/main_screen.png
             out/chat_screen.png

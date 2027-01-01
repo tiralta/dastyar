@@ -2,7 +2,7 @@
 """
 2.32.18: proves that the emulator-only APK is the delivered APK plus lib/x86_64 and nothing else.
 
-    python3 ci/emulator/apk_same.py Velora-<ver>.apk Velora-<ver>-emu-x86_64.apk
+    python3 ci/emulator/apk_same.py Tiralta-<ver>.apk Tiralta-<ver>-emu-x86_64.apk
 
 Every zip entry of the delivered APK (dex, resources, assets, arm64/armv7 libraries, manifest) must exist in the emulator APK
 with the same CRC-32 and size; the only extra entries allowed are lib/x86_64/*. Signature files (META-INF/*) differ by
