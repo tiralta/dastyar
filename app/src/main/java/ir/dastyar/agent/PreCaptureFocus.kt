@@ -3,9 +3,9 @@ package ir.dastyar.agent
 /**
  * ۲.۲۴: پخش اپ‌های دیگر پیش از باز کردن میکروفون (منطق خالص، با تست).
  *
- * در ۲.۲۳ «otherAudible=false» بود در حالی که موزیک اپ دیگری بلند پخش می‌شد: بررسی وقتی صدای خود ولورا (بوق/«بفرمایید») تازه
+ * در ۲.۲۳ «otherAudible=false» بود در حالی که موزیک اپ دیگری بلند پخش می‌شد: بررسی وقتی صدای خود تیرالتا (بوق/«بفرمایید») تازه
  * تمام شده بود یا هنوز پخش می‌شد کلاً «نه» برمی‌گرداند. حالا پیکربندی‌های پخش فعال (getActivePlaybackConfigurations) شمرده
- * می‌شوند و سهم خود ولورا (یک AudioTrack موزیک برای پخش‌کننده‌ی داخلی، یک AudioTrack گفتار برای TTS) از آن کم می‌شود.
+ * می‌شوند و سهم خود تیرالتا (یک AudioTrack موزیک برای پخش‌کننده‌ی داخلی، یک AudioTrack گفتار برای TTS) از آن کم می‌شود.
  */
 object OtherPlayback {
     /** usage/contentType مطابق android.media.AudioAttributes */
@@ -19,11 +19,11 @@ object OtherPlayback {
 
     private fun audibleUsage(u: Int) = u == USAGE_MEDIA || u == USAGE_GAME || u == USAGE_UNKNOWN
 
-    /** ۲.۲۵.۳: AudioTrack صدای خود ولورا تا چند صد میلی‌ثانیه بعد از پایان جمله هنوز در پخش‌های فعال اندروید هست */
+    /** ۲.۲۵.۳: AudioTrack صدای خود تیرالتا تا چند صد میلی‌ثانیه بعد از پایان جمله هنوز در پخش‌های فعال اندروید هست */
     const val OWN_TAIL_MS = 1500L
 
     /**
-     * صدای خود ولورا «همین حالا» (یا تا [OWN_TAIL_MS] پیش) پخش می‌شد؟ لاگ ۲.۲۵.۲ (۱۵:۰۲:۰۳): ۳۴ میلی‌ثانیه بعد از پایان جمله،
+     * صدای خود تیرالتا «همین حالا» (یا تا [OWN_TAIL_MS] پیش) پخش می‌شد؟ لاگ ۲.۲۵.۲ (۱۵:۰۲:۰۳): ۳۴ میلی‌ثانیه بعد از پایان جمله،
      * پیکربندیِ (USAGE_MEDIA، SPEECH) همان جمله «پخش اپ دیگر» حساب شد → ضبط با VOICE_COMMUNICATION که روی این گوشی
      * تقریباً صفر داد (noise=5 peak=20) → ۲۰ ثانیه «no speech».
      */
@@ -31,9 +31,9 @@ object OtherPlayback {
         isSpeaking || (endedAt > 0 && now >= endedAt && now - endedAt < OWN_TAIL_MS)
 
     /**
-     * @param configs پخش‌های فعال (همه‌ی اپ‌ها، شامل خود ولورا)
-     * @param ownPlayer پخش‌کننده‌ی داخلی ولورا همین حالا صدا می‌دهد
-     * @param ownSpeaking صدای ولورا (TTS/بوق) همین حالا پخش می‌شود
+     * @param configs پخش‌های فعال (همه‌ی اپ‌ها، شامل خود تیرالتا)
+     * @param ownPlayer پخش‌کننده‌ی داخلی تیرالتا همین حالا صدا می‌دهد
+     * @param ownSpeaking صدای تیرالتا (TTS/بوق) همین حالا پخش می‌شود
      * @param musicActive AudioManager.isMusicActive (برای گوشی‌هایی که پیکربندی‌ها را نمی‌دهند)
      */
     fun detect(configs: List<Config>, ownPlayer: Boolean, ownSpeaking: Boolean, musicActive: Boolean, ownEndedAgoMs: Long = -1L): Boolean {
@@ -42,7 +42,7 @@ object OtherPlayback {
         if (ownPlayer) music = (music - 1).coerceAtLeast(0)
         if (ownSpeaking) speech = (speech - 1).coerceAtLeast(0)
         if (music + speech > 0) return true
-        // بدون پیکربندی: isMusicActive فقط وقتی خود ولورا هیچ صدایی ندارد معتبر است
+        // بدون پیکربندی: isMusicActive فقط وقتی خود تیرالتا هیچ صدایی ندارد معتبر است
         return configs.isEmpty() && musicActive && !ownPlayer && !ownSpeaking && !musicFlagIsOwnTail(ownEndedAgoMs)
     }
 
@@ -58,9 +58,9 @@ object OtherPlayback {
 }
 
 /**
- * ۲.۲۸.۱: پخش برای بیدارباش (منطق خالص). صدای خود ولورا (TTS/Live، گفتار) «پخش اپ دیگر» نیست: وقتی ولورا حرف می‌زند (یا تا
- * [OtherPlayback.OWN_TAIL_MS] بعدش) همه‌ی پیکربندی‌های گفتاری مال ولوراست و فقط موزیک/بازیِ اپ دیگر حساب می‌شود؛ isMusicActive هم
- * در آن لحظه معتبر نیست (خود ولورا روشنش می‌کند).
+ * ۲.۲۸.۱: پخش برای بیدارباش (منطق خالص). صدای خود تیرالتا (TTS/Live، گفتار) «پخش اپ دیگر» نیست: وقتی تیرالتا حرف می‌زند (یا تا
+ * [OtherPlayback.OWN_TAIL_MS] بعدش) همه‌ی پیکربندی‌های گفتاری مال تیرالتاست و فقط موزیک/بازیِ اپ دیگر حساب می‌شود؛ isMusicActive هم
+ * در آن لحظه معتبر نیست (خود تیرالتا روشنش می‌کند).
  */
 object WakePlayback {
     fun active(configs: List<OtherPlayback.Config>, ownSpeaking: Boolean, musicActive: Boolean): Boolean {

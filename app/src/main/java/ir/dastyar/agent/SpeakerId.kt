@@ -307,7 +307,7 @@ class VoiceSecurityHub(private val ctx: Context) {
     class TurnCheck(val ev: VoiceTrust.Evidence, val print: ReplayGuard.Print?, val vector: FloatArray?, val guestScore: Double = Double.NaN,
                     /** ۲.۳۲.۲: امتیاز روی صدای آلوده یا بی بخش تمیزِ کافی ([ClipAudit]) — هرگز «صدای دیگر» */
                     val contaminated: Boolean = false, val clipWhy: String = "",
-                    /** ۲.۳۲.۸: آلودگی فقط آهنگ خود ولورا و امتیاز از کل صدا ([OwnerGate.Input.ownPlaybackOnly]) */
+                    /** ۲.۳۲.۸: آلودگی فقط آهنگ خود تیرالتا و امتیاز از کل صدا ([OwnerGate.Input.ownPlaybackOnly]) */
                     val ownPlaybackOnly: Boolean = false,
                     /** ۲.۳۲.۸: دو نیمه‌ی صدای بلندِ «رد» هم‌صدا نبودند ([OwnerGate.Input.mixedSpeakers]) */
                     val mixed: Boolean = false,
@@ -498,7 +498,7 @@ class VoiceSecurityHub(private val ctx: Context) {
 
     /**
      * ۲.۳۲.۹ §11: جواب «آره/نه» — تنها جای تصمیم [ConfirmGate.decide]. [sessionVerified]: کار با نوبتِ VERIFIED صاحب گوشی شروع شد؛
-     * [contaminated]: صدای خود ولورا (سؤال/آهنگ) در همین ضبط بود.
+     * [contaminated]: صدای خود تیرالتا (سؤال/آهنگ) در همین ضبط بود.
      */
     fun confirmDecision(pcm: ByteArray, ownerOnly: Boolean, sessionVerified: Boolean, contaminated: Boolean): Pair<ConfirmGate.D, String> {
         if (!lockOn()) return ConfirmGate.D.ACCEPT to "lock off"
@@ -513,7 +513,7 @@ class VoiceSecurityHub(private val ctx: Context) {
     }
 
     /**
-     * ۲.۳۲.۱۱ §21: جواب بله/نه به هر سؤال ولورا که در نوبت عادی رسید — همان [ConfirmGate.decide]، با سنجش همان نوبت (بی سنجش دوباره).
+     * ۲.۳۲.۱۱ §21: جواب بله/نه به هر سؤال تیرالتا که در نوبت عادی رسید — همان [ConfirmGate.decide]، با سنجش همان نوبت (بی سنجش دوباره).
      */
     fun confirmFromTurn(c: TurnCheck?, sessionVerified: Boolean, lowRisk: Boolean): Pair<ConfirmGate.D, String> {
         if (!lockOn()) return ConfirmGate.D.ACCEPT to "lock off"
@@ -609,7 +609,7 @@ class VoiceSecurityHub(private val ctx: Context) {
 
     private fun compute(pcm: ByteArray, deviceSpeech: Boolean, clip: ClipAudit.Clip = ClipAudit.CLEAN): TurnCheck {
         val s = ReplayGuard.pcm16(pcm)
-        // ۲.۳۲.۲: بردار صدا فقط از بخش تمیز (بعد از توقف پخش؛ هیچ‌چیز از حرفِ وسط صدای خود ولورا)
+        // ۲.۳۲.۲: بردار صدا فقط از بخش تمیز (بعد از توقف پخش؛ هیچ‌چیز از حرفِ وسط صدای خود تیرالتا)
         val clean = if (clip.whole) ShortArray(0) else if (clip.cleanFromBytes > 0) s.copyOfRange((clip.cleanFromBytes / 2).coerceAtMost(s.size), s.size) else s
         var replay = if (deviceSpeech) VoiceTrust.Replay.DEVICE_SPEECH else VoiceTrust.Replay.NONE
         var replayScore = Double.NaN
@@ -641,7 +641,7 @@ class VoiceSecurityHub(private val ctx: Context) {
         var mixed = false
         if (speakerOn() && verdict != SpeakerVerify.Verdict.UNAVAILABLE) {
             val p = SpeakerVerify.decode(prefs.voiceprint)
-            // ۲.۳۲.۸: آلوده فقط به آهنگ خود ولورا (مرجع پخش زنده): کل صدا سنجیده می‌شود؛ فقط «پذیرش» از آن قبول است (OwnerGate)
+            // ۲.۳۲.۸: آلوده فقط به آهنگ خود تیرالتا (مرجع پخش زنده): کل صدا سنجیده می‌شود؛ فقط «پذیرش» از آن قبول است (OwnerGate)
             if (dirty0 && clip.ownPlaybackOnly && s.size >= 1600) {
                 val e = SpeakerEmbedder.embedFor(ctx, s, p.engine)
                 if (e.available && e.vector != null) {
@@ -826,7 +826,7 @@ class VoiceSecurityHub(private val ctx: Context) {
     /** ۲.۳۲.۹: یک بار true وقتی ProfileHealth ثبت دوباره را پیشنهاد کرد */
     fun takeReenrollSuggestion(): Boolean { val r = reenrollSuggested; reenrollSuggested = false; return r }
 
-    /** ۲.۳۲.۴: صدای نوبت پذیرفته‌شده تمیز بود (نه روی آهنگ/وسط حرف ولورا) — برای یادگیری سبک/حافظه (StyleMirror.mayLearn) */
+    /** ۲.۳۲.۴: صدای نوبت پذیرفته‌شده تمیز بود (نه روی آهنگ/وسط حرف تیرالتا) — برای یادگیری سبک/حافظه (StyleMirror.mayLearn) */
     @Volatile var lastClean = true
         private set
 

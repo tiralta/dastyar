@@ -29,8 +29,8 @@ class WakeGreet2321Test {
 
     @Test fun defaultNameStaysStrict() {
         // «ولورا» عمداً سخت‌گیر می‌ماند
-        listOf("لورا", "فلورا", "Valora", "velorah", "ولوراها").forEach { assertFalse(it, WakeMatcher.verifyTranscript(it, WakeMatcher.DEFAULT_PHRASE)) }
-        assertTrue(WakeMatcher.verifyTranscript("ولورا آهنگ بذار", WakeMatcher.DEFAULT_PHRASE))
+        listOf("لورا", "فلورا", "Valora", "velorah", "ولوراها").forEach { assertFalse(it, WakeMatcher.verifyTranscript(it, WakeMatcher.LEGACY_PHRASE)) }
+        assertTrue(WakeMatcher.verifyTranscript("ولورا آهنگ بذار", WakeMatcher.LEGACY_PHRASE))
     }
 
     @Test fun latinAndNameKeys() {
@@ -51,7 +51,7 @@ class WakeGreet2321Test {
         assertEquals("", VoiceText.stripWake("ساره", sara))
         assertEquals("آهنگ بذار", VoiceText.stripWake("آهنگ بذار", sara))
         // پیش‌فرض: «لورا» برداشته نمی‌شود
-        assertEquals("لورا آهنگ بذار", VoiceText.stripWake("لورا آهنگ بذار", WakeMatcher.DEFAULT_PHRASE))
+        assertEquals("لورا آهنگ بذار", VoiceText.stripWake("لورا آهنگ بذار", WakeMatcher.LEGACY_PHRASE))
     }
 
     @Test fun strongHitIsNameInTopFinalGuess() {

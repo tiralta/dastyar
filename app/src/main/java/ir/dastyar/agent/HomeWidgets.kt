@@ -99,7 +99,7 @@ object HomeWidgets {
     // ───── آهنگ در حال پخش
     data class NowPlaying(val title: String, val playing: Boolean, val own: Boolean)
 
-    /** پخش‌کننده‌ی خود ولورا اسم آهنگ را دارد؛ اپ دیگر فقط «در حال پخش». */
+    /** پخش‌کننده‌ی خود تیرالتا اسم آهنگ را دارد؛ اپ دیگر فقط «در حال پخش». */
     fun nowPlaying(ownActive: Boolean, ownTitle: String, ownPlaying: Boolean, otherMusicActive: Boolean): NowPlaying? = when {
         ownActive -> NowPlaying(ownTitle.ifBlank { "آهنگ گوشی" }, ownPlaying, own = true)
         otherMusicActive -> NowPlaying("در حال پخش در برنامه‌ی دیگر", true, own = false)

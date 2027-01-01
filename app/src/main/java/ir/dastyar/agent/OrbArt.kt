@@ -15,7 +15,7 @@ object OrbArt {
      * می‌خواند و تصویرها را با آن برش می‌دهد؛ OrbPicker با آن همه‌ی گوی‌ها را یک اندازه نشان می‌دهد.
      */
     const val CIRCLE_FRAC = 0.76f
-    /** نشان ولورا (طرح برداری، نه عکس گوی): دایره‌اش تقریباً تمام قاب است */
+    /** نشان تیرالتا (طرح برداری، نه عکس گوی): دایره‌اش تقریباً تمام قاب است */
     const val EMBLEM_CIRCLE_FRAC = 0.96f
 
     fun res(id: String): Int = when (OrbCatalog.normalize(id)) {
@@ -97,7 +97,7 @@ object OrbArt {
     }
 
     /**
-     * ۲.۲۹.۳: نشان ولورا به‌عنوان گوی (گوی شناور و پیش‌نمایش تنظیمات): همان برش شفاف vl_emblem_brand با رنگ اصلی
+     * ۲.۲۹.۳: نشان تیرالتا به‌عنوان گوی (گوی شناور و پیش‌نمایش تنظیمات): همان برش شفاف vl_emblem_brand با رنگ اصلی
      * (VeloraLook.art، همان recolor)، وسط یک مربع؛ بی unscreen و بی ColorMatrix (تصویر از قبل شفاف است و unscreen کم‌رنگش می‌کرد).
      */
     private fun emblem(ctx: Context, s: Int): Bitmap? = try {

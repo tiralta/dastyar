@@ -9,11 +9,11 @@ import android.os.Vibrator
 import android.os.VibratorManager
 
 /**
- * صداهای مخصوص ولورا (بیدار شدن و پایان گفت‌وگو).
+ * صداهای مخصوص تیرالتا (بیدار شدن و پایان گفت‌وگو).
  * ۲.۲۶ (#9): صدای امضای برند (earcon): آرپژ کوتاه شیشه‌ای هنگام بیدار شدن و نت فرود آرام هنگام پایان کار.
  */
 object Sounds {
-    val WAKE = listOf(Earcon.SIGNATURE to "امضا", "pro" to "ولورا", "chime" to "زنگوله", "soft" to "نرم", "bubble" to "حباب", "none" to "بی‌صدا")
+    val WAKE = listOf(Earcon.SIGNATURE to "امضا", "pro" to "تیرالتا", "chime" to "زنگوله", "soft" to "نرم", "bubble" to "حباب", "none" to "بی‌صدا")
 
     private fun res(name: String) = when (name) {
         "soft" -> R.raw.wake_soft
@@ -45,14 +45,14 @@ object Sounds {
 
     /**
      * ۲.۳۲.۹ §10 (WaitSpeech): بوق نرم و کوتاه انتظار (۲۲۰ میلی‌ثانیه، آرام) به‌جای «دارم فکر می‌کنم»؛ با «صدای بیدار شدن: بی‌صدا» پخش نمی‌شود.
-     * مثل بقیه‌ی صداهای ولورا در [ownSoundUntil] ثبت می‌شود (قطع کاذب با صدای خودش نه).
+     * مثل بقیه‌ی صداهای تیرالتا در [ownSoundUntil] ثبت می‌شود (قطع کاذب با صدای خودش نه).
      */
     fun waitTone(ctx: Context) { if (DastyarApp.app.prefs.wakeSound != "none") play(ctx, R.raw.velora_wait_soft) }
 
     /** ۲.۲۶ (#9): صدای امضا در پایان کار (اگر روشن باشد) */
     fun done(ctx: Context) { play(ctx, R.raw.velora_earcon_done) }
 
-    /** ۲.۳۲.۶ (A): تا این لحظه صدای خود ولورا (امضا/بوق/پایان) پخش می‌شود و در مرجع barge-in نیست (SelfSoundHold) */
+    /** ۲.۳۲.۶ (A): تا این لحظه صدای خود تیرالتا (امضا/بوق/پایان) پخش می‌شود و در مرجع barge-in نیست (SelfSoundHold) */
     @Volatile var ownSoundUntil = 0L
 
     /** نگه داشتن ارجاع تا پایان پخش، تا GC وسط صدا پاکش نکند. */
@@ -74,7 +74,7 @@ object Sounds {
         } catch (_: Exception) { 0 }
     }
 
-    /** لرزش خیلی کوتاه (تیک) هم‌زمان با تبدیل گوی به لوگوی ولورا در خروج؛ فقط اگر لرزش بیدار شدن روشن باشد. */
+    /** لرزش خیلی کوتاه (تیک) هم‌زمان با تبدیل گوی به لوگوی تیرالتا در خروج؛ فقط اگر لرزش بیدار شدن روشن باشد. */
     fun tick(ctx: Context) {
         if (!DastyarApp.app.prefs.wakeVibrate) return
         try {

@@ -168,7 +168,7 @@ class ChatHistoryActivity : AppCompatActivity() {
         if (msgs.isNotEmpty()) {
             body.addView(section("پیام‌ها"))
             msgs.forEach { h ->
-                val who = if (h.role == "user") "شما" else "ولورا"
+                val who = if (h.role == "user") "شما" else "تیرالتا"
                 body.addView(card(text("$who · ${h.title}", 13f, GOLD), text(highlighted(h.snippet), 14.5f, CREAM), text(ChatThreads.dateLabel(h.time, now), 12f, SUB),
                     onClick = { store.rememberSearch(q); open(h.threadId, h.msgIndex, q) }))
             }
@@ -200,7 +200,7 @@ class ChatHistoryActivity : AppCompatActivity() {
     private fun confirmDelete(r: ChatThreads.Row) {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("حذف گفت‌وگو")
-            .setMessage("«${r.title}» حذف شود؟ حافظه‌ی ولورا پاک نمی‌شود.")
+            .setMessage("«${r.title}» حذف شود؟ حافظه‌ی تیرالتا پاک نمی‌شود.")
             .setPositiveButton("حذف") { _, _ -> store.deleteThread(r.id); render() }
             .setNegativeButton("نه", null).show()
     }

@@ -5,10 +5,10 @@ package ir.dastyar.agent
  *
  *  §7  [FinalTranscript.decide]  متن نهایی نوبت = همان متنی که روی صفحه است (متن زنده و رونویسی هم‌معنا ⇒ رونویسی؛ ناهم‌معنا ⇒ هیچ کاری، یک سؤال)
  *  §8  [ActionAgreement.decide]  هر اقدامِ دسته‌بندی‌شده (پخش/صدا/باز کردن صفحه) باید از همان متن نهایی درآمدنی باشد؛ وگرنه هیچ کاری، یک سؤال
- *  §9  [SpokenLine]              هر جمله‌ی ولورا خطاب به کاربر (دوم‌شخص) و کلمه‌به‌کلمه خوانده می‌شود ([PersonCheck], [VerbatimCheck])
+ *  §9  [SpokenLine]              هر جمله‌ی تیرالتا خطاب به کاربر (دوم‌شخص) و کلمه‌به‌کلمه خوانده می‌شود ([PersonCheck], [VerbatimCheck])
  *  §10 [WaitSpeech] + [FillerRule] انتظار: هرگز «دارم فکر می‌کنم»؛ فقط بوق نرم + اُرب، و برای کار گوشیِ > ۴ ثانیه یک «یه لحظه»
  *  §11 [ConfirmGate]             جواب «آره/نه» در کاری که صاحب گوشیِ تأییدشده شروع کرد: پذیرفته مگر صدا آشکارا مال دیگری باشد
- *  §1+ [RepeatPlan]              نوبتِ نامطمئن: علت درست (آهنگ خود ولورا ⇒ مکث و گوش دادن؛ متن خالی ⇒ «نشنیدم»)
+ *  §1+ [RepeatPlan]              نوبتِ نامطمئن: علت درست (آهنگ خود تیرالتا ⇒ مکث و گوش دادن؛ متن خالی ⇒ «نشنیدم»)
  */
 
 /** نیت‌های قابل‌سنجش یک جمله (فقط خانواده‌هایی که اقدامشان در [ActionAgreement] جدول دارد). */
@@ -215,7 +215,7 @@ object ActionAgreement {
     }
 
     /**
-     * [transcript] متن نهایی نوبت (همانی که روی صفحه است)، [asked] آخرین سؤال ولورا اگر این نوبت جوابِ «آره» به آن است.
+     * [transcript] متن نهایی نوبت (همانی که روی صفحه است)، [asked] آخرین سؤال تیرالتا اگر این نوبت جوابِ «آره» به آن است.
      */
     /**
      * [task]: متن کاری که این نوبت ادامه‌اش است (سؤال خود مدل + درخواست اول، یا کار نیمه‌کاره‌ی «ادامه بده») — هر جوابی به آن سؤال
@@ -225,7 +225,7 @@ object ActionAgreement {
         val sup = supports(tool, args) ?: return Verdict.NotClassified
         if (sup.isEmpty()) return Verdict.Agree
         var r = TurnIntent.of(transcript)
-        // جواب سؤال ولورا («آره»، یا «شادمهر» در جواب «چه آهنگی بذارم؟»): متنی که خودش نیتی ندارد نیتش را از همان سؤال می‌گیرد
+        // جواب سؤال تیرالتا («آره»، یا «شادمهر» در جواب «چه آهنگی بذارم؟»): متنی که خودش نیتی ندارد نیتش را از همان سؤال می‌گیرد
         val no = VoiceText.yesNoVerdict(transcript) == "no"
         if (asked != null && !no && r.wanted.isEmpty()) { val q = TurnIntent.of(asked); r = TurnIntent.Read(q.wanted, r.negated + q.negated) }
         if (!task.isNullOrBlank() && sup.none { it in r.negated }) { val q = TurnIntent.of(task); r = TurnIntent.Read(r.wanted + q.wanted, r.negated) }
@@ -260,7 +260,7 @@ object ActionAgreement {
     }
 }
 
-/** §9 — شخص جمله: ولورا درباره‌ی صدا/حرف کاربر با ضمیر اول‌شخص حرف نمی‌زند («صدامو نشناختم» ⇒ غلط؛ «صداتو نشناختم» ⇒ درست). */
+/** §9 — شخص جمله: تیرالتا درباره‌ی صدا/حرف کاربر با ضمیر اول‌شخص حرف نمی‌زند («صدامو نشناختم» ⇒ غلط؛ «صداتو نشناختم» ⇒ درست). */
 object PersonCheck {
     private val perceive = setOf("شنیدم", "نشنیدم", "شناختم", "نشناختم", "فهمیدم", "نفهمیدم", "تشخیص", "شناسم", "نمیشناسم", "میشناسم")
     private val selfObj = setOf("صدام", "صدامو", "صدامرو", "صدامه", "حرفم", "حرفمو", "حرفامو", "منو", "خودمو", "اسمم", "اسممو")
@@ -392,7 +392,7 @@ object WaitSpeech {
 
     enum class Act { NONE, TONE, ACK }
 
-    /** [blocked]: ولورا الان حرف می‌زند، جواب نهایی شروع شده، تماس، یا میکروفون/گفتار بسته است */
+    /** [blocked]: تیرالتا الان حرف می‌زند، جواب نهایی شروع شده، تماس، یا میکروفون/گفتار بسته است */
     fun decide(elapsedMs: Long, phoneTask: Boolean, toneDone: Boolean, ackDone: Boolean, blocked: Boolean): Act = when {
         blocked -> Act.NONE
         phoneTask && !ackDone && elapsedMs >= ACK_AFTER_MS -> Act.ACK
@@ -451,7 +451,7 @@ object ConfirmGate {
             val ok = OwnerGate.confirmAccepted(true, true, i.verdict, i.score, i.frames, i.reject, i.guestScore, i.contaminated)
             return if (ok) D.ACCEPT to "owner-only: owner" else D.IGNORE to "owner-only: not clearly the owner"
         }
-        // VERIFIED حتی روی صدای آلوده (صدای ولورا/آهنگش شباهت را فقط کم می‌کند؛ همان قاعده‌ی ۲.۳۲.۸ §1)
+        // VERIFIED حتی روی صدای آلوده (صدای تیرالتا/آهنگش شباهت را فقط کم می‌کند؛ همان قاعده‌ی ۲.۳۲.۸ §1)
         if (i.verdict == SpeakerVerify.Verdict.VERIFIED) return D.ACCEPT to if (i.contaminated) "verified over Velora's own sound" else "verified"
         val scored = !i.contaminated && !i.score.isNaN()
         val clearlyOther = scored && i.score < i.reject && i.frames >= SpeakerVerify.MIN_FRAMES
@@ -466,7 +466,7 @@ object ConfirmGate {
 
 /**
  * §1 (افزوده‌ی ۲.۳۲.۹) — نوبتی که دروازه‌ی صدا REPEAT داد: کدام جمله و چه کاری. لاگ ۲.۳۲.۸ ۲۱:۰۸:۰۶/۱۴: دو دستور صاحب گوشی روی آهنگ
- * خود ولورا اصلاً سنجیده نشد (کل صدا با آهنگ هم‌پوشان، رونویسی خالی)، «صدات رو نشناختم» گفته شد و بار دوم نادیده ⇒ هرگز موفق نمی‌شد.
+ * خود تیرالتا اصلاً سنجیده نشد (کل صدا با آهنگ هم‌پوشان، رونویسی خالی)، «صدات رو نشناختم» گفته شد و بار دوم نادیده ⇒ هرگز موفق نمی‌شد.
  */
 object RepeatPlan {
     enum class Plan { PAUSE_AND_LISTEN, SAY_DIDNT_HEAR, SAY_REPEAT }
@@ -474,7 +474,7 @@ object RepeatPlan {
     const val PAUSED_SPOKEN = "آهَنگ رو نِگه داشتَم؛ بِگو."
 
     /**
-     * [ownPlaybackDirty]: آلودگی فقط از آهنگ خود ولورا، [playerPlaying]: آهنگ ولورا الان پخش می‌شود، [transcriptBlank]: رونویسی خالی.
+     * [ownPlaybackDirty]: آلودگی فقط از آهنگ خود تیرالتا، [playerPlaying]: آهنگ تیرالتا الان پخش می‌شود، [transcriptBlank]: رونویسی خالی.
      * PAUSE_AND_LISTEN و SAY_DIDNT_HEAR فرصت یک‌باره‌ی «دوباره بگو» را مصرف نمی‌کنند (درباره‌ی صدای کاربر چیزی نمی‌گویند).
      */
     fun of(ownPlaybackDirty: Boolean, playerPlaying: Boolean, transcriptBlank: Boolean): Plan = when {
@@ -508,7 +508,7 @@ object RuntimeVoiceHealth {
 
 /**
  * §5 (افزوده‌ی ۲.۳۲.۹) — گفتار جواب یک‌قدمی مسیر سریع (نتیجه‌ی ابزار). لاگ ۲.۳۲.۸ ۲۱:۰۸:۳۶: نتیجه‌ی play_media («… از آهنگ‌های خود گوشی در
- * پس‌زمینه با پخش‌کننده‌ی داخلی ولورا پخش…»، ۱۶۰ نویسه) روی همان آهنگ بلند خوانده شد. یک قانون: اقدام پخش/کنترل پخشِ تأییدشده بی گفتار (خود
+ * پس‌زمینه با پخش‌کننده‌ی داخلی تیرالتا پخش…»، ۱۶۰ نویسه) روی همان آهنگ بلند خوانده شد. یک قانون: اقدام پخش/کنترل پخشِ تأییدشده بی گفتار (خود
  * آهنگ تأیید است، مثل مسیر محلی)؛ بقیه با [QuickSpeech.fit]. متن کامل روی صفحه می‌ماند.
  */
 object ActionReply {

@@ -103,8 +103,8 @@ object BackgroundRecheck {
 // ───────────────────────────────── §102 a cloud transcript no independent text agrees with gets a second opinion
 
 /**
- * run 50896822417 API 30 (wake): synthetic «ولورا … ساعت چنده؟»; the wake recogniser (Vosk) heard «و لورا ساعت چنده», the cloud STT
- * (gemini-3.1-flash-lite) wrote «ولورا، صبح‌بخیر.» and Velora answered «صبح بخیر!…» — a confident wrong text, nothing disagreed with it.
+ * run 50896822417 API 30 (wake): synthetic «تیرالتا … ساعت چنده؟»; the wake recogniser (Vosk) heard «و لورا ساعت چنده», the cloud STT
+ * (gemini-3.1-flash-lite) wrote «تیرالتا، صبح‌بخیر.» and Velora answered «صبح بخیر!…» — a confident wrong text, nothing disagreed with it.
  * Rule: after the cloud transcript (§100), the independent texts of the same audio — the wake recogniser's words after the name, the final
  * live transcript, the on-device text — are compared with it (letters only, name removed, similarity ≥ [SIMILAR]; «شب بخیر» vs «صبح بخیر» is 0.71). If at least one
  * exists and none agrees ([needed]), a second cloud transcription runs on a different model (plain prompt, no context). [choose]:

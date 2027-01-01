@@ -11,7 +11,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-/** اتصال احرازشده‌ی ولورا به فرایند helper روی 127.0.0.1. */
+/** اتصال احرازشده‌ی تیرالتا به فرایند helper روی 127.0.0.1. */
 class HelperClient private constructor(private val sock: Socket, val info: JSONObject) : Closeable {
     private val input = DataInputStream(sock.getInputStream().buffered())
     private val out = DataOutputStream(sock.getOutputStream().buffered())

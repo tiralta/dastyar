@@ -40,7 +40,7 @@ object ClaimScope {
  * دکمه‌ی میان‌بر «زنگ» بود ⇒ `startVoiceAsk` ⇒ `endVoiceSession(userStopped=true)` و گفت‌وگوی تازه با «برای چه ساعتی زنگ بذارم؟»
  * (۲۹ نویسه، diag 110). ۱۱:۳۰:۳۳ همین مسیر با میان‌بر «پیام» (۳۴ نویسه، diag 102) وقتی اُرب در سربرگ بود.
  * قانون: وقتی گفت‌وگو/کار باز است، لمس کوتاه هرجای صفحه فقط اُرب را به سربرگ می‌برد؛ پرده لمس را مصرف می‌کند (به دکمه‌ی زیرش نمی‌رسد)
- * و دکمه‌ی میان‌بر وسط کار در جریان یا وسط حرف ولورا گفت‌وگو را نمی‌بندد. توقف فقط لمس طولانی یا «قطع کن».
+ * و دکمه‌ی میان‌بر وسط کار در جریان یا وسط حرف تیرالتا گفت‌وگو را نمی‌بندد. توقف فقط لمس طولانی یا «قطع کن».
  */
 object ScreenTap {
     enum class D { PASS, DOCK, IGNORE, NEW_ASK }
@@ -53,7 +53,7 @@ object ScreenTap {
         else -> D.IGNORE
     }
 
-    /** دکمه‌ی میان‌بر (تماس/آهنگ/زنگ/پیام). [taskRunning] کاری در جریان، [speaking] ولورا حرف می‌زند. */
+    /** دکمه‌ی میان‌بر (تماس/آهنگ/زنگ/پیام). [taskRunning] کاری در جریان، [speaking] تیرالتا حرف می‌زند. */
     fun shortcut(sessionActive: Boolean, taskRunning: Boolean, speaking: Boolean): D = when {
         taskRunning || speaking -> D.DOCK
         else -> D.NEW_ASK
@@ -302,7 +302,7 @@ object WakeEarly {
 /**
  * صاحب پروژه (۱۱:۳۳): «وقتی صداش می‌کنی یا حرف می‌زنی، گوی میاد وسط؛ ساکت شدی، میره سر جاش؛ دوباره صداش کنی یا حرف بزنی، میاد وسط».
  * تنها نقطه‌ی تصمیم جای اُرب داخل اپ. «ساکت شد» = پایان ضبط نوبت (end-of-speech؛ سرویس همان لحظه وضعیت «thinking» می‌فرستد) — فرضیه از
- * خواست صاحب پروژه: حرف/کار ولورا بعد از آن در جای نشان ادامه دارد. لمس کوتاه ⇒ نشان (§30)؛ لمس نشان سربرگ ⇒ وسط.
+ * خواست صاحب پروژه: حرف/کار تیرالتا بعد از آن در جای نشان ادامه دارد. لمس کوتاه ⇒ نشان (§30)؛ لمس نشان سربرگ ⇒ وسط.
  */
 object OrbPlace {
     enum class P { CENTER, DOCK }
@@ -331,7 +331,7 @@ object OrbPlace {
  * صاحب پروژه (۱۱:۳۶): هم‌زمان «دارم گوش می‌دم» و زیرش «گوش می‌دم». علت: `orb.status` = «گوش می‌دم…» و خط زیرش `orb.partial` = متن
  * وضعیت سرویس («دارم گوش می‌دم…»، «دارم می‌فهمم چی گفتی…») چون با status برابر نبود (MainActivity.renderTranscript).
  * قانون: متن وضعیت هر حالت فقط یک جا: اُرب وسط ⇒ زیر اُرب، اُرب در سربرگ ⇒ خط وضعیت سربرگ. خط دوم زیر اُرب فقط حرف شنیده‌شده‌ی کاربر یا سؤال
- * ولوراست، هرگز متن وضعیت. فکر کردن متن ندارد (§25).
+ * تیرالتاست، هرگز متن وضعیت. فکر کردن متن ندارد (§25).
  */
 object StatusText {
     data class View(val orbStatus: String, val orbSecond: String, val header: String)
@@ -344,7 +344,7 @@ object StatusText {
         else -> "آماده‌ام"
     }
 
-    /** خط دوم: حرف کاربر، یا سؤال ولورا (با ؟)؛ متن وضعیتِ «…» هرگز */
+    /** خط دوم: حرف کاربر، یا سؤال تیرالتا (با ؟)؛ متن وضعیتِ «…» هرگز */
     fun second(heard: String, serviceText: String): String = when {
         heard.isNotBlank() -> heard.trim()
         serviceText.trim().endsWith("؟") -> serviceText.trim()
@@ -407,7 +407,7 @@ object ChatArchive {
 
     fun note(hits: List<Msg>): String {
         if (hits.isEmpty()) return ""
-        val body = hits.joinToString("\n") { (if (it.role == "user") "کاربر: " else "ولورا: ") + it.text.take(160) }
+        val body = hits.joinToString("\n") { (if (it.role == "user") "کاربر: " else "تیرالتا: ") + it.text.take(160) }
         return "(از گفت‌وگوهای قبلی که کاربر بسته بود:\n${body.take(NOTE_CHARS)})"
     }
 

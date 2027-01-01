@@ -93,7 +93,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
     fun clearPending() { bodyAsk = null; pending = null; pendingCall = null; localPick = null; localMissing = null; pendingLight = false; songOffer = null; schedPending = null; taskPending = null }
 
     companion object {
-        /** جواب سؤال ولورا تا ۱۰ دقیقه (و در گفت‌وگوی صوتی بعدی) هنوز جواب همان سؤال است */
+        /** جواب سؤال تیرالتا تا ۱۰ دقیقه (و در گفت‌وگوی صوتی بعدی) هنوز جواب همان سؤال است */
         const val PENDING_MS = 10 * 60_000L
         /** سقف خروجی مسیر سریع */
         const val QUICK_MAX_TOKENS = 512
@@ -142,7 +142,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
 
     /**
      * بعد از هر نوبت، بیرون از مسیر جواب: (۱) اگر حرف کاربر نشانه‌ی یک واقعیت پایدار داشت، با مدل سبک استخراج و در حافظه‌ی
-     * بلندمدت ذخیره می‌شود (تنظیمات › حافظه ولورا برای دیدن/پاک کردن)؛ (۲) اگر خط‌های قدیمی زیاد شد، خلاصه‌ی ۵ خطی ساخته می‌شود.
+     * بلندمدت ذخیره می‌شود (تنظیمات › حافظه تیرالتا برای دیدن/پاک کردن)؛ (۲) اگر خط‌های قدیمی زیاد شد، خلاصه‌ی ۵ خطی ساخته می‌شود.
      */
     private fun afterTurn(request: String) {
         val m = mem
@@ -268,7 +268,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
         service.actions.noteTaskText(agreementTask)
         if (continuing) { service.actions.noteTaskText(request); service.actions.noteTaskText(pendingRequestSnap) }
 
-        // ۲.۳۰: اصلاح تلفظ («ولورا رو وِلورا بخون») بی فراخوانی مدل؛ در واژه‌نامه‌ی تلفظ ذخیره می‌شود (فقط متن گفتاری عوض می‌شود)
+        // ۲.۳۰: اصلاح تلفظ («تیرالتا رو وِلورا بخون») بی فراخوانی مدل؛ در واژه‌نامه‌ی تلفظ ذخیره می‌شود (فقط متن گفتاری عوض می‌شود)
         if (!continuing && prefs.naturalTalk && !service.security.current.guest) PronunciationLearn.parse(request)?.let { (w, sp) ->
             val d = PronunciationDict.decode(prefs.pronunciationDict); d.put(w, sp); prefs.pronunciationDict = d.encode()
             AudioDiag.log("speech", "pronunciation rule saved (${d.user.size} rules)")
@@ -462,7 +462,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
             if (System.currentTimeMillis() - at < 2 * 60_000L && !freshCall) {
                 when (VoiceText.yesNoVerdict(request)) {
                     "yes" -> { prefs.callSim = SimChoice.encode(sim); AudioDiag.log("schedule", "sim remembered slot${sim.slot}")
-                        schedReply(memOn, "باشه، از این به بعد تماس‌های ولورا با ${sim.label()} زده می‌شه (از تنظیمات عوض می‌شه).", "باشه، اَز این بِه بَعد با سیمِ ${LocalFacts.words(sim.slot)} زَنگ می‌زَنَم."); return }
+                        schedReply(memOn, "باشه، از این به بعد تماس‌های تیرالتا با ${sim.label()} زده می‌شه (از تنظیمات عوض می‌شه).", "باشه، اَز این بِه بَعد با سیمِ ${LocalFacts.words(sim.slot)} زَنگ می‌زَنَم."); return }
                     "no" -> { schedReply(memOn, "باشه، فقط برای همین تماس.", "باشه."); return }
                 }
             }
@@ -493,7 +493,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
             note?.let { firstUserText += "\n$it" }
         }
         if (!continuing && pick == null) localAlarmLater(request)?.let { (text, sp) ->
-            // ۲.۲۹: اپ ساعت نمی‌تواند ⇒ آلارم خود ولورا (setAlarmClock + صفحه‌ی آلارم)؛ فقط اگر آن هم نشد، جواب صادقانه‌ی قبلی
+            // ۲.۲۹: اپ ساعت نمی‌تواند ⇒ آلارم خود تیرالتا (setAlarmClock + صفحه‌ی آلارم)؛ فقط اگر آن هم نشد، جواب صادقانه‌ی قبلی
             val ti = taskIntent?.takeIf { it.kind == ir.dastyar.agent.schedule.TaskIntentFa.Kind.ALARM && it.result !is ir.dastyar.agent.schedule.TimeExprFa.Result.None }
             if (ti != null) {
                 service.speaker.log("route: local alarm beyond clock-app limits → engine alarm (no model call)")
@@ -698,7 +698,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
             } else {
                 if (prevSnap != null && lastCalls.any { it.first.name !in readOnly }) obs.append("نتیجه‌ی اقدام قبلی روی صفحه: ").append(ScreenDiff.summarize(prevSnap, state.snap)).append('\n')
                 prevSnap = state.snap
-                if (inOwnApp) obs.append("کاربر الان داخل اپ ولورا (صفحه‌ی گفت‌وگو) است. اگر کار به گوشی نیاز دارد open_app یا global_action(home) بزن؛ اگر فقط سؤال یا گپ است، مستقیم finish کن.\n")
+                if (inOwnApp) obs.append("کاربر الان داخل اپ تیرالتا (صفحه‌ی گفت‌وگو) است. اگر کار به گوشی نیاز دارد open_app یا global_action(home) بزن؛ اگر فقط سؤال یا گپ است، مستقیم finish کن.\n")
                 else obs.append(state.description).append(appNotes(state))
             }
             if (state.hasPasswordField) obs.append("\n(فیلد رمز روی صفحه است؛ اسکرین‌شات فرستاده نشد.)")
@@ -1336,7 +1336,7 @@ class AgentRunner(private val service: AgentService, private val prefs: Prefs) {
     private fun localCall(request: String): Pair<CallIntent.Call, Offer>? {
         CallIntent.parse(request)?.let { return it to Offer("") }
         val msgs = try { DastyarApp.app.chat.messages } catch (_: Exception) { return null }
-        // پیام آخر همین درخواست است؛ قبلش جواب ولورا و قبل‌تر درخواست کاربر
+        // پیام آخر همین درخواست است؛ قبلش جواب تیرالتا و قبل‌تر درخواست کاربر
         val tail = msgs.takeLast(3)
         if (tail.size < 3 || tail[0].role != "user" || tail[1].role == "user") return null
         val ci = CallIntent.afterOffer(tail[0].text, tail[1].text, request, System.currentTimeMillis() - tail[1].time) ?: return null

@@ -34,7 +34,7 @@ class MicHoldService : Service() {
         val stop = PendingIntent.getService(this, 2, Intent(this, MicHoldService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(this, CH)
             .setSmallIcon(R.drawable.ic_notif_velora)
-            .setContentTitle("گفت‌وگو با ولورا")
+            .setContentTitle("گفت‌وگو با تیرالتا")
             .setContentText("در حال گوش دادن و کار کردن")
             .setOngoing(true).setSilent(true)
             .addAction(0, "پایان گفت‌وگو", stop)

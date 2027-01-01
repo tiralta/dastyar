@@ -8,7 +8,7 @@ package ir.dastyar.agent
  */
 object OutputLevel {
     private val levels = ArrayList<Float>()
-    /** RMS خطی هر قاب (مرجع پخش برای رد صدای خود ولورا در barge-in) */
+    /** RMS خطی هر قاب (مرجع پخش برای رد صدای خود تیرالتا در barge-in) */
     private val rmsList = ArrayList<Double>()
     @Volatile private var rate = 24000
     @Volatile private var frameSamples = 480

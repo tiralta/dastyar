@@ -18,13 +18,13 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * گوی متحرک ولورا (رنگ‌های برند طلایی روی مشکی).
+ * گوی متحرک تیرالتا (رنگ‌های برند طلایی روی مشکی).
  * هر حالت حرکت خودش را دارد:
  *  - گوش دادن: نفس کشیدن + موج‌هایی که با بلندی صدای میکروفون تکان می‌خورند؛
  *  - فکر کردن: حلقه‌ی چرخان و ذره‌های طلایی که آرام دور گوی می‌چرخند؛
  *  - کار در اپ‌ها: گوی کوچک‌تر با درخشش پیشرفت (shimmer)؛
  *  - حرف زدن: تپش هم‌زمان با صدای واقعیِ در حال پخش (OutputLevel)؛
- * و هنگام بیدار شدن/خروج، برای لحظه‌ای لوگوی تازه‌ی ولورا (velora_logo، گرد) با گوی cross-fade می‌شود (vMorph).
+ * و هنگام بیدار شدن/خروج، برای لحظه‌ای لوگوی تازه‌ی تیرالتا (velora_logo، گرد) با گوی cross-fade می‌شود (vMorph).
  */
 class OrbView(context: Context) : View(context) {
     enum class Mode { IDLE, LISTENING, THINKING, SPEAKING, WORKING, ERROR }
@@ -36,13 +36,13 @@ class OrbView(context: Context) : View(context) {
     var brand = false
 
     /**
-     * گوی «لوکس» صفحه‌ی خانه: کره‌ی طلایی شفاف با رشته‌های نور (همان زبان طراحی ویترین ولورا).
+     * گوی «لوکس» صفحه‌ی خانه: کره‌ی طلایی شفاف با رشته‌های نور (همان زبان طراحی ویترین تیرالتا).
      * فقط گوی داخل اپ این را روشن می‌کند؛ گوی شناور روی برنامه‌ها همان طراحی قبلی را دارد.
      */
     var luxe = false
         set(v) { field = v; invalidate() }
 
-    /** حالت آرام (بیدارباش روشن، منتظر «ولورا»): گوی در IDLE هم آهسته نفس می‌کشد. */
+    /** حالت آرام (بیدارباش روشن، منتظر «تیرالتا»): گوی در IDLE هم آهسته نفس می‌کشد. */
     var ambient = false
         set(v) { field = v; updateAnim(); invalidate() }
 
@@ -53,7 +53,7 @@ class OrbView(context: Context) : View(context) {
     var level: Float = 0f
         set(v) { field = field * 0.6f + v.coerceIn(0f, 1f) * 0.4f; if (!anim.isRunning) invalidate() }
 
-    /** ۰ = گوی، ۱ = لوگوی ولورا (velora_logo) برای بیدار شدن و خروج */
+    /** ۰ = گوی، ۱ = لوگوی تیرالتا (velora_logo) برای بیدار شدن و خروج */
     var vMorph: Float = 0f
         set(v) { field = v.coerceIn(0f, 1f); invalidate() }
 
@@ -168,7 +168,7 @@ class OrbView(context: Context) : View(context) {
             }
         }
 
-        // لوگوی ولورا (velora_logo) هنگام بیدار شدن/خروج
+        // لوگوی تیرالتا (velora_logo) هنگام بیدار شدن/خروج
         if (morph > 0.01f) drawLogo(c, cx, cy, baseR * (0.85f + 0.15f * morph), morph)
     }
 
@@ -300,7 +300,7 @@ class OrbView(context: Context) : View(context) {
         paint.shader = null
     }
 
-    // ───── لوگوی تازه‌ی ولورا (velora_logo) در دایره، هنگام بیدار شدن و خروج؛ با گوی cross-fade می‌شود (نشان قدیمی «V» دیگر کشیده نمی‌شود)
+    // ───── لوگوی تازه‌ی تیرالتا (velora_logo) در دایره، هنگام بیدار شدن و خروج؛ با گوی cross-fade می‌شود (نشان قدیمی «V» دیگر کشیده نمی‌شود)
     private val logo: android.graphics.drawable.Drawable? = try { context.getDrawable(R.drawable.velora_mark)?.mutate() } catch (_: Throwable) { null }
     private val clip = Path()
 

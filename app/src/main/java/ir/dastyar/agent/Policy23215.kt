@@ -106,7 +106,7 @@ object ConfirmListen {
 /**
  * diag 434–495: send_message متن «ویکیمیایی» را در پیام‌نگار آماده کرد و تأیید تپ ارسالِ همان متن را از پیش داد؛ فیلد متن خوانده نشد
  * (draftOf ⇒ null) ⇒ کلید تپ draft:"" شد و با draft:«ویکیمیایی» جور نشد ⇒ «پیامِ «ارسال پیامک» رو بفرستم؟» (برچسب دکمه به‌جای متن).
- * قانون: متن تپ ارسال = متن خوانده‌شده‌ی فیلد؛ اگر خوانده نشد = متنی که خود ولورا در همین اپ آماده کرد؛ وگرنه خالی. برچسب دکمه هرگز متن پیام نیست.
+ * قانون: متن تپ ارسال = متن خوانده‌شده‌ی فیلد؛ اگر خوانده نشد = متنی که خود تیرالتا در همین اپ آماده کرد؛ وگرنه خالی. برچسب دکمه هرگز متن پیام نیست.
  */
 object SendDraft {
     fun text(readFromField: String?, preparedInSameApp: String?): String? =
@@ -223,7 +223,7 @@ object OrbPickerSpec {
         return full to (rowWidthDp - ROW_START_DP - full * tileDp)
     }
 
-    /** اندازه‌ی کشیدن تصویر گوی تا دایره‌ی دیده‌شده‌اش [THUMB_DP] شود ([circleFrac] = OrbArt.CIRCLE_FRAC؛ نشان ولورا تمام قاب است ⇒ ۱) */
+    /** اندازه‌ی کشیدن تصویر گوی تا دایره‌ی دیده‌شده‌اش [THUMB_DP] شود ([circleFrac] = OrbArt.CIRCLE_FRAC؛ نشان تیرالتا تمام قاب است ⇒ ۱) */
     fun artSize(thumbDp: Int, circleFrac: Float): Float = thumbDp / circleFrac.coerceIn(0.3f, 1f)
 }
 

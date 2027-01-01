@@ -11,13 +11,13 @@ import android.widget.Toast
 object SettingsDialogs {
     private val prefs get() = DastyarApp.app.prefs
 
-    /** فهرست چیزهایی که ولورا درباره‌ی کاربر به یاد دارد: حذف تکی، افزودن دستی، و دیدن زمینه‌ی فعلی. */
+    /** فهرست چیزهایی که تیرالتا درباره‌ی کاربر به یاد دارد: حذف تکی، افزودن دستی، و دیدن زمینه‌ی فعلی. */
     fun memory(a: Activity, changed: () -> Unit = {}) {
         val m = DastyarApp.app.memory
         val facts = m.facts.items.toList()
         val items = (facts.map { "• " + it.text + when (it.kind) { FactKind.FACT -> ""; FactKind.PREFERENCE -> " (ترجیح)"; FactKind.TEMPORARY -> " (موقت)"; FactKind.ASSUMPTION -> " (حدس)"; FactKind.OUTDATED -> " (قدیمی؛ دیگر درست نیست)" } } + listOf("＋ افزودن چیز تازه", "زمینه‌ی فعلی و آخرین گفت‌وگوها…")).toTypedArray()
         AlertDialog.Builder(a)
-            .setTitle(if (facts.isEmpty()) "حافظه ولورا (هنوز چیزی ذخیره نشده)" else "حافظه ولورا — برای حذف روی هر مورد بزنید")
+            .setTitle(if (facts.isEmpty()) "حافظه تیرالتا (هنوز چیزی ذخیره نشده)" else "حافظه تیرالتا — برای حذف روی هر مورد بزنید")
             .setItems(items) { _, i ->
                 when {
                     i < facts.size -> AlertDialog.Builder(a).setMessage("«${facts[i].text}» فراموش شود؟")
@@ -35,7 +35,7 @@ object SettingsDialogs {
                     else -> {
                         val txt = m.systemBlock().ifBlank { "هنوز چیزی به یاد نمانده." }
                         val tv = TextView(a).apply { text = txt; textSize = 12f; setTextIsSelectable(true); setPadding(UiKit.dp(a, 16), UiKit.dp(a, 8), UiKit.dp(a, 16), UiKit.dp(a, 8)) }
-                        AlertDialog.Builder(a).setTitle("آنچه ولورا الان به یاد دارد")
+                        AlertDialog.Builder(a).setTitle("آنچه تیرالتا الان به یاد دارد")
                             .setView(ScrollView(a).apply { addView(tv) })
                             .setPositiveButton("بستن", null)
                             .setNegativeButton("فراموش کردن گفت‌وگوها") { _, _ -> m.clearConversation(); changed() }.show()
@@ -49,7 +49,7 @@ object SettingsDialogs {
     fun clearMemory(a: Activity, changed: () -> Unit = {}) {
         AlertDialog.Builder(a)
             .setTitle("پاک کردن همه‌ی حافظه؟")
-            .setMessage("همه‌ی گفت‌وگوهای به‌یادمانده، زمینه (آخرین شخص، آهنگ، کار نیمه‌کاره) و چیزهایی که ولورا درباره‌ی شما ذخیره کرده پاک می‌شود. برگشت‌پذیر نیست.")
+            .setMessage("همه‌ی گفت‌وگوهای به‌یادمانده، زمینه (آخرین شخص، آهنگ، کار نیمه‌کاره) و چیزهایی که تیرالتا درباره‌ی شما ذخیره کرده پاک می‌شود. برگشت‌پذیر نیست.")
             .setPositiveButton("پاک کن") { _, _ -> DastyarApp.app.memory.clearAll(); changed(); Toast.makeText(a, "حافظه پاک شد", Toast.LENGTH_SHORT).show() }
             .setNegativeButton("نه", null).show()
     }

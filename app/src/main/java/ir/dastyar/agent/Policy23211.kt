@@ -5,7 +5,7 @@ package ir.dastyar.agent
  *  §18 [ToolOutcome]   هر جمله‌ی نتیجه از کد واقعی نتیجه‌ی ابزار؛ نتیجه‌ی ناموفق هرگز «انجام شد» گفته نمی‌شود
  *  §19 [SimAnswer]     جواب «با کدوم سیم‌کارت؟» با رونویسی خراب هم فهمیده می‌شود؛ نامفهوم ⇒ یک بار دیگر می‌پرسد
  *  §20 [CallConfirm]   تماس صریحِ صاحب گوشیِ تأییدشده با مخاطب قطعی ⇒ بی «زنگ بزنم؟»؛ سؤال‌های لازم در یک جمله
- *  §21 [YesNoTurn]     هر سؤال بله/نهی ولورا ⇒ جواب با همان قانون تأیید §11 (نه دروازه‌ی نوبت)
+ *  §21 [YesNoTurn]     هر سؤال بله/نهی تیرالتا ⇒ جواب با همان قانون تأیید §11 (نه دروازه‌ی نوبت)
  *  §22 [ClockWords]    زمان‌بندی محلی فقط با واژه‌ی زمانِ صریح؛ «نه،» اول جمله نشانه‌ی اصلاح است نه «ساعت نه»
  *      [PhoneticName]  اسم مخاطب خراب‌شده در رونویسی («زمان» ⇒ «سمانه») ⇒ نامزد مبهم (با یک سؤال)
  *  §23 [CommandClause] چند جمله در یک نوبت: فرمان پخش فقط از جمله‌ی آخر (هرگز اسم آهنگ از چند جمله)
@@ -207,7 +207,7 @@ object YesNoTurn {
 
     fun lowRisk(question: String?): Boolean = question != null && !sensitive.containsMatchIn(FaText.norm(question))
 
-    /** این نوبت جواب بله/نه به سؤال خود ولوراست؟ [asked]: ولورا همین حالا سؤال پرسید (سؤال بله/نه، تأیید رونویسی، پیشنهاد) */
+    /** این نوبت جواب بله/نه به سؤال خود تیرالتاست؟ [asked]: تیرالتا همین حالا سؤال پرسید (سؤال بله/نه، تأیید رونویسی، پیشنهاد) */
     fun applies(asked: Boolean, transcript: String): Boolean = asked && VoiceText.yesNoVerdict(transcript) != null && transcript.trim().split(Regex("\\s+")).size <= 3
 }
 
@@ -299,7 +299,7 @@ object WakeConfirm {
  */
 object Identity {
     /** اسم برند اپ (نه اسم بیدارباش) */
-    const val APP_NAME = "ولورا"
+    const val APP_NAME = "تیرالتا"
 
     fun assistantName(wakePhrase: String): String = wakePhrase.trim().ifBlank { WakeMatcher.DEFAULT_PHRASE }
 

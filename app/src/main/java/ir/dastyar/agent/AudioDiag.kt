@@ -131,7 +131,7 @@ object AudioDiag {
     fun shareIntent(uri: Uri): Intent = Intent.createChooser(
         Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "Velora audio log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-        "ارسال گزارش ولورا"
+        "ارسال گزارش تیرالتا"
     ).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
     const val FILE = "Velora-log.txt"

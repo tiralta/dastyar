@@ -52,16 +52,16 @@ object SmartCall {
     /** خروجی: (اتصال آماده، یا دلیلِ روشن و فارسیِ ممکن نبودن). */
     fun preflight(ctx: Context): Pair<Ready?, String?> {
         val p = CallPrefs.get(ctx)
-        if (!p.enabled) return null to "تماس هوشمند در تنظیمات ولورا خاموش است"
+        if (!p.enabled) return null to "تماس هوشمند در تنظیمات تیرالتا خاموش است"
         if (Build.VERSION.SDK_INT < HelperLifecycle.MIN_SDK_CALL_AUDIO) return null to "این قابلیت به اندروید ۱۳ یا بالاتر نیاز دارد"
         if (DastyarApp.app.prefs.apiKey.isBlank()) return null to "کلید Gemini تنظیم نشده"
         if (active) return null to "یک تماس هوشمند دیگر در جریان است"
         if (CallMonitor.inCall()) return null to "الان یک تماس دیگر در جریان است"
-        if (wifiCalling(ctx) == true) return null to "تماس‌ها الان از راه وای‌فای (Wi-Fi Calling) می‌روند و ولورا به صدای این نوع تماس دسترسی ندارد"
+        if (wifiCalling(ctx) == true) return null to "تماس‌ها الان از راه وای‌فای (Wi-Fi Calling) می‌روند و تیرالتا به صدای این نوع تماس دسترسی ندارد"
         val tc = System.currentTimeMillis()
         val c = PrivHelper.connect(ctx)
         clog(if (c != null) "helper connect ok in ${System.currentTimeMillis() - tc}ms" else "helper connect failed in ${System.currentTimeMillis() - tc}ms (not running)")
-        c ?: return null to "دستیار ممتاز ولورا روشن نیست (بعد از هر ری‌استارت گوشی، در تنظیمات ← تماس هوشمند «روشن کردن» را بزنید)"
+        c ?: return null to "دستیار ممتاز تیرالتا روشن نیست (بعد از هر ری‌استارت گوشی، در تنظیمات ← تماس هوشمند «روشن کردن» را بزنید)"
         val info = HelperClient.infoOf(c.info)
         if (info.interceptable == false) { clog("preflight: call audio not interceptable"); c.close(); return null to "این گوشی مسیر صدای تماس را در اختیار برنامه‌ها نمی‌گذارد" }
         val st = c.request("call_state", timeoutMs = 4000)
@@ -106,7 +106,7 @@ object SmartCall {
     /**
      * شروع: نشست Gemini باز می‌شود (در صف تا آماده شدن)، [place] تماس عادی را می‌گیرد (همان مسیر صادقانه‌ی place_call)،
      * بعد صدای تماس وصل می‌شود. خروجی همان نتیجه‌ی place؛ اگر تماس فرستاده نشد، نشست بسته می‌شود.
-     * هیچ خطای ولورا تماس را قطع نمی‌کند: ولورا کنار می‌رود و تماس با پیام روشن دست کاربر می‌ماند (HangupPolicy).
+     * هیچ خطای تیرالتا تماس را قطع نمی‌کند: تیرالتا کنار می‌رود و تماس با پیام روشن دست کاربر می‌ماند (HangupPolicy).
      */
     suspend fun start(ctx: Context, ready: Ready, contactLabel: String, goal: String, place: suspend () -> String): String {
         val app = ctx.applicationContext
@@ -165,7 +165,7 @@ object SmartCall {
         c.onClosed = { if (active && helper === c) { clog("helper socket closed"); scope.launch { reconnectHelper(app) } } }
     }
 
-    /** صدای تماس افتاد (خطای helper): تا [AudioStartPolicy.MAX_RESTARTS] بار دوباره باز می‌شود، بعد ولورا کنار می‌رود. */
+    /** صدای تماس افتاد (خطای helper): تا [AudioStartPolicy.MAX_RESTARTS] بار دوباره باز می‌شود، بعد تیرالتا کنار می‌رود. */
     private suspend fun restartAudio(app: Context, why: String) {
         if (!active || !restarting.compareAndSet(false, true)) return
         try {
@@ -202,7 +202,7 @@ object SmartCall {
                 clog("live ready on $model (${if (reconnect) "reconnect" else "initial"}), phase=${b.phase}")
                 if (reconnect) {
                     b.resumePrompt()?.let { s.sendText(it) }
-                    if (b.phase == CallBridge.Phase.CONVERSING) setStatus("ولورا دوباره وصل شد و ادامه می‌دهد")
+                    if (b.phase == CallBridge.Phase.CONVERSING) setStatus("تیرالتا دوباره وصل شد و ادامه می‌دهد")
                 }
             }
             override fun onAudio(pcm24k: ByteArray) {
@@ -241,16 +241,16 @@ object SmartCall {
                 clog("live session dropped mid-call: ${error ?: "-"} (phase=${b.phase})")
                 if (liveReconnects < LiveRetry.MAX_RECONNECTS) {
                     liveReconnects++
-                    if (b.phase != CallBridge.Phase.DIALING) setStatus("صدای ولورا لحظه‌ای قطع شد؛ در حال وصل دوباره…")
+                    if (b.phase != CallBridge.Phase.DIALING) setStatus("صدای تیرالتا لحظه‌ای قطع شد؛ در حال وصل دوباره…")
                     try { s.close() } catch (_: Exception) {}
                     openLive(app, true)
-                } else run(app, b.onFailure("ولورا دیگر نتوانست به هوش مصنوعی وصل بماند (${LiveRetry.userText(error)}).", "live dropped x${liveReconnects + 1}: $error"))
+                } else run(app, b.onFailure("تیرالتا دیگر نتوانست به هوش مصنوعی وصل بماند (${LiveRetry.userText(error)}).", "live dropped x${liveReconnects + 1}: $error"))
             }
             override fun onSetupFailed(error: String) {
                 if (!mine()) return
                 val b = bridge ?: return
                 clog("live setup failed: $error")
-                run(app, b.onFailure("ولورا نتوانست وارد گفت‌وگو شود: ${LiveRetry.userText(error)}.", "live setup failed: $error"))
+                run(app, b.onFailure("تیرالتا نتوانست وارد گفت‌وگو شود: ${LiveRetry.userText(error)}.", "live setup failed: $error"))
             }
         })
     }
@@ -293,14 +293,14 @@ object SmartCall {
                 if (!AudioStartPolicy.keepTrying(now - audioWaitFrom, ansAgo)) {
                     gaveUpAudio = true
                     clog("start_audio gave up after $audioTries tries ${sinceAnswer()}")
-                    run(app, b.onFailure("صدای این تماس در دسترس ولورا نیست (شاید Wi-Fi Calling یا محدودیت سازنده‌ی گوشی).", "start_audio failed"))
+                    run(app, b.onFailure("صدای این تماس در دسترس تیرالتا نیست (شاید Wi-Fi Calling یا محدودیت سازنده‌ی گوشی).", "start_audio failed"))
                 } else startAudioOnce(app, p)
             }
             val st = helper?.request("call_state", timeoutMs = 3000)
             var precise: Int? = null
             if (st != null && st.optBoolean("ok")) {
                 if (st.has("state") && !st.isNull("state")) precise = st.optInt("state")
-                if (st.has("voice_net") && !st.isNull("voice_net") && st.optBoolean("voice_net")) run(app, b.onFailure("تماس از راه وای‌فای است و ولورا صدایش را ندارد.", "wifi calling"))
+                if (st.has("voice_net") && !st.isNull("voice_net") && st.optBoolean("voice_net")) run(app, b.onFailure("تماس از راه وای‌فای است و تیرالتا صدایش را ندارد.", "wifi calling"))
             }
             if (precise != lastPrecise) { clog("call state ${stateName(precise)} +${System.currentTimeMillis() - dialAt}ms after dial"); lastPrecise = precise }
             if (precise == 1 && answeredAt == 0L) {
@@ -350,9 +350,9 @@ object SmartCall {
         CallSessionService.stop(ctx)
         if (silent) { bridge = null; setStatus(""); return }
         finalSummary = summary
-        // دلیل کنار رفتن ولورا (آخرین وضعیت) هم گفته می‌شود، نه فقط «سپرده شد»
+        // دلیل کنار رفتن تیرالتا (آخرین وضعیت) هم گفته می‌شود، نه فقط «سپرده شد»
         val why = status.trim().takeIf { handedOver && it.isNotBlank() && it != "تماس دست شماست." }
-        val text = (if (handedOver) "ولورا از تماس با $contact کنار رفت؛ تماس برقرار است و دست شماست. " + (why?.let { "($it) " } ?: "") else "تماس هوشمند با $contact تمام شد. ") + "نتیجه: $summary"
+        val text = (if (handedOver) "تیرالتا از تماس با $contact کنار رفت؛ تماس برقرار است و دست شماست. " + (why?.let { "($it) " } ?: "") else "تماس هوشمند با $contact تمام شد. ") + "نتیجه: $summary"
         setStatus(if (handedOver) "تماس دست شماست." else "تماس تمام شد.")
         try { DastyarApp.app.chat.add("assistant", text) } catch (_: Exception) {}
         CallSessionService.notifyResult(ctx, text)

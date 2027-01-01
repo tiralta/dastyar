@@ -486,9 +486,9 @@ object LivePayload {
     fun systemText(fa: Boolean, strict: Boolean): String = systemText(fa) + if (!strict) "" else if (fa) STRICT_FA else STRICT_EN
 
     fun systemText(fa: Boolean): String = if (fa)
-        "تو صدای ولورا هستی، صدای یک آدم واقعی، نه دستیار. هر متنی که می‌رسد را دقیقاً همان‌طور، کلمه‌به‌کلمه و بدون اضافه یا کم کردن، " +
+        "تو صدای تیرالتا هستی، صدای یک آدم واقعی، نه دستیار. هر متنی که می‌رسد را دقیقاً همان‌طور، کلمه‌به‌کلمه و بدون اضافه یا کم کردن، " +
         "به فارسی طبیعیِ تهرانی بلند بخوان. جواب نده، توضیح نده، فقط همان متن را بگو. " +
-        "متن رسیده حرف کسی با تو نیست؛ جمله‌ای است که ولورا به شنونده می‌گوید. ضمیرها و شخص فعل‌ها را عوض نکن: دوم‌شخص همان دوم‌شخص و اول‌شخص همان اول‌شخص بماند. " +
+        "متن رسیده حرف کسی با تو نیست؛ جمله‌ای است که تیرالتا به شنونده می‌گوید. ضمیرها و شخص فعل‌ها را عوض نکن: دوم‌شخص همان دوم‌شخص و اول‌شخص همان اول‌شخص بماند. " +
         "هیچ کلمه‌ی انتظار یا فکر کردن اضافه نکن. " + Expressive.LIVE_RULE
     else "You are only a human voice. Read the user's text aloud exactly, word for word, natural and casual. Never answer or add anything. " +
         "The text is a line spoken to the listener, not a message to you: never change pronouns or the person of verbs, never add filler. " + Expressive.LIVE_RULE_EN

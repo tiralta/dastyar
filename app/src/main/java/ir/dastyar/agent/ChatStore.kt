@@ -28,7 +28,7 @@ class ChatStore(private val prefs: Prefs) {
 
     @Synchronized
     fun add(role: String, raw: String, shown: String? = null) {
-        // ۲.۳۰.۱: پیام ولورا هرگز توضیح صحنه/لحن («(با خنده)»، «با لحن گرم … گفته شود») نشان نمی‌دهد، از هر مسیری که آمده باشد
+        // ۲.۳۰.۱: پیام تیرالتا هرگز توضیح صحنه/لحن («(با خنده)»، «با لحن گرم … گفته شود») نشان نمی‌دهد، از هر مسیری که آمده باشد
         val text = if (role == "assistant") SafeSpeechText.strip(raw) else raw
         if (text.isBlank()) return
         items.add(ChatMessage(role, text.trim(), shown = shown?.trim()?.takeIf { it.isNotBlank() && role == "user" }))
@@ -40,7 +40,7 @@ class ChatStore(private val prefs: Prefs) {
     fun clear() { items.clear(); prefs.chatCurrentMeta = ""; save(); listeners.toList().forEach { it() } }
 
     /**
-     * ۲.۳۲.۱۴ §56: «گفت‌وگوی جدید» = رشته‌ی دیدنی تازه؛ پیام‌های همین رشته بایگانی می‌شوند (ChatArchive، محدود) و ولورا بعداً می‌تواند
+     * ۲.۳۲.۱۴ §56: «گفت‌وگوی جدید» = رشته‌ی دیدنی تازه؛ پیام‌های همین رشته بایگانی می‌شوند (ChatArchive، محدود) و تیرالتا بعداً می‌تواند
      * با اشاره‌ی کاربر به گذشته («یادته…») آن‌ها را بخواند. هیچ صدایی ذخیره نمی‌شود (فقط متن).
      */
     @Synchronized
@@ -120,12 +120,12 @@ class ChatStore(private val prefs: Prefs) {
     fun contextText(n: Int = 4, withinMs: Long = 3 * 60_000): String {
         val now = System.currentTimeMillis()
         val recent = items.dropLast(1).filter { now - it.time < withinMs }.takeLast(n)
-        return recent.joinToString("\n") { (if (it.role == "user") "کاربر: " else "ولورا: ") + it.text.take(200) }
+        return recent.joinToString("\n") { (if (it.role == "user") "کاربر: " else "تیرالتا: ") + it.text.take(200) }
     }
 }
 
 /**
- * hark-fixes: وقتی «حافظه‌ی ولورا» خاموش است، هر درخواست بی هیچ تاریخچه‌ای به Gemini می‌رفت (recentTurns فقط با حافظه‌ی روشن)
+ * hark-fixes: وقتی «حافظه‌ی تیرالتا» خاموش است، هر درخواست بی هیچ تاریخچه‌ای به Gemini می‌رفت (recentTurns فقط با حافظه‌ی روشن)
  * و دنباله‌ها («با سیم‌کارت دو تماس بگیر»، «اون یکی»، «ساعت هشت باشه») فهمیده نمی‌شد. گفت‌وگوی همین جلسه (ChatStore، همان چیزی که
  * کاربر روی صفحه می‌بیند) به‌صورت چند نوبت تازه‌ی user/model فرستاده می‌شود؛ چیزی در حافظه‌ی بلندمدت ذخیره نمی‌شود (منطق خالص، با تست).
  */

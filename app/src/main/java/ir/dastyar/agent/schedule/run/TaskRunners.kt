@@ -62,7 +62,7 @@ object TaskRunners {
 
     private fun has(ctx: Context, p: String) = ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
 
-    /** ولورا جلوی چشم کاربر است؟ (برای گفتن یادآور با صدا) */
+    /** تیرالتا جلوی چشم کاربر است؟ (برای گفتن یادآور با صدا) */
     fun appActive(): Boolean = try {
         val st = ActivityManager.RunningAppProcessInfo(); ActivityManager.getMyMemoryState(st)
         st.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
@@ -101,10 +101,10 @@ object TaskRunners {
             return Ran(TaskRepository.Outcome(RunState.NEEDS_USER, RunStage.NOTIFIED, "NOTIFIED", "پیامک به $who آماده‌ی لمس توست (خودکار فرستاده نشد).", "ASK_AT_RUN"), false)
         }
         if (!repo.authValid(t)) return Ran(TaskRepository.Outcome(RunState.NEEDS_USER, summary = "مجوز این پیامک معتبر نیست (کار عوض شده)؛ فرستاده نشد.", error = "AUTH"), true)
-        if (!has(ctx, Manifest.permission.SEND_SMS)) return Ran(TaskRepository.Outcome(RunState.BLOCKED_BY_PERMISSION, summary = "اجازه‌ی «ارسال پیامک» ولورا داده نشده؛ پیامک به $who فرستاده نشد.", error = "SEND_SMS"), true)
+        if (!has(ctx, Manifest.permission.SEND_SMS)) return Ran(TaskRepository.Outcome(RunState.BLOCKED_BY_PERMISSION, summary = "اجازه‌ی «ارسال پیامک» تیرالتا داده نشده؛ پیامک به $who فرستاده نشد.", error = "SEND_SMS"), true)
         val number = ContactResolver.numberFor(ctx, p)
             ?: return Ran(TaskRepository.Outcome(RunState.NEEDS_USER, summary = "شماره‌ی $who در مخاطب‌ها عوض شده یا مخاطب پاک شده؛ به شماره‌ی دیگری خودکار پیامک نمی‌فرستم.", error = "CONTACT_CHANGED"), true)
-        // سیم: همان که هنگام زمان‌بندی انتخاب شد (اگر هنوز هست)؛ وگرنه پیش‌فرض پیامک گوشی؛ گوشی دوسیمِ بی‌پیش‌فرض ⇒ سیم ذخیره‌شده‌ی ولورا یا سیم ۱
+        // سیم: همان که هنگام زمان‌بندی انتخاب شد (اگر هنوز هست)؛ وگرنه پیش‌فرض پیامک گوشی؛ گوشی دوسیمِ بی‌پیش‌فرض ⇒ سیم ذخیره‌شده‌ی تیرالتا یا سیم ۱
         var note = ""
         val sims = ir.dastyar.agent.SimProbe.list(ctx)
         var subId = -1
@@ -170,7 +170,7 @@ object TaskRunners {
         ScheduleNotifier.composeWhatsApp(ctx, t, number, p.text, "وقت پیام واتساپ به ${p.name.ifBlank { FaDigits.toFa(p.number) }}", "«${p.text.take(120)}» — لمس کن تا واتساپ با همین متن باز شود؛ «ارسال» را خودت بزن.")
         val shown = ScheduleNotifier.isShowing(ctx, t.id)
         return Ran(TaskRepository.Outcome(if (shown) RunState.NEEDS_USER else RunState.FAILED, if (shown) RunStage.NOTIFIED else RunStage.NONE, if (shown) "NOTIFIED" else "NONE",
-            if (shown) "اعلان پیام واتساپ نشان داده شد؛ ارسال با لمس توست (خودکار فرستاده نشد)." else "اعلان‌های ولورا خاموش است؛ یادآوری پیام واتساپ دیده نشد.",
+            if (shown) "اعلان پیام واتساپ نشان داده شد؛ ارسال با لمس توست (خودکار فرستاده نشد)." else "اعلان‌های تیرالتا خاموش است؛ یادآوری پیام واتساپ دیده نشد.",
             if (shown) "TAP_TO_SEND" else "NOTIF_OFF"), false)
     }
 
@@ -178,13 +178,13 @@ object TaskRunners {
     private suspend fun reminder(ctx: Context, t: Task, r: RunEntity, text: String): Ran {
         val late = System.currentTimeMillis() - r.occurrenceAt > 5 * 60_000L
         val body = text.ifBlank { "یادآور" } + if (late) "\n(دیر رسید: موعدش ساعت ${clockOf(t, r.occurrenceAt)} بود)" else ""
-        ScheduleNotifier.reminder(ctx, t, "یادآور ولورا", body)
+        ScheduleNotifier.reminder(ctx, t, "یادآور تیرالتا", body)
         val shown = ScheduleNotifier.isShowing(ctx, t.id)
         val spoken = speakIfActive("یادآوَری: " + text.ifBlank { "وَقتِش رِسید" })
         return when {
             shown -> Ran(TaskRepository.Outcome(RunState.COMPLETED, RunStage.NOTIFIED, if (spoken) "NOTIFIED+SPOKEN" else "NOTIFIED", "یادآور نشان داده شد" + (if (spoken) " و گفته شد." else "."), null, true), false)
             spoken -> Ran(TaskRepository.Outcome(RunState.COMPLETED, RunStage.NOTIFIED, "SPOKEN", "یادآور با صدا گفته شد (اعلان‌ها خاموش است).", null, true), false)
-            else -> Ran(TaskRepository.Outcome(RunState.FAILED, RunStage.NONE, "NONE", "یادآور «${text.take(60)}» نشان داده نشد: اعلان‌های ولورا خاموش است.", "NOTIF_OFF"), false)
+            else -> Ran(TaskRepository.Outcome(RunState.FAILED, RunStage.NONE, "NONE", "یادآور «${text.take(60)}» نشان داده نشد: اعلان‌های تیرالتا خاموش است.", "NOTIF_OFF"), false)
         }
     }
 
@@ -194,7 +194,7 @@ object TaskRunners {
         val fsi = WakeAlarm.canFullScreen(ctx)
         return if (shown) Ran(TaskRepository.Outcome(RunState.COMPLETED, RunStage.NOTIFIED, if (fsi) "ALARM_FULLSCREEN" else "ALARM_NOTIF",
             "آلارم ساعت ${clockOf(t, r.occurrenceAt)} زنگ زد" + (if (fsi) "." else " (فقط اعلان با صدا؛ اجازه‌ی «اعلان تمام‌صفحه» داده نشده)."), null, true), false)
-        else Ran(TaskRepository.Outcome(RunState.FAILED, RunStage.NONE, "NONE", "آلارم ساعت ${clockOf(t, r.occurrenceAt)} نشان داده نشد: اعلان‌های ولورا خاموش است.", "NOTIF_OFF"), false)
+        else Ran(TaskRepository.Outcome(RunState.FAILED, RunStage.NONE, "NONE", "آلارم ساعت ${clockOf(t, r.occurrenceAt)} نشان داده نشد: اعلان‌های تیرالتا خاموش است.", "NOTIF_OFF"), false)
     }
 
     // ───────── وای‌فای
@@ -248,7 +248,7 @@ class SmsSentReceiver : BroadcastReceiver() {
 }
 
 /**
- * ۲.۲۹: آلارم بیداری خود ولورا: اعلان با کانال آلارم (صدای آلارم، USAGE_ALARM) + fullScreenIntent به [WakeAlarmActivity] روی صفحه‌ی قفل.
+ * ۲.۲۹: آلارم بیداری خود تیرالتا: اعلان با کانال آلارم (صدای آلارم، USAGE_ALARM) + fullScreenIntent به [WakeAlarmActivity] روی صفحه‌ی قفل.
  * «۱۰ دقیقه بعد» با setAlarmClock جدا (کار تازه‌ای ساخته نمی‌شود).
  */
 object WakeAlarm {
@@ -264,8 +264,8 @@ object WakeAlarm {
     private fun channel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
-            nm.createNotificationChannel(NotificationChannel(CH, "آلارم بیداری ولورا", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "آلارم‌هایی که ولورا برای روزهای بعد یا تکراری ماهانه می‌گذارد"
+            nm.createNotificationChannel(NotificationChannel(CH, "آلارم بیداری تیرالتا", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "آلارم‌هایی که تیرالتا برای روزهای بعد یا تکراری ماهانه می‌گذارد"
                 setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
                 enableVibration(true)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC

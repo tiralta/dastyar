@@ -9,7 +9,7 @@ import org.junit.Test
  * بیدارباش دقیق. مثال‌های مرحله‌ی ۱ حدس‌های واقعی Vosk (مدل کوچک فارسی ۰٫۴۲) برای صدای ساختگی (Edge TTS) هستند.
  */
 class WakeMatcherTest {
-    private val p = WakeMatcher.DEFAULT_PHRASE
+    private val p = WakeMatcher.LEGACY_PHRASE
 
     // ───── مرحله‌ی ۲: متن دقیق
     @Test fun verifyAcceptsExactWordAloneOrInSentence() {

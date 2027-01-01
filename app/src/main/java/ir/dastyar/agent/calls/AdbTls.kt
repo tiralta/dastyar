@@ -24,7 +24,7 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509ExtendedTrustManager
 
-/** کلید و گواهی ADB خود ولورا (یک بار ساخته و رمزگذاری‌شده نگه داشته می‌شود). */
+/** کلید و گواهی ADB خود تیرالتا (یک بار ساخته و رمزگذاری‌شده نگه داشته می‌شود). */
 class AdbIdentity(val key: PrivateKey, val cert: X509Certificate) {
     val publicKey get() = cert.publicKey as RSAPublicKey
 

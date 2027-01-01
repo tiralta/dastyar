@@ -15,8 +15,11 @@ package ir.dastyar.agent
  *    داشته باشد؛ وگرنه گفت‌وگو بی‌صدا بسته می‌شود. این مرحله هم‌آواهایی مثل «و لورا هم اومد» را که مرحله‌ی ۱ از هم جدا نمی‌کند رد می‌کند.
  */
 object WakeMatcher {
-    const val DEFAULT_PHRASE = "ولورا"
-    const val DEFAULT_LATIN = "velora"
+    const val DEFAULT_PHRASE = "تیرالتا"
+    const val DEFAULT_LATIN = "tiralta"
+    /** بیدارباش پیش‌فرضِ نسخه‌های قبل از تغییر برند؛ یک نسخه به‌عنوان جایگزین پذیرفته و به پیش‌فرض تازه منتقل می‌شود. */
+    const val LEGACY_PHRASE = "ولورا"
+    const val LEGACY_LATIN = "velora"
     /** پیش‌فرض قدیمی؛ کسی که هنوز همین را دارد به پیش‌فرض تازه منتقل می‌شود. */
     const val OLD_DEFAULT_PHRASE = "سلام دستیار"
 
@@ -35,19 +38,21 @@ object WakeMatcher {
 
     fun isDefaultPhrase(phrase: String) = isDefault(phrase)
 
-    private fun isDefault(phrase: String) = skeleton(phrase).let { it == DEFAULT_PHRASE || it == DEFAULT_LATIN }
+    private fun isDefault(phrase: String) = skeleton(phrase).let { it == DEFAULT_PHRASE || it == DEFAULT_LATIN || it == LEGACY_PHRASE || it == LEGACY_LATIN }
 
     /**
      * املاهای دیگری که مدل Vosk فارسی برای همین صدای «وِلورا» می‌نویسد (بعد از چسباندن کلمه‌های کامل).
      * فقط شکل‌هایی که در گفت‌وگوی عادی فارسی کلمه‌ی واقعی نیستند؛ «لورا»، «فلورا» یا «ولی او را» عمداً نیستند.
      */
+    private val TIRALTA_SPELLINGS = setOf("تیرالتا", "تیرالطا", "تیرلتا", "تیرالتاه", "تیرآلتا")
+
     private val VELORA_SPELLINGS = setOf("ولورا", "ولوورا", "ولیورا", "ولاورا", "ولوارا")
 
     /** شکل‌هایی که در مرحله‌ی ۱ (Vosk) پذیرفته می‌شوند. */
     fun spotTargets(phrase: String): Set<String> {
         val s = skeleton(phrase)
         if (s.isEmpty()) return emptySet()
-        return if (isDefault(phrase)) VELORA_SPELLINGS + DEFAULT_LATIN else setOf(s)
+        return if (isDefault(phrase)) TIRALTA_SPELLINGS + VELORA_SPELLINGS + DEFAULT_LATIN + LEGACY_LATIN else setOf(s)
     }
 
     /** آیا یک رشته کلمه‌ی کامل پشت سر هم دقیقاً یکی از targets می‌شود؟ (مرز کلمه همیشه رعایت می‌شود) */
@@ -237,7 +242,7 @@ object WakeMatcher {
         val t = tokens(text)
         if (t.isEmpty()) return "empty transcript"
         val accepted = mutableListOf(tokens(phrase))
-        if (isDefault(phrase)) { accepted.add(listOf(DEFAULT_PHRASE)); accepted.add(listOf(DEFAULT_LATIN)) }
+        if (isDefault(phrase)) { accepted.add(listOf(DEFAULT_PHRASE)); accepted.add(listOf(DEFAULT_LATIN)); accepted.add(listOf(LEGACY_PHRASE)); accepted.add(listOf(LEGACY_LATIN)) }
         val exact = accepted.filter { it.isNotEmpty() }.any { p ->
             (0..t.size - p.size).any { i -> p.indices.all { j -> t[i + j] == p[j] } }
         }
@@ -388,7 +393,7 @@ object WakeMatcher {
 
     /** اسم‌هایی که از اول جمله برداشته می‌شوند («ولورا، آهنگ بذار» / «Velora, …»). */
     fun aliases(phrase: String): List<String> =
-        if (isDefault(phrase)) listOf(phrase.trim(), DEFAULT_PHRASE, "Velora").distinct() else listOf(phrase.trim())
+        if (isDefault(phrase)) listOf(phrase.trim(), DEFAULT_PHRASE, "Tiralta", LEGACY_PHRASE, "Velora").distinct() else listOf(phrase.trim())
 
     /** خواندن حدس‌های n-best از JSON نتیجه‌ی Vosk: {"alternatives":[{"confidence":..,"text":".."}]} یا {"text":".."}. */
     fun parseAlternatives(json: String?): List<Pair<String, Double>> {

@@ -202,7 +202,7 @@ class PersonalizePage(val ctx: Context, initial: VeloraLook.Look, val host: Host
             }
         }, x1 - 80, cy - 50, x1, cy + 50)
         label("شخصی‌سازی", x1 - 60, cy, 56f, cream, true)
-        label("ظاهر گفتگو و رنگ اصلی ولورا", x1 - 60, cy + 62, 30f, sub, false)
+        label("ظاهر گفتگو و رنگ اصلی تیرالتا", x1 - 60, cy + 62, 30f, sub, false)
         y += 176
         // پیش‌نمایش زنده
         val ph = 520f

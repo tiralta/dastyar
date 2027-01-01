@@ -40,7 +40,7 @@ class SettingsModelTest {
         assertEquals(Ctrl.Value("خیلی سریع"), SettingsState.ctrl("ai.speed", e))
         assertEquals(Ctrl.Value("۲۵ قدم"), SettingsState.ctrl("ai.steps", e))
         assertEquals(Ctrl.Need, SettingsState.ctrl("voice.wake", e.copy(micNotif = false)))
-        assertEquals(Ctrl.Value("ولورا", dim = true), SettingsState.ctrl("voice.phrase", e))
+        assertEquals(Ctrl.Value("تیرالتا", dim = true), SettingsState.ctrl("voice.phrase", e))
         assertEquals(Ctrl.Slider(50, "متوسط", dim = true), SettingsState.ctrl("voice.sens", e))
         assertEquals(Ctrl.Slider(85, "۸۵٪"), SettingsState.ctrl("look.bubble", e))
         assertEquals(Ctrl.Sw(false, dim = true), SettingsState.ctrl("lock.speaker", e))

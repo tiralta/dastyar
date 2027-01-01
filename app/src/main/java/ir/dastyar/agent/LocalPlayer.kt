@@ -28,10 +28,10 @@ import java.nio.ByteOrder
 /**
  * پخش‌کننده‌ی داخلی برای فایل‌های صوتی خود گوشی، وقتی پخش‌کننده‌ی موزیکی روی گوشی نیست
  * یا پخش‌کننده‌ی گوشی با Intent پخش را شروع نکرد. با media_control (pause/next/previous/stop) کنترل می‌شود.
- * نشست رسانه (MediaSession) دارد تا دکمه‌های هدفون/اعلان رسانه کار کنند، و اعلانش دکمه‌ی «صحبت با ولورا» دارد.
+ * نشست رسانه (MediaSession) دارد تا دکمه‌های هدفون/اعلان رسانه کار کنند، و اعلانش دکمه‌ی «صحبت با تیرالتا» دارد.
  *
  * از ۲.۲۳: رمزگشایی با MediaExtractor + MediaCodec و پخش با AudioTrack خودمان ([CodecSong])، تا PCM دقیقی که به بلندگو
- * می‌رود را داشته باشیم و از آن مرجع حذف پژواک بسازیم ([EchoReference]) — بیدارباش وسط آهنگِ خود ولورا از بلندگو.
+ * می‌رود را داشته باشیم و از آن مرجع حذف پژواک بسازیم ([EchoReference]) — بیدارباش وسط آهنگِ خود تیرالتا از بلندگو.
  * اگر فایلی با MediaCodec باز نشد، همان آهنگ با MediaPlayer (بدون مرجع AEC) پخش می‌شود.
  * موقع گوش دادن به دستور پخش کامل مکث می‌شود ([holdForListening]) و بعد ادامه پیدا می‌کند ([releaseHold]، [AssistantHold]).
  */
@@ -71,7 +71,7 @@ object LocalPlayer {
 
     val active get() = song != null || mp != null
 
-    /** مکث‌شده به‌خاطر گوش دادن ولورا (در پایان خودکار ادامه می‌دهد) */
+    /** مکث‌شده به‌خاطر گوش دادن تیرالتا (در پایان خودکار ادامه می‌دهد) */
     val heldForListening get() = hold.held
 
     /** آرام شدن به درخواست فوکوس اپ دیگر */
@@ -304,7 +304,7 @@ object LocalPlayer {
     fun positionMs(): Long = song?.positionMs() ?: try { mp?.currentPosition?.toLong() ?: 0L } catch (_: Exception) { 0L }
     fun isPlaying() = song?.isPlaying == true || try { mp?.isPlaying == true } catch (_: Exception) { false }
 
-    /** مکث کامل برای شنیدن دستور (بیدارباش، تپ گوی، «صحبت با ولورا»). true یعنی همین الان مکث شد. */
+    /** مکث کامل برای شنیدن دستور (بیدارباش، تپ گوی، «صحبت با تیرالتا»). true یعنی همین الان مکث شد. */
     @Synchronized fun holdForListening(): Boolean {
         if (!hold.hold(isPlaying())) return false
         pauseEngine()
@@ -419,7 +419,7 @@ object LocalPlayer {
         } catch (_: Exception) { null }
     }
 
-    /** وضعیت نشست و اعلان رسانه (با «صحبت با ولورا») به‌روز شود. */
+    /** وضعیت نشست و اعلان رسانه (با «صحبت با تیرالتا») به‌روز شود. */
     private fun publish() {
         val ctx = appCtx ?: return
         val s = session ?: return
@@ -435,7 +435,7 @@ object LocalPlayer {
         try {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-                nm.createNotificationChannel(NotificationChannel(CH, "پخش‌کننده‌ی ولورا", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); setShowBadge(false) })
+                nm.createNotificationChannel(NotificationChannel(CH, "پخش‌کننده‌ی تیرالتا", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); setShowBadge(false) })
             nm.notify(NOTIF_ID, buildNotification(ctx, s, playing))
         } catch (_: Exception) {}
     }
@@ -449,14 +449,14 @@ object LocalPlayer {
             val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CH) else Notification.Builder(ctx))
                 .setSmallIcon(if (playing) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause)
                 .setLargeIcon(UiKit.logoBitmap(ctx))
-                .setContentTitle(title.ifBlank { "پخش‌کننده‌ی ولورا" })
-                .setContentText("ولورا")
+                .setContentTitle(title.ifBlank { "پخش‌کننده‌ی تیرالتا" })
+                .setContentText("تیرالتا")
                 .setOngoing(playing)
                 .setShowWhen(false)
                 .addAction(Notification.Action.Builder(null, "قبلی", cmd("previous", 31)).build())
                 .addAction(Notification.Action.Builder(null, if (playing) "مکث" else "پخش", cmd(if (playing) "pause" else "play", 32)).build())
                 .addAction(Notification.Action.Builder(null, "بعدی", cmd("next", 33)).build())
-                .addAction(Notification.Action.Builder(null, "صحبت با ولورا", talk).build())
+                .addAction(Notification.Action.Builder(null, "صحبت با تیرالتا", talk).build())
                 .setStyle(Notification.MediaStyle().setMediaSession(s.sessionToken).setShowActionsInCompactView(1, 2, 3))
             return b.build()
         }

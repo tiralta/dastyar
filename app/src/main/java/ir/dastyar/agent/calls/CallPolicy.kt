@@ -5,18 +5,18 @@ package ir.dastyar.agent.calls
  * تشخیص پایان تماس، و تا کی برای باز شدن صدای تماس صبر شود.
  */
 
-/** چه کسی تماس را قطع می‌کند. ولورا خودش فقط با end_call پذیرفته‌شده یا دستور کاربر قطع می‌کند؛ خطاها هرگز. */
+/** چه کسی تماس را قطع می‌کند. تیرالتا خودش فقط با end_call پذیرفته‌شده یا دستور کاربر قطع می‌کند؛ خطاها هرگز. */
 object HangupPolicy {
     enum class Initiator { USER, MODEL, REMOTE, ERROR, TIMEOUT }
 
     /**
-     * end_call مدل فقط وقتی پذیرفته است که گفت‌وگو واقعاً شروع شده باشد: طرف مقابل حرف زده، ولورا خودش را معرفی کرده
+     * end_call مدل فقط وقتی پذیرفته است که گفت‌وگو واقعاً شروع شده باشد: طرف مقابل حرف زده، تیرالتا خودش را معرفی کرده
      * و در فاز گفت‌وگوست. پیش از آن (بوق، پیغام اپراتور، قبل از معرفی) end_call به «سپردن تماس به کاربر» تبدیل می‌شود.
      */
     fun modelMayHangUp(phase: CallBridge.Phase, disclosed: Boolean, farLines: Int): Boolean =
         phase == CallBridge.Phase.CONVERSING && disclosed && farLines > 0
 
-    /** آیا ولورا (با helper) خط را قطع کند؟ */
+    /** آیا تیرالتا (با helper) خط را قطع کند؟ */
     fun mayHangUp(by: Initiator, modelAccepted: Boolean = false): Boolean = when (by) {
         Initiator.USER -> true
         Initiator.MODEL -> modelAccepted
@@ -64,7 +64,7 @@ object LiveRetry {
 
 /**
  * پایان تماس: وضعیت دقیق helper (اگر هست) معتبرتر از حالت صدای گوشی است. حالت صدا موقع باز شدن صدای تماس به‌دست helper
- * گاهی چند لحظه از IN_CALL بیرون می‌پرد؛ قبلاً سه نمونه‌ی پشت‌سرهم (۲ ثانیه) کافی بود تا ولورا تماس را «تمام‌شده» بداند و کنار برود.
+ * گاهی چند لحظه از IN_CALL بیرون می‌پرد؛ قبلاً سه نمونه‌ی پشت‌سرهم (۲ ثانیه) کافی بود تا تیرالتا تماس را «تمام‌شده» بداند و کنار برود.
  */
 class CallEndTracker(private val noPreciseLimit: Int = 6, private val preciseLimit: Int = 2) {
     private var sawCall = false

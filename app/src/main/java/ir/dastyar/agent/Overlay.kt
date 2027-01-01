@@ -67,7 +67,7 @@ class Overlay(private val service: AgentService) {
     private var shown = false
     private val hideRunnable = Runnable { hideNow() }
 
-    /** گوی واحد (OrbStage): تپ = بزرگ ↔ کوچک (وقتی بیکار است: صحبت با ولورا)، لمس طولانی = توقف. */
+    /** گوی واحد (OrbStage): تپ = بزرگ ↔ کوچک (وقتی بیکار است: صحبت با تیرالتا)، لمس طولانی = توقف. */
     private val stage by lazy {
         OrbStage(service, service.prefs, raiseCard = { raiseCard() },
             idle = { !service.sessionActive && !service.isRunning },
@@ -217,7 +217,7 @@ class Overlay(private val service: AgentService) {
 
     fun showListening(text: String) = ui {
         val fresh = !shown
-        // گوی بزرگ وسط صفحه: بیدار شدن تازه با لوگوی ولورا و ذره‌ها؛ نوبت بعدی گفت‌وگو فقط ورود نرم (از کوچک: بزرگ شدن)
+        // گوی بزرگ وسط صفحه: بیدار شدن تازه با لوگوی تیرالتا و ذره‌ها؛ نوبت بعدی گفت‌وگو فقط ورود نرم (از کوچک: بزرگ شدن)
         stageMade = true
         stage.enter(burst = fresh)
         orbMode = OrbView.Mode.LISTENING
@@ -248,7 +248,7 @@ class Overlay(private val service: AgentService) {
 
     fun showSpeaking(text: String) = ui {
         orbMode = OrbView.Mode.SPEAKING; showCard()
-        title.text = "ولورا"; status.text = text
+        title.text = "تیرالتا"; status.text = text
     }
 
     fun showDone(message: String, success: Boolean) = ui {

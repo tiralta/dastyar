@@ -44,7 +44,7 @@ class VeloraOrbLayer(ctx: Context, private val fit: () -> VeloraSpec.Fit?, var e
     /** عکس محوشده‌ی محتوای پشت (یک‌چهارم اندازه) */
     var backdrop: Bitmap? = null
     /**
-     * ۲.۲۹.۳: گوی انتخابی کاربر (تنظیمات ← صدا و گوی). null = نشان ولورا (پیش‌فرض، رفتار دقیق ۲.۲۹.۲).
+     * ۲.۲۹.۳: گوی انتخابی کاربر (تنظیمات ← صدا و گوی). null = نشان تیرالتا (پیش‌فرض، رفتار دقیق ۲.۲۹.۲).
      * در سربرگ همیشه نشان است؛ هنگام بزرگ شدن نشان به این گوی cross-fade می‌شود (k ∈ [CF0, CF1]) و برگشت برعکس.
      */
     var chosen: Bitmap? = null; set(v) { field = v; invalidate() }

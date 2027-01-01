@@ -171,6 +171,12 @@ class Prefs(context: Context) {
                 if (cur == null || cur.trim() == WakeMatcher.OLD_DEFAULT_PHRASE) sp.edit().putString("wake_phrase", WakeMatcher.DEFAULT_PHRASE).apply()
                 sp.edit().putBoolean("wake_v215", true).apply()
             }
+            // تغییر برند: کسی که هنوز پیش‌فرض قبلی («ولورا») را دارد به «تیرالتا» می‌رود؛ «ولورا» یک نسخه جایگزین پذیرفته می‌ماند.
+            if (!sp.getBoolean("wake_tiralta", false)) {
+                val cur = sp.getString("wake_phrase", null)
+                if (cur != null && WakeMatcher.tokens(cur).joinToString("") == WakeMatcher.LEGACY_PHRASE) sp.edit().putString("wake_phrase", WakeMatcher.DEFAULT_PHRASE).apply()
+                sp.edit().putBoolean("wake_tiralta", true).apply()
+            }
             return sp.getString("wake_phrase", WakeMatcher.DEFAULT_PHRASE) ?: WakeMatcher.DEFAULT_PHRASE
         }
         set(v) = sp.edit().putString("wake_phrase", v.trim().ifEmpty { WakeMatcher.DEFAULT_PHRASE }).putBoolean("wake_v215", true).apply()

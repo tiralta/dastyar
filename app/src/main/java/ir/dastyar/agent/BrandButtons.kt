@@ -26,7 +26,7 @@ private val GOLD_D = Color.parseColor("#8A6A1F")
 private val INK = Color.parseColor("#120F08")
 
 /**
- * دکمه‌ی ورود به حالت صوتی: لوگوی تازه‌ی ولورا در دایره، هاله‌ی گرمی که آرام نفس می‌کشد،
+ * دکمه‌ی ورود به حالت صوتی: لوگوی تازه‌ی تیرالتا در دایره، هاله‌ی گرمی که آرام نفس می‌کشد،
  * کوچک شدن هنگام فشار و موج طلایی. «حذف انیمیشن‌ها» = بدون نفس کشیدن.
  */
 class GoldVoiceButton(context: Context) : View(context) {
@@ -40,7 +40,7 @@ class GoldVoiceButton(context: Context) : View(context) {
 
     init {
         isClickable = true; isFocusable = true
-        contentDescription = "حالت صوتی: صحبت با ولورا"
+        contentDescription = "حالت صوتی: صحبت با تیرالتا"
         background = RippleDrawable(ColorStateList.valueOf(0x55F5D27A), null, GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) })
         UiKit.pressScale(this, 0.9f)
     }
@@ -58,7 +58,7 @@ class GoldVoiceButton(context: Context) : View(context) {
         val gr = half * (0.9f + 0.1f * breath)
         p.shader = RadialGradient(cx, cy, gr, intArrayOf(withAlpha(GOLD, 0.35f + 0.2f * breath), Color.TRANSPARENT), floatArrayOf(0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, gr, p)
-        // لوگوی تازه‌ی ولورا (velora_logo) در دایره، با حاشیه‌ی طلایی کم‌رنگ (نشان قدیمی «V» دیگر کشیده نمی‌شود)
+        // لوگوی تازه‌ی تیرالتا (velora_logo) در دایره، با حاشیه‌ی طلایی کم‌رنگ (نشان قدیمی «V» دیگر کشیده نمی‌شود)
         p.shader = null
         val d = logo
         if (d != null) {

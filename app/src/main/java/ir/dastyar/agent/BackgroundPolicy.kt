@@ -7,7 +7,7 @@ package ir.dastyar.agent
  */
 object BackgroundPolicy {
     enum class MusicRoute {
-        /** پخش‌کننده‌ی داخلی ولورا (فایل‌های خود گوشی): هیچ اپی باز نمی‌شود */
+        /** پخش‌کننده‌ی داخلی تیرالتا (فایل‌های خود گوشی): هیچ اپی باز نمی‌شود */
         IN_APP_PLAYER,
         /** اتصال MediaBrowser به سرویس پخش اپ و playFromSearch: اپ جلو نمی‌آید */
         MEDIA_BROWSER,
@@ -70,11 +70,11 @@ object BackgroundPolicy {
     /**
      * @param origin اپی که کاربر هنگام شروع کار در آن بود (null یعنی معلوم نیست)
      * @param current اپی که الان جلوست
-     * @param own پکیج خود ولورا
+     * @param own پکیج خود تیرالتا
      * @param launchers پکیج‌های صفحه‌ی اصلی (لانچر)
      * @param tools ابزارهایی که در این کار اجرا شد
      * @param success کار با موفقیت تمام شد
-     * @param pendingQuestion ولورا سؤالی پرسیده و کار ادامه دارد
+     * @param pendingQuestion تیرالتا سؤالی پرسیده و کار ادامه دارد
      * @param videoPlayed ویدیو پخش شد (کاربر می‌خواهد ببیند)
      */
     fun returnTo(
@@ -87,7 +87,7 @@ object BackgroundPolicy {
         if (!success || pendingQuestion || callPlaced || videoPlayed) return Return.NONE
         if (tools.isEmpty() || tools.any { it in FOREGROUND_GOAL_TOOLS }) return Return.NONE
         if (wantsToSee(request)) return Return.NONE
-        // اپ تازه را خود کاربر جلو آورده (مثلاً وسط کار اپ را عوض کرده)؟ فقط وقتی ولورا اپ‌ها را عوض کرده برگرد
+        // اپ تازه را خود کاربر جلو آورده (مثلاً وسط کار اپ را عوض کرده)؟ فقط وقتی تیرالتا اپ‌ها را عوض کرده برگرد
         val switched = tools.any { it in APP_SWITCHING_TOOLS }
         if (!switched) return Return.NONE
         return when {

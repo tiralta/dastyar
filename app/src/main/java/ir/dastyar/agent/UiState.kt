@@ -7,9 +7,9 @@ package ir.dastyar.agent
 
 /** چهار گام راه‌اندازی، به همان ترتیبی که در شروع و تنظیمات نشان داده می‌شوند. */
 enum class SetupStep(val title: String, val sub: String, val ok: String) {
-    ACCESSIBILITY("دسترس‌پذیری", "ولورا صفحه را می‌بیند و به‌جای شما تپ و تایپ می‌کند؛ فیلد رمز هرگز خوانده نمی‌شود.", "روشن"),
+    ACCESSIBILITY("دسترس‌پذیری", "تیرالتا صفحه را می‌بیند و به‌جای شما تپ و تایپ می‌کند؛ فیلد رمز هرگز خوانده نمی‌شود.", "روشن"),
     OVERLAY("نمایش روی برنامه‌ها", "گوی شناور هنگام کار و باز کردن صفحه‌ی تماس از پس‌زمینه.", "مجاز"),
-    MICROPHONE("میکروفون", "برای شنیدن «ولورا» و فرمان‌های صوتی فارسی.", "مجاز"),
+    MICROPHONE("میکروفون", "برای شنیدن «تیرالتا» و فرمان‌های صوتی فارسی.", "مجاز"),
     GEMINI_KEY("کلید Gemini", "کلید رایگان را از aistudio.google.com/apikey بگیرید و این‌جا بچسبانید.", "وصل")
 }
 
@@ -78,8 +78,8 @@ class OnboardingFlow(start: Int = 0) {
 }
 
 /**
- * کارت‌های «✓ انجام شد — …» زیر جواب ولورا، از گزارش اقدام‌ها (فقط نام ابزار، اپ و نتیجه؛ بدون محتوا).
- * هر اقدام موفق به اولین جواب ولورا بعد از آن نسبت داده می‌شود، به شرطی که بعد از پیام قبلی کاربر بوده باشد.
+ * کارت‌های «✓ انجام شد — …» زیر جواب تیرالتا، از گزارش اقدام‌ها (فقط نام ابزار، اپ و نتیجه؛ بدون محتوا).
+ * هر اقدام موفق به اولین جواب تیرالتا بعد از آن نسبت داده می‌شود، به شرطی که بعد از پیام قبلی کاربر بوده باشد.
  */
 object ToolCards {
     data class Entry(val time: Long, val tool: String, val pkg: String, val outcome: String)
@@ -106,7 +106,7 @@ object ToolCards {
         return Card(title, if (e.pkg.isBlank()) e.tool else "${e.tool} · ${e.pkg}")
     }
 
-    /** @return نگاشت اندیس پیام ولورا → کارت‌های آن نوبت (به ترتیب زمان، بی‌تکرار) */
+    /** @return نگاشت اندیس پیام تیرالتا → کارت‌های آن نوبت (به ترتیب زمان، بی‌تکرار) */
     fun assign(messages: List<Pair<String, Long>>, entries: List<Entry>): Map<Int, List<Card>> {
         val out = mutableMapOf<Int, List<Card>>()
         val used = BooleanArray(entries.size)
@@ -141,7 +141,7 @@ object HomeStatus {
         voice == "speaking" -> View("دارم جواب می‌دم…", "برای توقف، روی گوی بزن", Orb.SPEAKING, true)
         voice == "error" -> View("مشکلی پیش اومد", voiceText.ifBlank { "دوباره روی گوی بزن" }, Orb.ERROR, false)
         running -> View("دارم انجامش می‌دم…", step?.ifBlank { null } ?: "یه لحظه صبر کن", Orb.WORKING, false)
-        wakeOn -> View("گوش می‌دم…", "بگو: «${wakePhrase.ifBlank { "ولورا" }}»", Orb.AMBIENT, false)
+        wakeOn -> View("گوش می‌دم…", "بگو: «${wakePhrase.ifBlank { "تیرالتا" }}»", Orb.AMBIENT, false)
         else -> View("آماده‌ام", "برای شروع، روی گوی بزن", Orb.IDLE, false)
     }
 }

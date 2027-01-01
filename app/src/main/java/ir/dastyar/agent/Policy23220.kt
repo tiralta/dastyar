@@ -9,7 +9,7 @@ package ir.dastyar.agent
 
 /**
  * run 50910691295 API 30 (wake): synthetic «… ساعت چنده؟»; Vosk «ساعت چنده» (right), cloud «Velora, touch and go» (Persian heard as English).
- * §102 ran first: no independent text agreed → second model «ولورا، صبح‌بخیر.» → «three different texts» → ASK_AGAIN, the command was lost;
+ * §102 ran first: no independent text agreed → second model «تیرالتا، صبح‌بخیر.» → «three different texts» → ASK_AGAIN, the command was lost;
  * the 2.25.1 script rule (stray Latin ⇒ the Persian alternative) never got its turn.
  * Rule (one decision point, an order): the cloud text first goes through [SttScript.choose]; §102 compares the RESULT with the independent texts.
  */

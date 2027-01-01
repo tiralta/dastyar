@@ -40,7 +40,7 @@ object TaskInterrupt {
         "stop", "cancel", "never mind", "forget it"
     ).map { VoiceText.normFa(it) }.sortedByDescending { it.length }
     /** کلمه‌هایی که کنار لغو معنی را عوض نمی‌کنند («نه نمی‌خوام»، «ولش کن دیگه»، «همه رو کنسل کن») */
-    private val cancelFillers = setOf("نه", "دیگه", "لطفا", "اصلا", "ولورا", "velora", "خب", "پس", "فعلا", "اونو", "اون", "اینو", "این", "کار", "رو", "همه", "همشو", "همه‌شو", "همه رو", "همرو", "no", "please")
+    private val cancelFillers = setOf("نه", "دیگه", "لطفا", "اصلا", "ولورا", "تیرالتا", "tiralta", "velora", "خب", "پس", "فعلا", "اونو", "اون", "اینو", "این", "کار", "رو", "همه", "همشو", "همه‌شو", "همه رو", "همرو", "no", "please")
         .map { VoiceText.normFa(it) }.toSet()
     private val allWords = setOf("همه", "همشو", "همرو", "همه‌شو", "همه‌رو", "all").map { VoiceText.normFa(it) }.toSet()
     /** نشانه‌های اصلاح همان کار؛ با این‌ها «هم/بعد» درخواست تازه حساب نمی‌شود و تصمیم با مدل است */

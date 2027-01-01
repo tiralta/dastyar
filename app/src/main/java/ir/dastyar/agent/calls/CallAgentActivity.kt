@@ -25,7 +25,7 @@ class CallAgentActivity : AppCompatActivity(), SmartCall.Ui {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val root = UiKit.column(this, 16).apply { setBackgroundColor(UiKit.c(UiKit.BG_DEEP)) }
         root.addView(UiKit.text(this, "تماس هوشمند · ${SmartCall.contact}", 20f, isBold = true))
-        root.addView(UiKit.text(this, "ولورا خودش را دستیار هوش مصنوعی معرفی می‌کند. صدای تماس ضبط و ذخیره نمی‌شود.", 12f, UiKit.MUTED))
+        root.addView(UiKit.text(this, "تیرالتا خودش را دستیار هوش مصنوعی معرفی می‌کند. صدای تماس ضبط و ذخیره نمی‌شود.", 12f, UiKit.MUTED))
         status = UiKit.text(this, SmartCall.status, 14f, UiKit.PRIMARY).apply { setPadding(0, UiKit.dp(this@CallAgentActivity, 10), 0, UiKit.dp(this@CallAgentActivity, 6)) }
         root.addView(status)
         lines = UiKit.column(this)
@@ -53,7 +53,7 @@ class CallAgentActivity : AppCompatActivity(), SmartCall.Ui {
             if (shown > 0 && lines.childCount > 0) { lines.removeViewAt(lines.childCount - 1); shown-- }
             for (i in shown until t.size) {
                 val l = t[i]
-                lines.addView(UiKit.text(this, (if (l.fromVelora) "ولورا: " else "${SmartCall.contact}: ") + l.text, 15f, if (l.fromVelora) UiKit.PRIMARY2 else UiKit.TEXT).apply {
+                lines.addView(UiKit.text(this, (if (l.fromVelora) "تیرالتا: " else "${SmartCall.contact}: ") + l.text, 15f, if (l.fromVelora) UiKit.PRIMARY2 else UiKit.TEXT).apply {
                     gravity = if (l.fromVelora) Gravity.START else Gravity.END
                     background = UiKit.rounded(if (l.fromVelora) UiKit.SURFACE2 else UiKit.SURFACE, 14, this@CallAgentActivity, UiKit.STROKE)
                     val pd = UiKit.dp(this@CallAgentActivity, 10); setPadding(pd, pd, pd, pd)

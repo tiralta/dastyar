@@ -47,7 +47,7 @@ object CrashLog {
     fun report(entries: List<Entry>): String =
         if (entries.isEmpty()) "No crashes recorded." else entries.joinToString("\n\n──────────\n\n") { it.text }
 
-    /** یک خط خلاصه برای «عیب‌یابی صدا»: نوع خطا و اولین خط کد خود ولورا */
+    /** یک خط خلاصه برای «عیب‌یابی صدا»: نوع خطا و اولین خط کد خود تیرالتا */
     fun summary(e: Entry): String {
         val lines = e.text.lines()
         val ex = lines.firstOrNull { it.contains("Exception") || it.contains("Error") }?.trim()?.take(140) ?: lines.getOrNull(2)?.take(140) ?: ""

@@ -17,7 +17,7 @@ class OrbCatalogTest {
 
     @Test fun defaultIsVeloraEmblem() {
         assertEquals("emblem", OrbCatalog.DEFAULT)
-        assertEquals("نشان ولورا", OrbCatalog.byId(null).fa)
+        assertEquals("نشان تیرالتا", OrbCatalog.byId(null).fa)
         assertEquals("emblem", OrbCatalog.normalize("nope"))
         assertEquals("emblem", OrbCatalog.normalize(""))
         // کسی که قبلاً دود طلایی را انتخاب کرده همان را نگه می‌دارد

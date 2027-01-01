@@ -15,7 +15,7 @@ package ir.dastyar.agent
  *
  * Evidence (offline, the app's own wake model vosk-model-small-fa-0.42 with maxAlternatives 7, the app's WakeMatcher.spot rules ported
  * 1:1, synthetic CI voices; corpus /workspace/work/wakeneg, recorded outputs in app/src/test/resources/wake_corpus.json):
- *  - the model has no word «ولورا»: the real name comes out as everyday words — «و لورا» (ganji), «و نورا»/«و لورا» (amir), «ولی او را»/
+ *  - the model has no word «تیرالتا»: the real name comes out as everyday words — «و لورا» (ganji), «و نورا»/«و لورا» (amir), «ولی او را»/
  *    «وی او را» (gyro); stage 1 accepts the joined forms («و»+«لورا», «ولی»+«و»+«را» = «ولیورا» ∈ the accepted spellings);
  *  - so everyday Persian is a stage-1 hit too: «ولی او را ندیدم» → Vosk «ولی و را ندیده‌ام» (guess #2), «و لورا رفت» (guess #1),
  *    a TV monologue «… و لورا با دوستانش به سفر رفت بچه‌ها ولی اونا رو …» (guess #2): 8 of 156 negative clips (TV speech, similar words,
@@ -90,7 +90,7 @@ object WakeTrust {
     /**
      * The cloud transcript did not have the name ([verifyWhy] != null) and wrote an everyday word where stage 1 found it: «similar word …»,
      * or the name only as several words one of which is such a word («و لورا رفت»). The CI wake fixture shows the cloud writes the real
-     * name as one word («ولورا ساعت چنده؟», runs 51438520436 / 51531892552), so this is ordinary speech, never «confident».
+     * name as one word («تیرالتا ساعت چنده؟», runs 51438520436 / 51531892552), so this is ordinary speech, never «confident».
      */
     fun cloudHeardSimilar(verifyWhy: String?, transcript: String = ""): Boolean {
         if (verifyWhy == null) return false

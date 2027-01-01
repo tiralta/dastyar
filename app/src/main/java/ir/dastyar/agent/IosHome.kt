@@ -120,7 +120,7 @@ object IosHome {
         val weather = card(ctx, wArt).apply {
             content.addView(cardTitle(ctx, R.drawable.ic_sun, "هوا"))
             content.addView(spacer(ctx)); content.addView(wTemp); content.addView(spacer(ctx)); content.addView(wLabel); content.addView(wIcon)
-            frame.contentDescription = "هوا؛ برای پرسیدن از ولورا بزنید، برای تغییر شهر نگه دارید"
+            frame.contentDescription = "هوا؛ برای پرسیدن از تیرالتا بزنید، برای تغییر شهر نگه دارید"
             frame.setOnClickListener { onWeather() }
             frame.setOnLongClickListener { onWeatherLong(); true }
         }
@@ -233,7 +233,7 @@ object IosHome {
         w.musicBtn.contentDescription = if (np?.playing == true) "توقف پخش" else "پخش آهنگ"
     }
 
-    /** پخش/توقف: پخش‌کننده‌ی خود ولورا مستقیم؛ اپ دیگر با کلید رسانه (بدون اجازه‌ی اضافه). */
+    /** پخش/توقف: پخش‌کننده‌ی خود تیرالتا مستقیم؛ اپ دیگر با کلید رسانه (بدون اجازه‌ی اضافه). */
     fun toggleMusic(ctx: Context): Boolean {
         val np = nowPlaying(ctx) ?: return false
         if (np.own) { if (np.playing) LocalPlayer.pause() else LocalPlayer.resume(); return true }
@@ -304,7 +304,7 @@ object IosHome {
         background = UiKit.ripple(GradientDrawable(GradientDrawable.Orientation.TL_BR,
             intArrayOf(UiKit.c(UiKit.PRIMARY2), UiKit.c(UiKit.PRIMARY), UiKit.c(UiKit.GOLD_DARK))).apply { shape = GradientDrawable.OVAL })
         elevation = dp(ctx, 4).toFloat()
-        contentDescription = "صحبت با ولورا"
+        contentDescription = "صحبت با تیرالتا"
         isClickable = true
         UiKit.pressScale(this, 0.9f)
     }

@@ -62,7 +62,7 @@ class VoiceEnrollActivity : AppCompatActivity() {
         top.addView(UiKit.text(this, "ثبت صدای من", 22f, isBold = true).apply { setPadding(UiKit.dp(ctx, 10), 0, 0, 0); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) })
         root.addView(top)
         val card = UiKit.card(this)
-        card.addView(UiKit.text(this, "ولورا بعد از ثبت، فقط به صدای شما جواب می‌دهد. ${fa(SpeakerVerify.ENROLL_SAMPLES)} جمله را با صدای معمول خودتان بگویید؛ کنار هر جمله نوشته شده گوشی کجا باشد (نزدیک، روی میز، آرام، بلند) تا ولورا صدای شما را در همه‌ی این حالت‌ها بشناسد.\n" +
+        card.addView(UiKit.text(this, "تیرالتا بعد از ثبت، فقط به صدای شما جواب می‌دهد. ${fa(SpeakerVerify.ENROLL_SAMPLES)} جمله را با صدای معمول خودتان بگویید؛ کنار هر جمله نوشته شده گوشی کجا باشد (نزدیک، روی میز، آرام، بلند) تا تیرالتا صدای شما را در همه‌ی این حالت‌ها بشناسد.\n" +
             "از صدا فقط یک «اثر صدا» (چند عدد) روی همین گوشی نگه داشته می‌شود؛ خود صدا ذخیره یا جایی فرستاده نمی‌شود.", 13f, UiKit.MUTED))
         prompt = UiKit.text(this, "", 18f, isBold = true).apply { setPadding(0, UiKit.dp(ctx, 16), 0, UiKit.dp(ctx, 6)) }
         card.addView(prompt)
@@ -223,7 +223,7 @@ class VoiceEnrollActivity : AppCompatActivity() {
                 samples.clear()
                 if (SpeakerVerify.weak(p)) AudioDiag.log("security", "voiceprint is weak (leave-one-out mean < ${p.params.weakLoo})")
                 refresh(if (SpeakerVerify.weak(p)) "✓ صدای شما ثبت شد، ولی نمونه‌ها با هم خیلی شبیه نبودند (نویز یا فاصله). برای تشخیص بهتر، در جای آرام «ثبت دوباره» بزنید."
-                    else "✓ صدای شما ثبت شد. از حالا ولورا فقط به صدای شما جواب می‌دهد. با «آزمایش» امتحان کنید (چند جمله‌ی کامل).")
+                    else "✓ صدای شما ثبت شد. از حالا تیرالتا فقط به صدای شما جواب می‌دهد. با «آزمایش» امتحان کنید (چند جمله‌ی کامل).")
             } finally { busy = false }
         }
     }

@@ -103,7 +103,7 @@ object TaskExecutor {
         var probe = PermissionProbe.snapshot(ctx)
         Schedule.log("pre ${Schedule.short(t.id)} ${PermissionProbe.describe(probe)} policy=${t.policy}")
         // hark-fixes (لاگ ۲.۲۸.۰، ۱۹:۲۳:۰۰ «NEEDS_USER/NONE NO_DEFAULT_SIM»): کاری که بی سیمِ ذخیره‌شده ساخته شده (نسخه‌ی قبل، یا گوشی
-        // آن موقع سیم پیش‌فرض داشت) روی گوشی دوسیمِ «هر بار بپرس» دیگر بی‌صدا رها نمی‌شود: سیمِ ذخیره‌شده‌ی ولورا، وگرنه سیم ۱؛ و در
+        // آن موقع سیم پیش‌فرض داشت) روی گوشی دوسیمِ «هر بار بپرس» دیگر بی‌صدا رها نمی‌شود: سیمِ ذخیره‌شده‌ی تیرالتا، وگرنه سیم ۱؛ و در
         // اعلان نتیجه گفته می‌شود با کدام سیم زده شد.
         var fallbackSim: ir.dastyar.agent.SimChoice.Sim? = null
         val p0 = t.params
@@ -132,7 +132,7 @@ object TaskExecutor {
             return
         }
         val svc = AgentService.instance
-        if (svc == null) { close(ctx, repo, t, r, TaskRepository.Outcome(RunState.BLOCKED_BY_PERMISSION, summary = "سرویس دسترس‌پذیری ولورا خاموش است؛ تماس با $name زده نشد.", error = "ACCESSIBILITY_OFF"), offerTap = false); return }
+        if (svc == null) { close(ctx, repo, t, r, TaskRepository.Outcome(RunState.BLOCKED_BY_PERMISSION, summary = "سرویس دسترس‌پذیری تیرالتا خاموش است؛ تماس با $name زده نشد.", error = "ACCESSIBILITY_OFF"), offerTap = false); return }
         val op = ScheduledCallOp(smart = t.op == OpType.SMART_CALL, number = number, label = name, goal = p.goal, contact = !p.raw, preauthorized = repo.authValid(t),
             simAccountComponent = fallbackSim?.accountComponent ?: p.simAccountComponent, simAccountId = fallbackSim?.accountId ?: p.simAccountId)
         val res = try { svc.actions.executeScheduled(op) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { "خطا: ${e.javaClass.simpleName}" }
@@ -193,7 +193,7 @@ object ScheduleNotifier {
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(listIntent(ctx))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             // روی صفحه‌ی قفل اسم مخاطب نشان داده نمی‌شود
-            .setPublicVersion(NotificationCompat.Builder(ctx, CH).setSmallIcon(R.drawable.ic_notif_velora).setContentTitle("ولورا: کار زمان‌بندی‌شده").build())
+            .setPublicVersion(NotificationCompat.Builder(ctx, CH).setSmallIcon(R.drawable.ic_notif_velora).setContentTitle("تیرالتا: کار زمان‌بندی‌شده").build())
         if (call != null) b.addAction(0, "زنگ بزن", tapCall(ctx, id, call)).setContentIntent(tapCall(ctx, id, call))
         if (cancel) b.addAction(0, "لغو کار", cancelAction(ctx, id))
         try { NotificationManagerCompat.from(ctx).notify(id.hashCode(), b.build()) } catch (_: SecurityException) {}
@@ -230,7 +230,7 @@ object ScheduleNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(tap ?: listIntent(ctx))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(NotificationCompat.Builder(ctx, CH).setSmallIcon(R.drawable.ic_notif_velora).setContentTitle("ولورا: کار زمان‌بندی‌شده").build())
+            .setPublicVersion(NotificationCompat.Builder(ctx, CH).setSmallIcon(R.drawable.ic_notif_velora).setContentTitle("تیرالتا: کار زمان‌بندی‌شده").build())
         if (tap != null && tapLabel != null) b.addAction(0, tapLabel, tap)
         if (cancel) b.addAction(0, "لغو کار", cancelAction(ctx, id))
         try { NotificationManagerCompat.from(ctx).notify(id.hashCode(), b.build()) } catch (_: SecurityException) {}
@@ -256,7 +256,7 @@ object ScheduleNotifier {
     /** پنل وای‌فای (اندروید ۱۰+) */
     fun wifiPanel(ctx: Context, t: Task) {
         val i = if (Build.VERSION.SDK_INT >= 29) Intent(android.provider.Settings.Panel.ACTION_WIFI) else Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
-        postWith(ctx, t.id, "وقت خاموش کردن وای‌فای", "اندروید اجازه نمی‌دهد ولورا خودش وای‌فای را خاموش کند؛ لمس کن تا پنل وای‌فای باز شود.", activity(ctx, t.id.hashCode() + 7, i), "پنل وای‌فای", t.recurrence.repeating)
+        postWith(ctx, t.id, "وقت خاموش کردن وای‌فای", "اندروید اجازه نمی‌دهد تیرالتا خودش وای‌فای را خاموش کند؛ لمس کن تا پنل وای‌فای باز شود.", activity(ctx, t.id.hashCode() + 7, i), "پنل وای‌فای", t.recurrence.repeating)
     }
 
     fun interrupted(ctx: Context, t: Task) {

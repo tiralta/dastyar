@@ -14,9 +14,9 @@ import java.net.Socket
 import java.security.SecureRandom
 
 /**
- * فرایند ممتاز ولورا. با `app_process` و dex خود ولورا، با کاربر shell (uid 2000) اجرا می‌شود
- * (از راه اتصال «اشکال‌زدایی بی‌سیم» که خود ولورا برقرار می‌کند). فقط روی 127.0.0.1 گوش می‌دهد
- * و فقط به کسی که HMAC توکن را بداند جواب می‌دهد. هیچ صدایی ذخیره نمی‌کند؛ فقط بین تماس و ولورا جابه‌جا می‌کند.
+ * فرایند ممتاز تیرالتا. با `app_process` و dex خود تیرالتا، با کاربر shell (uid 2000) اجرا می‌شود
+ * (از راه اتصال «اشکال‌زدایی بی‌سیم» که خود تیرالتا برقرار می‌کند). فقط روی 127.0.0.1 گوش می‌دهد
+ * و فقط به کسی که HMAC توکن را بداند جواب می‌دهد. هیچ صدایی ذخیره نمی‌کند؛ فقط بین تماس و تیرالتا جابه‌جا می‌کند.
  *
  * آرگومان‌ها: port tokenHex appUid
  */
@@ -32,7 +32,7 @@ object HelperMain {
         log("start uid=${android.os.Process.myUid()} sdk=${Build.VERSION.SDK_INT} port=$port")
         try { if (Looper.getMainLooper() == null) Looper.prepareMainLooper() } catch (_: Throwable) {}
         val apk = System.getenv("CLASSPATH")
-        // اگر ولورا حذف یا به‌روز شد، این فرایند خودش بسته می‌شود
+        // اگر تیرالتا حذف یا به‌روز شد، این فرایند خودش بسته می‌شود
         Thread {
             while (true) {
                 Thread.sleep(30_000)

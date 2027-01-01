@@ -217,7 +217,7 @@ open class PlaybackEchoRef : EchoRefSource {
     /**
      * ۲.۲۷.۱: سطح مرجع «همین حالا» برای آستانه‌ی barge-in: بیشینه‌ی RMS قاب‌های ۲۰ میلی‌ثانیه‌ای در [backMs] اخیرِ پخش
      * (+ ۴۰ میلی‌ثانیه جلوتر)، به مقیاس PCM شانزده‌بیتی. ‎-1 یعنی پخشی نیست یا نگاشت زمان هنوز نامعلوم است.
-     * لاگ ۲.۲۷.۰: وسط آهنگِ پخش‌کننده‌ی خود ولورا، barge-vad «ref=-1» می‌دید (OutputLevel فقط صدای TTS را می‌شناسد)، آستانه ۴۸۹ می‌ماند
+     * لاگ ۲.۲۷.۰: وسط آهنگِ پخش‌کننده‌ی خود تیرالتا، barge-vad «ref=-1» می‌دید (OutputLevel فقط صدای TTS را می‌شناسد)، آستانه ۴۸۹ می‌ماند
      * و خودِ آهنگ (rms ۹۰۰۰ تا ۱۴۰۰۰) ۲۰۰ میلی‌ثانیه بعد از شروع هر جمله «حرف کاربر» حساب می‌شد (voice stopped at 2–9%).
      */
     fun levelNow(nanos: Long = System.nanoTime(), backMs: Int = 200): Double {
@@ -261,7 +261,7 @@ open class PlaybackEchoRef : EchoRefSource {
     }
 }
 
-/** ۲.۲۷.۱: مرجع barge-in = بلندترِ صدای TTS و آهنگ پخش‌کننده‌ی خود ولورا (هر دو از یک بلندگو)؛ ‎-1 اگر هیچ‌کدام معلوم نیست */
+/** ۲.۲۷.۱: مرجع barge-in = بلندترِ صدای TTS و آهنگ پخش‌کننده‌ی خود تیرالتا (هر دو از یک بلندگو)؛ ‎-1 اگر هیچ‌کدام معلوم نیست */
 object BargeRef {
     fun combine(tts: Double, music: Double): Double = if (tts < 0 && music < 0) -1.0 else maxOf(tts, music)
 }
@@ -295,12 +295,12 @@ class GainTimeline(private val rampSamples: Int = RAMP) {
     }
 }
 
-/** مرجع پخش‌کننده‌ی داخلی ولورا (آهنگ) */
+/** مرجع پخش‌کننده‌ی داخلی تیرالتا (آهنگ) */
 object EchoReference : PlaybackEchoRef()
 
 /**
- * ۲.۲۴: مرجع صدای خود ولورا (TTS، PCM ۲۴ کیلوهرتز که به AudioTrack می‌رود) برای گفت‌وگوی هم‌زمان: میکروفون وسط حرف ولورا باز
- * است و پژواک صدای خودش با همان NLMS (AecStream) کم می‌شود تا فقط حرف کاربر صدای ولورا را قطع کند.
+ * ۲.۲۴: مرجع صدای خود تیرالتا (TTS، PCM ۲۴ کیلوهرتز که به AudioTrack می‌رود) برای گفت‌وگوی هم‌زمان: میکروفون وسط حرف تیرالتا باز
+ * است و پژواک صدای خودش با همان NLMS (AecStream) کم می‌شود تا فقط حرف کاربر صدای تیرالتا را قطع کند.
  */
 object TtsEchoReference : PlaybackEchoRef()
 
@@ -387,7 +387,7 @@ class MicClock(private val rec: AudioRecord) {
 }
 
 /**
- * AEC روی یک ضبط میکروفون (بیدارباش، نوبت گفت‌وگو یا barge-in) وقتی پخش‌کننده‌ی داخلی ولورا از بلندگو پخش می‌کند.
+ * AEC روی یک ضبط میکروفون (بیدارباش، نوبت گفت‌وگو یا barge-in) وقتی پخش‌کننده‌ی داخلی تیرالتا از بلندگو پخش می‌کند.
  * هزینه فقط وقتی پخش داخلی هست؛ وضعیت برای صفحه‌ی «عیب‌یابی صدا» منتشر می‌شود.
  */
 /** ۲.۳۲.۱۱ §24: یک خط لاگ آرام/کامل یک بار (چند ضبط هم‌زمان یک خط را دو بار می‌نوشتند) */
@@ -416,7 +416,7 @@ class OwnAecTap(rec: AudioRecord, private val tag: String, private val ref: Play
     private var lastNear = 0
     var used = false
         private set
-    /** ۲.۳۲.۱۰ §12: آرام کردن پیش‌دستانه‌ی آهنگ خود ولورا وقتی صدای کاربر روی آن بالا می‌آید (فقط مرجع آهنگ، نه TTS) */
+    /** ۲.۳۲.۱۰ §12: آرام کردن پیش‌دستانه‌ی آهنگ خود تیرالتا وقتی صدای کاربر روی آن بالا می‌آید (فقط مرجع آهنگ، نه TTS) */
     /** 2.32.39 §126: only a conversation turn capture may duck the own player before a word is recognized (never the wake listener) */
     private val listen: OwnPlaybackListen.Controller? = if (ref === EchoReference && OwnMusicDuckScope.allowed(tag)) OwnPlaybackListen.Controller() else null
     private var duckLogAt = 0L
@@ -471,7 +471,7 @@ class OwnAecTap(rec: AudioRecord, private val tag: String, private val ref: Play
     /** ۲.۳۲.۴: حذف پژواک آماده است (تأخیر قفل شده، فیلتر گرم از ضبط قبل، یا ERLE دست‌کم ۳ دسی‌بل) */
     val converged: Boolean get() = used && (stream.warm || stream.correction != 0 || stream.erleDb >= AecWarmup.CONVERGED_ERLE_DB)
 
-    /** ۲.۳۲.۵: آماده برای «شروع حرف» روی آهنگ خود ولورا: تأخیر قفل‌شده و (فیلتر گرم یا ERLE ≥ ۶ dB) — ۳ dB در لاگ ۲.۳۲.۴ کافی نبود */
+    /** ۲.۳۲.۵: آماده برای «شروع حرف» روی آهنگ خود تیرالتا: تأخیر قفل‌شده و (فیلتر گرم یا ERLE ≥ ۶ dB) — ۳ dB در لاگ ۲.۳۲.۴ کافی نبود */
     val onsetReady: Boolean get() = used && OwnEchoPause.aecReady(stream.correction != 0, stream.warm, stream.erleDb)
 
     /**

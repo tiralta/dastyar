@@ -5,7 +5,7 @@ import org.junit.Test
 
 class Policy23221Test {
     private val W = "سارا"   // a user-configured name: the rules never hardcode the app's default name
-    private val D = WakeMatcher.DEFAULT_PHRASE
+    private val D = WakeMatcher.LEGACY_PHRASE
 
     /** §105: which live text §102 may use as independent evidence */
     @Test fun liveEvidence() {

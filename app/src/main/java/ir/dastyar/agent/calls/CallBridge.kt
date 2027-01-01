@@ -1,7 +1,7 @@
 package ir.dastyar.agent.calls
 
 /**
- * منطق خالص پل تماس هوشمند (با تست واحد): کِی صدای طرف مقابل به Gemini برود، کِی ولورا شروع کند،
+ * منطق خالص پل تماس هوشمند (با تست واحد): کِی صدای طرف مقابل به Gemini برود، کِی تیرالتا شروع کند،
  * تضمین «اعلام هوش مصنوعی بودن» در اول تماس، تحویل به کاربر و پایان.
  *
  * فازها: DIALING → (ANSWERED) ANNOUNCING → CONVERSING → HANDED_OVER | ENDED
@@ -16,9 +16,9 @@ class CallBridge(val disclosure: String, private val hasPreciseState: Boolean) {
         data class Prompt(val text: String) : Action()
         /** صدای در صف تزریق دور ریخته شود (مدل قطع شد). */
         object FlushUp : Action()
-        /** قطع خط به‌دست ولورا؛ [by] برای گزارش (USER / MODEL) */
+        /** قطع خط به‌دست تیرالتا؛ [by] برای گزارش (USER / MODEL) */
         data class HangUp(val by: HangupPolicy.Initiator) : Action()
-        /** قطع ولورا از تماس؛ تماس برای کاربر ادامه دارد. */
+        /** قطع تیرالتا از تماس؛ تماس برای کاربر ادامه دارد. */
         object Detach : Action()
         data class Finish(val summary: String, val handedOver: Boolean) : Action()
         data class Status(val text: String) : Action()
@@ -41,7 +41,7 @@ class CallBridge(val disclosure: String, private val hasPreciseState: Boolean) {
     /** چند بار طرف مقابل حرف زده (رونویسی) */
     var farLines = 0
         private set
-    /** دلیل پایان/کنار رفتن ولورا و آغازکننده‌اش، برای گزارش صدا */
+    /** دلیل پایان/کنار رفتن تیرالتا و آغازکننده‌اش، برای گزارش صدا */
     var endReason: String = ""
         private set
 
@@ -57,7 +57,7 @@ class CallBridge(val disclosure: String, private val hasPreciseState: Boolean) {
     private fun startTurn(): List<Action> {
         phase = Phase.ANNOUNCING
         forwarding = true
-        return listOf(Action.ForwardAudio, Action.Prompt(answerPrompt()), Action.Status("طرف جواب داد؛ ولورا خودش را معرفی می‌کند…"))
+        return listOf(Action.ForwardAudio, Action.Prompt(answerPrompt()), Action.Status("طرف جواب داد؛ تیرالتا خودش را معرفی می‌کند…"))
     }
 
     /** بعد از وصل دوباره‌ی نشست Live وسط تماس: ادامه بدون معرفی دوباره (اگر قبلاً معرفی شده). */
@@ -107,19 +107,19 @@ class CallBridge(val disclosure: String, private val hasPreciseState: Boolean) {
         return emptyList()
     }
 
-    /** پایان یک نوبت حرف ولورا: اگر نوبت اول بود و معرفی AI را نگفت، یک بار اصلاح می‌شود؛ بار دوم ولورا کنار می‌رود. */
+    /** پایان یک نوبت حرف تیرالتا: اگر نوبت اول بود و معرفی AI را نگفت، یک بار اصلاح می‌شود؛ بار دوم تیرالتا کنار می‌رود. */
     fun onTurnComplete(): List<Action> {
         val spoke = currentOut.isNotBlank()
         currentOut = StringBuilder()
         if (!spoke || phase == Phase.HANDED_OVER || phase == Phase.ENDED) return emptyList()
         if (phase == Phase.ANNOUNCING || !announceTurnSeen) {
             announceTurnSeen = true
-            if (disclosed) { phase = Phase.CONVERSING; return listOf(Action.Status("ولورا در حال گفت‌وگو")) }
+            if (disclosed) { phase = Phase.CONVERSING; return listOf(Action.Status("تیرالتا در حال گفت‌وگو")) }
             if (!correctionSent) {
                 correctionSent = true
                 return listOf(Action.Prompt("[سیستم] هنوز نگفتی که دستیار هوش مصنوعی هستی. همین الان بگو: «$disclosure»"))
             }
-            return handOver("ولورا خودش را درست معرفی نکرد؛ برای احتیاط تماس به شما سپرده شد.", "no AI disclosure after correction")
+            return handOver("تیرالتا خودش را درست معرفی نکرد؛ برای احتیاط تماس به شما سپرده شد.", "no AI disclosure after correction")
         }
         return emptyList()
     }
@@ -132,15 +132,15 @@ class CallBridge(val disclosure: String, private val hasPreciseState: Boolean) {
             summary = args["summary"]?.takeIf { it.isNotBlank() } ?: summary
             if (phase == Phase.HANDED_OVER || phase == Phase.ENDED) emptyList()
             else if (!HangupPolicy.mayHangUp(HangupPolicy.Initiator.MODEL, HangupPolicy.modelMayHangUp(phase, disclosed, farLines))) {
-                // پیش از شروع واقعی گفت‌وگو (بوق، پیغام اپراتور، قبل از معرفی): ولورا قطع نمی‌کند، تماس دست کاربر می‌ماند
-                handOver("ولورا خواست تماس را تمام کند ولی گفت‌وگو هنوز شروع نشده بود؛ تماس قطع نشد.", "model end_call refused (phase=$phase disclosed=$disclosed far=$farLines)")
+                // پیش از شروع واقعی گفت‌وگو (بوق، پیغام اپراتور، قبل از معرفی): تیرالتا قطع نمی‌کند، تماس دست کاربر می‌ماند
+                handOver("تیرالتا خواست تماس را تمام کند ولی گفت‌وگو هنوز شروع نشده بود؛ تماس قطع نشد.", "model end_call refused (phase=$phase disclosed=$disclosed far=$farLines)")
             } else {
                 phase = Phase.ENDED; forwarding = false
                 endReason = "hangup by MODEL (end_call after goal)"
                 listOf(Action.HangUp(HangupPolicy.Initiator.MODEL), Action.Finish(summaryText(), false))
             }
         }
-        "handoff_to_user" -> { summary = args["summary"]?.takeIf { it.isNotBlank() } ?: summary; handOver(args["reason"].orEmpty().ifBlank { "ولورا تماس را به شما سپرد." }, "model handoff_to_user") }
+        "handoff_to_user" -> { summary = args["summary"]?.takeIf { it.isNotBlank() } ?: summary; handOver(args["reason"].orEmpty().ifBlank { "تیرالتا تماس را به شما سپرد." }, "model handoff_to_user") }
         "report" -> { summary = args["summary"]; emptyList() }
         else -> emptyList()
     }
@@ -169,13 +169,13 @@ class CallBridge(val disclosure: String, private val hasPreciseState: Boolean) {
         return listOf(Action.Finish(summaryText(), false))
     }
 
-    /** خطا (قطع Gemini، از دست رفتن صدا، Wi-Fi Calling): ولورا کنار می‌رود و تماس برای کاربر می‌ماند. */
+    /** خطا (قطع Gemini، از دست رفتن صدا، Wi-Fi Calling): تیرالتا کنار می‌رود و تماس برای کاربر می‌ماند. */
     fun onFailure(why: String, reason: String = why): List<Action> = handOver(why, "ERROR: $reason")
 
     fun summaryText(): String {
         summary?.let { return it }
         val far = lines.filter { !it.fromVelora }.takeLast(3).joinToString(" / ") { it.text.take(140) }
-        return if (far.isBlank()) "گفت‌وگویی ثبت نشد." else "خلاصه‌ای از ولورا نرسید. آخرین حرف‌های طرف مقابل: $far"
+        return if (far.isBlank()) "گفت‌وگویی ثبت نشد." else "خلاصه‌ای از تیرالتا نرسید. آخرین حرف‌های طرف مقابل: $far"
     }
 
     companion object {

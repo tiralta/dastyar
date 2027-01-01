@@ -16,7 +16,7 @@ object CallIntent {
     private const val GOAL_VERB = "(?:بپرس|بپرسی|بپرسید|بگو|بگی|بگید|بگین|سوال کن|سئوال کن|خبر بده|یاداوری کن|یادآوری کن|هماهنگ کن|رزرو کن|وقت بگیر|تشکر کن|عذرخواهی کن|دعوت کن|پیگیری کن|ببین)"
     private const val PRONOUN = "(?:(?:ازش|ازشون|بهش|بهشون|ازش هم|بهش هم|از اون|به اون)\\s+)?"
 
-    private val lead = Regex("^(?:(?:ولورا|velora|لطفا|میشه|می شه|میتونی|می تونی|خواهش میکنم)\\s*[،,]?\\s*)+", RegexOption.IGNORE_CASE)
+    private val lead = Regex("^(?:(?:ولورا|velora|تیرالتا|tiralta|لطفا|میشه|می شه|میتونی|می تونی|خواهش میکنم)\\s*[،,]?\\s*)+", RegexOption.IGNORE_CASE)
     private val toWho = Regex("^(?:به|ب)\\s+(.{1,48}?)\\s+$VERB(?:\\s+(.*))?$")
     private val withWho = Regex("^با\\s+(.{1,48}?)\\s+$VERB(?:\\s+(.*))?$")
     private val verbFirst = Regex("^$VERB\\s+(?:به|با)\\s+(.+)$")

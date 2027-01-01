@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
 /**
- * ۲.۳۲.۴: سرویس پیش‌زمینه از نوع «پخش رسانه» برای پخش‌کننده‌ی داخلی ولورا ([LocalPlayer]).
+ * ۲.۳۲.۴: سرویس پیش‌زمینه از نوع «پخش رسانه» برای پخش‌کننده‌ی داخلی تیرالتا ([LocalPlayer]).
  *
  * لاگ ۲.۳۲.۳ روی SM-A266B (اندروید ۱۷): آهنگ داخلی دو بار ۶–۷ ثانیه بعد از بسته شدن گفت‌وگو بی‌هیچ خطایی قطع شد (۱۵:۰۵:۱۳ و
  * ۱۵:۰۶:۲۴: مرجع پژواک بی‌صدا شد، بعد isMusicActive=false). اندروید ۱۷ «Background audio hardening» پخش و فوکوس صدای اپی را که
@@ -27,9 +27,9 @@ class PlayerService : Service() {
         if (intent?.action == ACTION_STOP) { running = false; stopFg(); stopSelf(); return START_NOT_STICKY }
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(LocalPlayer.CHANNEL) == null)
-            nm.createNotificationChannel(NotificationChannel(LocalPlayer.CHANNEL, "پخش‌کننده‌ی ولورا", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); setShowBadge(false) })
+            nm.createNotificationChannel(NotificationChannel(LocalPlayer.CHANNEL, "پخش‌کننده‌ی تیرالتا", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); setShowBadge(false) })
         val n = LocalPlayer.notification(this) ?: NotificationCompat.Builder(this, LocalPlayer.CHANNEL)
-            .setSmallIcon(R.drawable.ic_notif_velora).setContentTitle("پخش‌کننده‌ی ولورا").setOngoing(true).setSilent(true).build()
+            .setSmallIcon(R.drawable.ic_notif_velora).setContentTitle("پخش‌کننده‌ی تیرالتا").setOngoing(true).setSilent(true).build()
         running = try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(LocalPlayer.NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(LocalPlayer.NOTIF_ID, n)
             AudioDiag.log("player", "media playback service in foreground")

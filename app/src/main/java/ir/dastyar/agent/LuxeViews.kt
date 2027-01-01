@@ -235,7 +235,7 @@ class EqBars(context: Context) : View(context) {
     }
 }
 
-/** سه نقطه‌ی «در حال نوشتن…» در حباب ولورا. */
+/** سه نقطه‌ی «در حال نوشتن…» در حباب تیرالتا. */
 class TypingDots(context: Context) : View(context) {
     private var t = 0f
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = UiKit.c(UiKit.PRIMARY2) }

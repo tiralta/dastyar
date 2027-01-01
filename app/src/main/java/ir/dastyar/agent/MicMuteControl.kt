@@ -47,7 +47,7 @@ object MicMuteControl {
             // the wake notification already shows the muted state when the wake service runs
             if (p.micMuted && !WakeWordService.isRunning) {
                 if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-                    nm.createNotificationChannel(NotificationChannel(CH, "میکروفون ولورا", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false); setSound(null, null) })
+                    nm.createNotificationChannel(NotificationChannel(CH, "میکروفون تیرالتا", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false); setSound(null, null) })
                 val n = NotificationCompat.Builder(ctx, CH).setSmallIcon(R.drawable.ic_notif_velora)
                     .setContentTitle(MicMute.NOTIF_TITLE).setContentText(MicMute.NOTIF_TEXT)
                     .setOngoing(true).setSilent(true).setPriority(NotificationCompat.PRIORITY_LOW)
@@ -75,7 +75,7 @@ class MicMuteReceiver : BroadcastReceiver() {
     }
 }
 
-/** quick-settings tile «میکروفون ولورا»: active = listening allowed, inactive = muted; a tap toggles */
+/** quick-settings tile «میکروفون تیرالتا»: active = listening allowed, inactive = muted; a tap toggles */
 class MicTileService : TileService() {
     override fun onStartListening() { super.onStartListening(); draw() }
     override fun onClick() {
@@ -87,7 +87,7 @@ class MicTileService : TileService() {
         val t = qsTile ?: return
         val muted = DastyarApp.app.prefs.micMuted
         t.state = if (muted) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
-        t.label = "میکروفون ولورا"
+        t.label = "میکروفون تیرالتا"
         if (Build.VERSION.SDK_INT >= 29) t.subtitle = if (muted) "خاموش" else "روشن"
         t.updateTile()
     }

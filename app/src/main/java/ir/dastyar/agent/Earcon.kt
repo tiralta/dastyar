@@ -1,6 +1,6 @@
 package ir.dastyar.agent
 
-/** ۲.۲۶ (#9): صدای امضای ولورا (earcon) — منطق خالص، با تست. */
+/** ۲.۲۶ (#9): صدای امضای تیرالتا (earcon) — منطق خالص، با تست. */
 object Earcon {
     /** شناسه‌ی صدای بیدار شدن امضا (res/raw/velora_earcon_wake.wav)؛ پیش‌فرض نصب‌های تازه */
     const val SIGNATURE = "signature"

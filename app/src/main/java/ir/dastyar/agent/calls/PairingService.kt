@@ -40,13 +40,13 @@ class PairingService : Service() {
             post("در حال جفت کردن…", "", false)
             scope.launch {
                 val ok = PrivHelper.pair(this@PairingService, t.first, t.second, c)
-                post(if (ok) "✓ ولورا جفت شد" else "جفت نشد", PairingFlow.message(PrivHelper.pairing), false)
+                post(if (ok) "✓ تیرالتا جفت شد" else "جفت نشد", PairingFlow.message(PrivHelper.pairing), false)
                 if (ok) { stopForegroundCompat(); stopSelf() }
             }
             return START_NOT_STICKY
         }
         if (intent?.action == ACT_CANCEL) { PrivHelper.movePairing(PairingFlow.Event.Cancel); stopForegroundCompat(); stopSelf(); return START_NOT_STICKY }
-        val n = notif("ولورا منتظر کد جفت کردن است", "در «اشکال‌زدایی بی‌سیم» روی «جفت کردن دستگاه با کد» بزنید.", false)
+        val n = notif("تیرالتا منتظر کد جفت کردن است", "در «اشکال‌زدایی بی‌سیم» روی «جفت کردن دستگاه با کد» بزنید.", false)
         try { if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(ID, n) } catch (_: Exception) {}
         PrivHelper.movePairing(PairingFlow.Event.Start)
         search?.cancel()
@@ -64,7 +64,7 @@ class PairingService : Service() {
 
     private fun notif(title: String, text: String, withInput: Boolean): android.app.Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(CH) == null) nm.createNotificationChannel(NotificationChannel(CH, "جفت کردن ولورا", NotificationManager.IMPORTANCE_HIGH))
+        if (nm.getNotificationChannel(CH) == null) nm.createNotificationChannel(NotificationChannel(CH, "جفت کردن تیرالتا", NotificationManager.IMPORTANCE_HIGH))
         val b = NotificationCompat.Builder(this, CH).setSmallIcon(R.drawable.ic_notif_velora).setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setOnlyAlertOnce(false).setPriority(NotificationCompat.PRIORITY_HIGH)
         if (withInput) {

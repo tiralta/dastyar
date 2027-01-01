@@ -30,7 +30,7 @@ import kotlin.math.sin
 
 /**
  * صحنه‌ی وسط صفحه.
- *  - بیدار شدن: لوگوی ولورا (velora_logo) با فنر (overshoot) از صفر به وسط صفحه می‌آید، حلقه‌ی نور طلایی محو-به-واضح باز می‌شود،
+ *  - بیدار شدن: لوگوی تیرالتا (velora_logo) با فنر (overshoot) از صفر به وسط صفحه می‌آید، حلقه‌ی نور طلایی محو-به-واضح باز می‌شود،
  *    ذره‌های طلایی پخش می‌شوند و V به گوی تبدیل می‌شود (حدود ۶۰۰ میلی‌ثانیه؛ لرزش و صدای بیدار شدن همان لحظه پخش می‌شوند).
  *    پشت گوی صفحه کمی تاریک (و در اندروید ۱۲+ با blur پنجره کمی محو) می‌شود.
  *  - گوش دادن: نفس کشیدن و موج‌های هم‌زمان با بلندی صدای میکروفون؛ فکر کردن: حلقه و ذره‌های چرخان؛ حرف زدن: تپش با صدای در حال پخش.
@@ -46,7 +46,7 @@ class OrbStage(
     private val ctx: Context,
     private val prefs: Prefs,
     private val raiseCard: () -> Unit,
-    /** گوی بیکار است (نه گفت‌وگو، نه کار): تپ = «صحبت با ولورا» (موزیک آرام و گوش دادن) */
+    /** گوی بیکار است (نه گفت‌وگو، نه کار): تپ = «صحبت با تیرالتا» (موزیک آرام و گوش دادن) */
     private val idle: () -> Boolean = { false },
     private val onTalk: () -> Unit = {},
     private val onStop: () -> Unit
@@ -183,7 +183,7 @@ class OrbStage(
             val r = FrameLayout(ctx)
             orb = OrbView(ctx).apply {
                 brand = true
-                contentDescription = "ولورا؛ تپ برای کوچک/بزرگ کردن، لمس طولانی برای توقف"
+                contentDescription = "تیرالتا؛ تپ برای کوچک/بزرگ کردن، لمس طولانی برای توقف"
                 isClickable = true; isLongClickable = true
                 setOnClickListener { toggle() }
                 setOnLongClickListener { if (!exiting) exit(); true }
@@ -272,7 +272,7 @@ class OrbStage(
                 sc?.alpha = SCRIM_A * (ms / 300f).coerceAtMost(1f)
                 if (burst) {
                     f.burst = (ms / 560f).coerceAtMost(0.999f)
-                    // لوگوی ولورا تا ۴۰۰ms، بعد نرم به گوی تبدیل می‌شود
+                    // لوگوی تیرالتا تا ۴۰۰ms، بعد نرم به گوی تبدیل می‌شود
                     orb.vMorph = if (ms < 400f) 1f else 1f - dec.getInterpolation(((ms - 400f) / 220f).coerceAtMost(1f))
                 }
                 f.invalidate()
@@ -393,7 +393,7 @@ class OrbStage(
         }
     }
 
-    /** لمس طولانی = توقف: تیک لرزشی + لوگوی ولورا ← فشرده شدن ← فرو رفتن با موج حلقه و محو شدن. */
+    /** لمس طولانی = توقف: تیک لرزشی + لوگوی تیرالتا ← فشرده شدن ← فرو رفتن با موج حلقه و محو شدن. */
     fun exit() {
         if (exiting) return
         if (!visible) { onStop(); return }
@@ -453,7 +453,7 @@ class OrbStage(
     fun setMode(m: OrbView.Mode) { if (visible && !exiting && orbRoot != null) { orb.mode = m; edge?.set(glowState(), orb.level) } }
     fun setLevel(l: Float) { if (visible && orbRoot != null) { orb.level = l; edge?.set(glowState(), l) } }
 
-    /** برای اسکرین‌شات: گوی و جلوه‌ها موقتاً نامرئی؛ تاریکی کلاً برداشته می‌شود (ولورا در حال دیدن/کار روی صفحه است). */
+    /** برای اسکرین‌شات: گوی و جلوه‌ها موقتاً نامرئی؛ تاریکی کلاً برداشته می‌شود (تیرالتا در حال دیدن/کار روی صفحه است). */
     fun setShown(show: Boolean) {
         if (!show) removeScrim(animated = false)
         orbRoot?.visibility = if (show) View.VISIBLE else View.INVISIBLE

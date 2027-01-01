@@ -20,16 +20,16 @@ enum class RunStage { NONE, INITIATED, CONNECTED, CALL_COMPLETED, CONVERSATION_C
 
 /**
  * ۲.۲۸: CALL، SMART_CALL. ۲.۲۹: SMS (پیامک خودکار با SmsManager)، MESSENGER (واتساپ: سر وقت اعلانِ «بفرست» — ارسال با لمس خود کاربر)،
- * REMINDER (اعلان + گفتن اگر ولورا فعال است)، ALARM (آلارم بیداری خود موتور: setAlarmClock + اعلان تمام‌صفحه + صدا)،
+ * REMINDER (اعلان + گفتن اگر تیرالتا فعال است)، ALARM (آلارم بیداری خود موتور: setAlarmClock + اعلان تمام‌صفحه + صدا)،
  * WIFI_OFF (اندروید ≤ ۹ مستقیم؛ ۱۰ به بالا فقط اعلان + پنل وای‌فای)، WEATHER (پیش‌بینی open-meteo؛ فقط اگر باران/برف است اعلان).
  */
 enum class OpType { CALL, SMART_CALL, SMS, MESSENGER, REMINDER, ALARM, WIFI_OFF, WEATHER,
-    /** ۲.۲۹.۱: پیام زمان‌بندی‌شده‌ی خودِ تلگرام («Schedule message»)؛ همان لحظه‌ی ساخت در تلگرام ثبت می‌شود، ولورا سر وقت کاری نمی‌کند (فقط سابقه) */
+    /** ۲.۲۹.۱: پیام زمان‌بندی‌شده‌ی خودِ تلگرام («Schedule message»)؛ همان لحظه‌ی ساخت در تلگرام ثبت می‌شود، تیرالتا سر وقت کاری نمی‌کند (فقط سابقه) */
     TELEGRAM;
     val isCall get() = this == CALL || this == SMART_CALL
     /** کاری که مخاطب دارد (حل‌شده هنگام زمان‌بندی) */
     val hasContact get() = isCall || this == SMS || this == MESSENGER || this == TELEGRAM
-    /** ۲.۲۹.۱: کار به اپ دیگری سپرده شده (آلارمی در ولورا ندارد) */
+    /** ۲.۲۹.۱: کار به اپ دیگری سپرده شده (آلارمی در تیرالتا ندارد) */
     val handedOff get() = this == TELEGRAM
     val fa: String get() = when (this) {
         CALL -> "تماس"; SMART_CALL -> "تماس هوشمند"; SMS -> "پیامک"; MESSENGER -> "پیام واتساپ"; REMINDER -> "یادآور"

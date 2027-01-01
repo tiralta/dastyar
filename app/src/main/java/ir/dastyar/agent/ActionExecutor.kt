@@ -211,7 +211,7 @@ class ActionExecutor(private val service: AgentService) {
         scope.approve(ConfirmScope.Key(risk, ConfirmScope.ANY, target), uses = 1)
     }
 
-    /** ۲.۳۲.۱۵ §67: متنی که خود ولورا در هر اپ آماده کرد (send_message)، برای وقتی فیلد متن خوانده نمی‌شود */
+    /** ۲.۳۲.۱۵ §67: متنی که خود تیرالتا در هر اپ آماده کرد (send_message)، برای وقتی فیلد متن خوانده نمی‌شود */
     private val prepared = java.util.concurrent.ConcurrentHashMap<String, String>()
     private fun draftOf(state: ScreenState): String? = SendDraft.text(draftField(state), prepared[state.packageName])
     private fun draftField(state: ScreenState): String? =
@@ -1028,7 +1028,7 @@ class ActionExecutor(private val service: AgentService) {
         }
         if (rememberAs.isNotBlank()) apps.remember(rememberAs, pkg)
         val label = apps.label(pkg)
-        // ۲.۲۵: پخش‌کننده‌ی موزیک گوشی برای پخش آهنگ باز نشود؛ play_media (پخش‌کننده‌ی داخلی ولورا) ترجیح دارد (MusicGuard)
+        // ۲.۲۵: پخش‌کننده‌ی موزیک گوشی برای پخش آهنگ باز نشود؛ play_media (پخش‌کننده‌ی داخلی تیرالتا) ترجیح دارد (MusicGuard)
         val isLocalPlayer = MusicIntent.isLocalPlayerName(name) || try { pkg == apps.localMusicPlayer() } catch (_: Exception) { false }
         // 2.32.49 §148 I-02: a statement that only names an app is not an order to open it (run 52411893143 API 30 upgrade: «پیام بعد از
         // به‌روزرسانی» opened Messages). No blind action: answer in words, or ask once and open only after the answer. The whole task's

@@ -10,7 +10,7 @@ import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.TimeUnit
 
 /**
- * گرفتن صدای طرف مقابل و فرستادن صدای ولورا به داخل تماس سلولی، با SystemApiهای اندروید ۱۳+ در AudioManager:
+ * گرفتن صدای طرف مقابل و فرستادن صدای تیرالتا به داخل تماس سلولی، با SystemApiهای اندروید ۱۳+ در AudioManager:
  *   isPstnCallAudioInterceptable()، getCallDownlinkExtractionAudioRecord(AudioFormat)، getCallUplinkInjectionAudioTrack(AudioFormat)
  * (مجوز CALL_AUDIO_INTERCEPTION که کاربر shell دارد). چون این متدها در SDK عمومی نیستند با reflection صدا زده می‌شوند.
  *

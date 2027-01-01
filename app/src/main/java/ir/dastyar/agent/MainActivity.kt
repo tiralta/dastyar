@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // ۲.۲۶ (#6): پنجره‌ی شروع با نشان ولورا (Theme.Dastyar.Launch)؛ خود صفحه با تم عادی
+        // ۲.۲۶ (#6): پنجره‌ی شروع با نشان تیرالتا (Theme.Dastyar.Launch)؛ خود صفحه با تم عادی
         setTheme(R.style.Theme_Dastyar)
         super.onCreate(savedInstanceState)
         if (!prefs.onboardingDone) {
@@ -360,7 +360,7 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
         main.wave.active = state == "listening" || state == "speaking"
     }
 
-    /** آخرین حرف کاربر (در ۱۰ دقیقه‌ی اخیر) و جواب ولورا بعد از آن. */
+    /** آخرین حرف کاربر (در ۱۰ دقیقه‌ی اخیر) و جواب تیرالتا بعد از آن. */
     private fun renderTranscript() {
         if (!::main.isInitialized) return
         val msgs = app.chat.display
@@ -373,7 +373,7 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
             else -> ""
         }
         val reply = if (fresh && liveHeard.isBlank()) msgs.drop(lastUser + 1).lastOrNull { it.role != "user" }?.text.orEmpty() else ""
-        // درشت و سفید = آخرین جواب ولورا (هنگام گوش دادن: همان چیزی که شنیده می‌شود)؛
+        // درشت و سفید = آخرین جواب تیرالتا (هنگام گوش دادن: همان چیزی که شنیده می‌شود)؛
         // زیرنویس طلایی = نتیجه‌ی آخرین کار (یا مرحله‌ی کار در جریان)، وگرنه راهنمای شروع
         val big = when {
             liveHeard.isNotBlank() -> liveHeard
@@ -388,11 +388,11 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
             running && board.active != null -> board.subtitle(board.active!!)
             prompt != null -> TaskBoard.WAITING_CONFIRM
             lastDone != null -> if (lastDone.success) "${lastDone.title.trimEnd('.', '،')} انجام شد." else "${lastDone.title.trimEnd('.', '،')} انجام نشد."
-            big.isBlank() -> if (prefs.wakeEnabled) "بگو «${prefs.wakePhrase.ifBlank { "ولورا" }}» یا روی میکروفون بزن" else "برای شروع، روی میکروفون بزن"
+            big.isBlank() -> if (prefs.wakeEnabled) "بگو «${prefs.wakePhrase.ifBlank { "تیرالتا" }}» یا روی میکروفون بزن" else "برای شروع، روی میکروفون بزن"
             else -> ""
         })
         // اُرب: متنی که شنیده شد (این نسخه صدا را بعد از پایان جمله به متن تبدیل می‌کند)، وگرنه وضعیت لحظه‌ای سرویس
-        // ۲.۳۲.۱۴ §55: خط دوم زیر اُرب فقط حرف کاربر یا سؤال ولورا، هرگز متن وضعیت دوم («گوش می‌دم…» + «دارم گوش می‌دم…»)
+        // ۲.۳۲.۱۴ §55: خط دوم زیر اُرب فقط حرف کاربر یا سؤال تیرالتا، هرگز متن وضعیت دوم («گوش می‌دم…» + «دارم گوش می‌دم…»)
         main.orb.partial = StatusText.second(liveHeard, liveStatusText).takeIf { it != main.orb.status }.orEmpty()
     }
 
@@ -582,13 +582,13 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
     }
 
     /**
-     * ۲.۲۹.۳ (تصمیم کاربر): میان‌برهای گرد (تماس / آهنگ / زنگ / پیام) همان لحظه گوش می‌دهند و ولورا یک سؤال کوتاه
+     * ۲.۲۹.۳ (تصمیم کاربر): میان‌برهای گرد (تماس / آهنگ / زنگ / پیام) همان لحظه گوش می‌دهند و تیرالتا یک سؤال کوتاه
      * می‌پرسد («به کی زنگ بزنم؟»)؛ جواب با الگوی همان میان‌بر درخواست کامل می‌شود (ShortcutAsk).
      */
     private fun shortcut(s: HomeWidgets.Shortcut) {
-        // ۲.۳۲.۱۴ §46 (ScreenTap): وسط کار در جریان یا حرف ولورا، دکمه‌ی میان‌بر گفت‌وگو را نمی‌بندد؛ فقط اُرب به سربرگ می‌رود
+        // ۲.۳۲.۱۴ §46 (ScreenTap): وسط کار در جریان یا حرف تیرالتا، دکمه‌ی میان‌بر گفت‌وگو را نمی‌بندد؛ فقط اُرب به سربرگ می‌رود
         val svc0 = AgentService.instance
-        // ۲.۳۲.۱۵ §74: وقتی ولورا فقط گوش می‌دهد هم لمس میان‌بر فقط اُرب را برمی‌گرداند (تصمیم صاحب پروژه ۱۲:۴۴)
+        // ۲.۳۲.۱۵ §74: وقتی تیرالتا فقط گوش می‌دهد هم لمس میان‌بر فقط اُرب را برمی‌گرداند (تصمیم صاحب پروژه ۱۲:۴۴)
         if (ShortcutWhileListening.decide(svc0?.sessionActive == true, svc0?.sessionActive == true, running, app.speaker.isSpeaking) == ShortcutWhileListening.D.DOCK) {
             AudioDiag.log("session", "shortcut ${s.name} tapped while a task runs / Velora speaks → orb docked, conversation kept (§46)")
             orbPlace = OrbPlace.next(orbPlace, OrbPlace.E.TAP_DOCK); setStatus(voiceState, haptics = false)
@@ -684,7 +684,7 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
     /** دیکته‌ی متن: تا وقتی حرف می‌زنی ضبط می‌کند و بعد با Gemini به متن تبدیل می‌شود */
     private fun dictate() {
         if (!Perms.mic(this)) { ActivityCompat.requestPermissions(this, Perms.runtime, 3); return }
-        val hint = "از ولورا بپرسید..."
+        val hint = "از تیرالتا بپرسید..."
         if (dictating?.isActive == true) { dictating?.cancel(); input.hint = hint; chat.mic.glowing = false; chat.wave.active = false; return }
         WakeWordService.pause()
         input.hint = "گوش می‌دم…"
@@ -783,7 +783,7 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
     /** ۲.۲۹.۳: نوبت تمام شد و گفت‌وگو فقط منتظر حرف بعدی است (اُرب در سربرگ) */
     private var awaitingFollowUp = false
 
-    /** گوی انتخابی کاربر برای اُرب وسط (نشان ولورا = null) */
+    /** گوی انتخابی کاربر برای اُرب وسط (نشان تیرالتا = null) */
     private var orbArtId: String? = null
     private fun loadOrbArt() {
         val id = OrbArt.currentId()
@@ -839,7 +839,7 @@ class MainActivity : AppCompatActivity(), AgentService.Listener {
     private fun confirmNewChat() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("گفت‌وگوی جدید")
-            .setMessage("گفت‌وگوی تازه شروع شود؟ این گفت‌وگو بایگانی می‌شود؛ ولورا حافظه و گفت‌وگوهای قبلی را فراموش نمی‌کند.")
+            .setMessage("گفت‌وگوی تازه شروع شود؟ این گفت‌وگو بایگانی می‌شود؛ تیرالتا حافظه و گفت‌وگوهای قبلی را فراموش نمی‌کند.")
             // ۲.۳۲.۱۴ §56: رشته‌ی تازه؛ حافظه و تاریخچه می‌مانند (قبلاً chat.clear + memory.clearConversation همه را پاک می‌کرد)
             .setPositiveButton("شروع کن") { _, _ -> app.chat.newThread(); app.memory.startThread(); board.clearFinished(); renderHome() }
             .setNegativeButton("نه", null)

@@ -39,7 +39,7 @@ object ContextGreeting {
     fun isAssistant(person: String, wakeName: String): Boolean {
         val p = WakeMatcher.tokens(person).joinToString("")
         if (p.isEmpty()) return false
-        val names = (WakeMatcher.aliases(wakeName.ifBlank { WakeMatcher.DEFAULT_PHRASE }) + listOf("ولورا", "Velora", wakeName)).filter { it.isNotBlank() }
+        val names = (WakeMatcher.aliases(wakeName.ifBlank { WakeMatcher.DEFAULT_PHRASE }) + listOf(WakeMatcher.DEFAULT_PHRASE, "Tiralta", "ولورا", "Velora", wakeName)).filter { it.isNotBlank() }
         return names.any { WakeMatcher.tokens(it).joinToString("").equals(p, ignoreCase = true) }
     }
 

@@ -39,8 +39,8 @@ class MusicActions(private val service: AgentService) {
         var hits = 0
         while (System.currentTimeMillis() - t0 < timeoutMs) {
             delay(250)
-            // ۲.۲۴: پخش‌کننده‌ی خود ولورا دقیق شناخته می‌شود (در حال شروع هم پخش است) و صدای TTS همزمان ردش نمی‌کند؛
-            // فقط isMusicActive اپ‌های دیگر وقتی ولورا حرف می‌زند نامعتبر است (OwnPlayback)
+            // ۲.۲۴: پخش‌کننده‌ی خود تیرالتا دقیق شناخته می‌شود (در حال شروع هم پخش است) و صدای TTS همزمان ردش نمی‌کند؛
+            // فقط isMusicActive اپ‌های دیگر وقتی تیرالتا حرف می‌زند نامعتبر است (OwnPlayback)
             val own = LocalPlayer.ownState()
             val speaking = service.speaker.isSpeaking
             if (OwnPlayback.sample(own, speaking, !speaking && am.isMusicActive)) { if (++hits >= OwnPlayback.hitsNeeded(own)) return true } else hits = 0
@@ -78,11 +78,11 @@ class MusicActions(private val service: AgentService) {
 
     private fun ok(msg: String): String { lastVerified = true; service.mediaStarted = true; return "${FinishGate.VERIFIED} $msg (پخش با AudioManager تأیید شد)" }
     private fun notPlaying(msg: String): String {
-        // ۲.۲۴: پخش‌کننده‌ی خود ولورا همین حالا در حال شروع/پخش است: NOT_PLAYING نده (مسیر سریع به کار روی صفحه نمی‌رود)
+        // ۲.۲۴: پخش‌کننده‌ی خود تیرالتا همین حالا در حال شروع/پخش است: NOT_PLAYING نده (مسیر سریع به کار روی صفحه نمی‌رود)
         val own = LocalPlayer.ownState()
         if (OwnPlayback.overridesNotPlaying(own, LocalPlayer.sinceStartMs())) {
             AudioDiag.log("player", "not-playing verdict overridden: own player $own")
-            return ok("«${LocalPlayer.title}» با پخش‌کننده‌ی داخلی ولورا در حال پخش است.")
+            return ok("«${LocalPlayer.title}» با پخش‌کننده‌ی داخلی تیرالتا در حال پخش است.")
         }
         lastVerified = false; return LockedMusic.notPlayingText(msg, UnlockGate.locked(service)) }
 
@@ -165,11 +165,11 @@ class MusicActions(private val service: AgentService) {
         val locked0 = UnlockGate.locked(service)
         when (LockedMusic.permission(HelperActivity.has(service, audioPerm), locked0)) {
             LockedMusic.Perm.HAVE -> {}
-            LockedMusic.Perm.PROMPT -> HelperActivity.ensure(service, "ولورا برای پخش آهنگ‌های گوشی به اجازه‌ی «موسیقی و صدا» نیاز دارد", audioPerm)
+            LockedMusic.Perm.PROMPT -> HelperActivity.ensure(service, "تیرالتا برای پخش آهنگ‌های گوشی به اجازه‌ی «موسیقی و صدا» نیاز دارد", audioPerm)
             LockedMusic.Perm.UNLOCK_THEN_PROMPT -> {
                 if (!unlockFor("برای اجازه‌ی «موسیقی و صدا» قفل گوشی را باز کنید…", "بَرایِ دادنِ اِجازه‌یِ موسیقی، قُفلِ گوشی رو باز کُن."))
                     { lastVerified = false; return LockedMusic.PERM_NEEDS_UNLOCK }
-                HelperActivity.ensure(service, "ولورا برای پخش آهنگ‌های گوشی به اجازه‌ی «موسیقی و صدا» نیاز دارد", audioPerm)
+                HelperActivity.ensure(service, "تیرالتا برای پخش آهنگ‌های گوشی به اجازه‌ی «موسیقی و صدا» نیاز دارد", audioPerm)
             }
         }
         val player = namedPkg ?: service.apps.localMusicPlayer()
@@ -192,7 +192,7 @@ class MusicActions(private val service: AgentService) {
                 BackgroundPolicy.MusicRoute.IN_APP_PLAYER -> {
                     val q = if (generic) list.shuffled() else list
                     if (LocalPlayer.play(service, q.map { it.uri }, q.map { it.title }) && LocalPlayer.awaitStarted(OWN_START_TIMEOUT_MS)) {
-                        AudioDiag.log("player", "locked: route IN_APP_PLAYER ok"); return ok("«${LocalPlayer.title}» از آهنگ‌های خود گوشی با پخش‌کننده‌ی داخلی ولورا پخش شد (گوشی قفل ماند).") }
+                        AudioDiag.log("player", "locked: route IN_APP_PLAYER ok"); return ok("«${LocalPlayer.title}» از آهنگ‌های خود گوشی با پخش‌کننده‌ی داخلی تیرالتا پخش شد (گوشی قفل ماند).") }
                 }
                 BackgroundPolicy.MusicRoute.FOREGROUND_INTENT -> {
                     val label = player?.let { service.apps.label(it) } ?: "پخش‌کننده"
@@ -209,8 +209,8 @@ class MusicActions(private val service: AgentService) {
             val q = if (generic) list.shuffled() else list
             // ۲.۲۴: منتظر اولین بافر واقعی (یا «در حال شروع» بی‌خطا) تا مسیریاب پیش از شروع پخش به کار روی صفحه نرود
             if (LocalPlayer.play(service, q.map { it.uri }, q.map { it.title }) && LocalPlayer.awaitStarted(OWN_START_TIMEOUT_MS))
-                return ok("«${LocalPlayer.title}» از آهنگ‌های خود گوشی در پس‌زمینه با پخش‌کننده‌ی داخلی ولورا پخش شد (هیچ اپی باز نشد؛ کاربر همان‌جا که بود ماند).")
-            return notPlaying("پخش‌کننده‌ی داخلی ولورا پخش را شروع نکرد.")
+                return ok("«${LocalPlayer.title}» از آهنگ‌های خود گوشی در پس‌زمینه با پخش‌کننده‌ی داخلی تیرالتا پخش شد (هیچ اپی باز نشد؛ کاربر همان‌جا که بود ماند).")
+            return notPlaying("پخش‌کننده‌ی داخلی تیرالتا پخش را شروع نکرد.")
         }
         if (player != null && BackgroundPolicy.MusicRoute.MEDIA_BROWSER in routes) {
             if (BackgroundMedia.playFromSearch(service, player, if (generic) "" else query) && waitPlaying(4500))
@@ -235,7 +235,7 @@ class MusicActions(private val service: AgentService) {
         if (list.isNotEmpty()) {
             val q = if (generic) list.shuffled() else list
             if (LocalPlayer.play(service, q.map { it.uri }, q.map { it.title }) && LocalPlayer.awaitStarted(OWN_START_TIMEOUT_MS))
-                return ok("«${LocalPlayer.title}» از آهنگ‌های خود گوشی با پخش‌کننده‌ی داخلی ولورا پخش شد${if (player == null) " (پخش‌کننده‌ی موزیکی روی گوشی پیدا نشد)" else ""}.")
+                return ok("«${LocalPlayer.title}» از آهنگ‌های خود گوشی با پخش‌کننده‌ی داخلی تیرالتا پخش شد${if (player == null) " (پخش‌کننده‌ی موزیکی روی گوشی پیدا نشد)" else ""}.")
         }
         if (list.isEmpty() && !HelperActivity.has(service, audioPerm)) return notPlaying("اجازه‌ی «موسیقی و صدا» داده نشد، پس آهنگ‌های گوشی خوانده نشد.")
         if (list.isEmpty()) return notPlaying("هیچ فایل آهنگی روی گوشی پیدا نشد.")
@@ -298,7 +298,7 @@ class MusicActions(private val service: AgentService) {
             return if (p) "${FinishGate.VERIFIED} موزیک الان واقعاً در حال پخش است." else "NOT_PLAYING: الان هیچ موزیکی پخش نمی‌شود."
         }
         // فرمان به همان پخش‌کننده‌ای می‌رسد که واقعاً پخش می‌کند (MediaRoute): قبلاً اگر پخش‌کننده‌ی داخلی صف مکث‌شده داشت،
-        // «بعدی» وسط پخش اسپاتیفای آهنگ خود ولورا را روی آن پخش می‌کرد و اسپاتیفای عوض نمی‌شد
+        // «بعدی» وسط پخش اسپاتیفای آهنگ خود تیرالتا را روی آن پخش می‌کرد و اسپاتیفای عوض نمی‌شد
         val localPlaying = LocalPlayer.isPlaying()
         val otherPlaying = !localPlaying && (am.isMusicActive || BackgroundMedia.controllerPlaying())
         val target = MediaRoute.target(LocalPlayer.active, localPlaying, otherPlaying, MediaFocus.lastOwnerLocal)
@@ -316,7 +316,7 @@ class MusicActions(private val service: AgentService) {
         }
         if (code != null) {
             if (!local) {
-                // اپ دیگر: اول نشست همان اپ (اگر ولورا پخشش کرده بود)، وگرنه کلید رسانه به نشست فعال
+                // اپ دیگر: اول نشست همان اپ (اگر تیرالتا پخشش کرده بود)، وگرنه کلید رسانه به نشست فعال
                 if (!BackgroundMedia.transport(action)) key(code)
             }
             if (action in setOf("play", "next", "previous")) {
@@ -384,7 +384,7 @@ object LockedMusic {
         "کوتاه بگو: «برای پخش با $label قفل گوشی رو باز کن" + (if (localTried) "؛ اگه بخوای از آهنگ‌های خود گوشی یه چیزی بذارم" else "") + ".» ابزار دیگری نزن؛ finish با success=false."
 
     /** ۲.۳۲.۴: اپ آنلاین روی قفل باز نشد ولی همان آهنگ روی گوشی بود و با پخش‌کننده‌ی داخلی پخش شد */
-    fun onlineFellBackToLocal(label: String, title: String) = "«$title» از آهنگ‌های خود گوشی با پخش‌کننده‌ی داخلی ولورا پخش شد، چون $label روی صفحه‌ی قفل باز نمی‌شود و قفل باز نشد. " +
+    fun onlineFellBackToLocal(label: String, title: String) = "«$title» از آهنگ‌های خود گوشی با پخش‌کننده‌ی داخلی تیرالتا پخش شد، چون $label روی صفحه‌ی قفل باز نمی‌شود و قفل باز نشد. " +
         "کوتاه به کاربر بگو که از خود گوشی پخشش کردی (نه از $label)."
 
     /** نتیجه‌ی «پخش نشد»: روی قفل هرگز دستور تپ روی صفحه نمی‌دهد (ابزار صفحه پشت قفل UNLOCK است ← مدل قفل را مقصر می‌دانست) */

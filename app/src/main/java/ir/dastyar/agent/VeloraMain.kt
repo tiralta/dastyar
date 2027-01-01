@@ -23,7 +23,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * ۲.۲۹.۲: صفحه‌ی اصلی ولورا مطابق ترکیب تأییدشده (design/mockup-slicer/preview/fit/main_fit_*.png).
+ * ۲.۲۹.۲: صفحه‌ی اصلی تیرالتا مطابق ترکیب تأییدشده (design/mockup-slicer/preview/fit/main_fit_*.png).
  * همه‌ی هنرها برش‌های شفاف vl_* از ماکاپ‌اند؛ جای هر چیز از fit.json/layout.json (VeloraSpec) و حل‌کننده‌ی fit:
  * در گوشی‌های بلند اندازه‌ی ماکاپ، در صفحه‌های کوچک‌تر کوچک‌تر (تا ۰٫۷۵)، هرگز اسکرول. هم MainActivity و هم
  * ScreenRenderTest همین کلاس را می‌سازند.
@@ -172,10 +172,10 @@ class VeloraMainScreen(val ctx: Context, val look: VeloraLook.Look = VeloraLook.
     init {
         val (x, y, w, h) = VeloraSpec.WORDMARK_PX.map { it / VeloraSpec.S }
         content.add(ArtView(ctx, art(R.drawable.vl_wordmark)), "header", x, y, x + w, y + h)
-        // ۲.۳۲.۱۴: متن «ولورا» بالای صفحه برداشته شد (صاحب پروژه، ۱۱:۳۵)
+        // ۲.۳۲.۱۴: متن «تیرالتا» بالای صفحه برداشته شد (صاحب پروژه، ۱۱:۳۵)
         // دکمه‌ی دسترس‌پذیر روی جای نشان (خود نشان را لایه‌ی اُرب می‌کشد)
         val ew = VeloraSpec.EMBLEM_W; val eh = ew * emblemBmp.height / emblemBmp.width
-        content.add(View(ctx).also { clickable(it, "ولورا؛ برای گفت‌وگوی صوتی بزنید", { cb.emblem() }, scale = false) }, "header",
+        content.add(View(ctx).also { clickable(it, "تیرالتا؛ برای گفت‌وگوی صوتی بزنید", { cb.emblem() }, scale = false) }, "header",
             VeloraSpec.EMBLEM_CX - ew / 2, VeloraSpec.EMBLEM_CY - eh / 2, VeloraSpec.EMBLEM_CX + ew / 2, VeloraSpec.EMBLEM_CY + eh / 2)
     }
 
@@ -210,7 +210,7 @@ class VeloraMainScreen(val ctx: Context, val look: VeloraLook.Look = VeloraLook.
     }
 
     // ───────── کارت‌ها
-    val weatherCard = clickable(artAt(content, "cards", R.drawable.vl_card_weather, "vl_card_weather"), "هوا؛ برای پرسیدن از ولورا بزنید، برای تغییر شهر نگه دارید", { cb.weather() }).apply {
+    val weatherCard = clickable(artAt(content, "cards", R.drawable.vl_card_weather, "vl_card_weather"), "هوا؛ برای پرسیدن از تیرالتا بزنید، برای تغییر شهر نگه دارید", { cb.weather() }).apply {
         setOnLongClickListener { cb.weatherLong(); true }
     }
     val clockCard = artAt(content, "cards", R.drawable.vl_card_clock, "vl_card_clock").apply { contentDescription = "ساعت"; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES }
@@ -253,7 +253,7 @@ class VeloraMainScreen(val ctx: Context, val look: VeloraLook.Look = VeloraLook.
         inputLayer.add(this, "input", r.x0, r.y0, r.x0 + (VeloraSpec.WAVE_HEIGHTS.size - 1) * VeloraSpec.WAVE_GAP + VeloraSpec.WAVE_BAR, r.y1)
     }
     val mic = RingButton(ctx, art(R.drawable.vl_ring), art(R.drawable.vl_glyph_mic), VeloraSpec.MIC_GLYPH / VeloraSpec.MIC_D).apply {
-        iconColor = accentColor; contentDescription = "صحبت با ولورا"
+        iconColor = accentColor; contentDescription = "صحبت با تیرالتا"
         setOnClickListener { if (icon == VeloraIcons.Kind.SEND) cb.send() else cb.mic() }
         UiKit.pressScale(this, 0.92f)
         val ext = 12f
@@ -262,7 +262,7 @@ class VeloraMainScreen(val ctx: Context, val look: VeloraLook.Look = VeloraLook.
     }
     val input = EditText(ctx).apply {
         val t = txt("hint")
-        hint = "از ولورا بپرسید..."; typeface = VeloraType.bold(ctx)
+        hint = "از تیرالتا بپرسید..."; typeface = VeloraType.bold(ctx)
         setTextColor(UiKit.c(UiKit.TEXT)); setHintTextColor(t.color)
         background = null; setPadding(0, 0, 0, 0); includeFontPadding = false
         maxLines = 2
@@ -275,10 +275,10 @@ class VeloraMainScreen(val ctx: Context, val look: VeloraLook.Look = VeloraLook.
         inputLayer.add(this, "input", 400f, 1488f, t.x + 4, 1584f)
     }
     /**
-     * راهنمای «از ولورا بپرسید...» با همان جای‌گذاری جوهری compose (hint خودِ EditText در نمای CI تیره و بالا کشیده می‌شد)؛
+     * راهنمای «از تیرالتا بپرسید...» با همان جای‌گذاری جوهری compose (hint خودِ EditText در نمای CI تیره و بالا کشیده می‌شد)؛
      * با تایپ پنهان می‌شود. hint خود EditText برای TalkBack می‌ماند اما بی‌رنگ است.
      */
-    val hintText = inkText("hint").also { it.text = "از ولورا بپرسید..."; it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; inputLayer.add(it, "input", textRect(txt("hint"))) }
+    val hintText = inkText("hint").also { it.text = "از تیرالتا بپرسید..."; it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; inputLayer.add(it, "input", textRect(txt("hint"))) }
     init {
         input.setHintTextColor(Color.TRANSPARENT)
         input.setTextColor(android.content.res.ColorStateList.valueOf(UiKit.c(UiKit.TEXT)))
@@ -368,14 +368,14 @@ class VeloraMainScreen(val ctx: Context, val look: VeloraLook.Look = VeloraLook.
     /** متن دارد ← دکمه‌ی ارسال داخل همان حلقه؛ خالی ← میکروفون */
     fun inputText(has: Boolean) {
         mic.icon = if (has) VeloraIcons.Kind.SEND else null
-        mic.contentDescription = if (has) "ارسال" else "صحبت با ولورا"
+        mic.contentDescription = if (has) "ارسال" else "صحبت با تیرالتا"
     }
     fun focusInput() {
         input.requestFocus()
         try { ctx.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showSoftInput(input, 0) } catch (_: Throwable) {}
     }
 
-    /** ۲.۲۹.۳: گوی انتخابی کاربر برای اُرب وسط (null = نشان ولورا) */
+    /** ۲.۲۹.۳: گوی انتخابی کاربر برای اُرب وسط (null = نشان تیرالتا) */
     fun setOrbArt(b: Bitmap?) { orb.chosen = b }
 
     fun refreshTextSize() { fit?.let { input.setTextSize(TypedValue.COMPLEX_UNIT_PX, it.text(txt("hint").size, sd)) } }

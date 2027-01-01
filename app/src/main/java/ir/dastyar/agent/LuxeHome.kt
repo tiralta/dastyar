@@ -440,7 +440,7 @@ object LuxeHome {
         intArrayOf(UiKit.c(if (user) "#E61B1711" else "#E6141210"), UiKit.c("#E60B0A08"))).apply {
         val d = ctx.resources.displayMetrics.density
         val r = 18 * d; val s = 6 * d
-        // ترتیب: بالا-چپ، بالا-راست، پایین-راست، پایین-چپ (مستقل از RTL): کاربر در چپ، ولورا در راست
+        // ترتیب: بالا-چپ، بالا-راست، پایین-راست، پایین-چپ (مستقل از RTL): کاربر در چپ، تیرالتا در راست
         cornerRadii = if (user) floatArrayOf(s, s, r, r, r, r, r, r) else floatArrayOf(r, r, s, s, r, r, r, r)
         setStroke((1 * d).toInt().coerceAtLeast(1), UiKit.c(if (user) "#80D4AF37" else "#B3D4AF37"))
     }

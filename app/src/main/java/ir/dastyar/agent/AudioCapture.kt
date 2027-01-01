@@ -28,17 +28,17 @@ object AudioCapture {
     /** @param voicedMs میلی‌ثانیه‌های «بلند» (صحبت) در ضبط؛ برای تشخیص «صحبت واقعی ولی رونویسی خالی» از نویز */
     /** @param snr میانگین بلندی قاب‌های صحبت نسبت به کف نویز (روی موزیک: صدای آهنگ)؛ ۰ = نامعلوم. برای FollowUpPolicy */
     /**
-     * ۲.۲۵: [erleDb] حذف پژواک خود ولورا در پایان ضبط (NaN = AEC خودمان روشن نبود)؛ [rawSnr] نسبت صدای خامِ (پیش از AEC)
+     * ۲.۲۵: [erleDb] حذف پژواک خود تیرالتا در پایان ضبط (NaN = AEC خودمان روشن نبود)؛ [rawSnr] نسبت صدای خامِ (پیش از AEC)
      * قاب‌های شروع حرف به کف خامِ پیش از آن (۰ = نامعلوم). FollowUpPolicy وقتی AEC همگرا نشده به این‌ها تکیه می‌کند.
      */
     class Result(val pcm: ByteArray, val voicedMs: Long = 0L, val snr: Double = 0.0, val erleDb: Double = Double.NaN, val rawSnr: Double = 0.0,
                  /** ۲.۲۵.۲: کلمه‌های Vosk در حرف ضبط‌شده بعد از قطع (‎-1 = Vosk در دسترس نبود) و متنش (فقط لاگ) */
                  val voskWords: Int = -1, val voskText: String = "") {
-        /** ۲.۲۵.۳: جمله‌ای که ولورا لحظه‌ی قطع می‌گفت (برای رد «پژواک خودش» در رونویسی؛ SelfEcho) */
+        /** ۲.۲۵.۳: جمله‌ای که تیرالتا لحظه‌ی قطع می‌گفت (برای رد «پژواک خودش» در رونویسی؛ SelfEcho) */
         @Volatile var spokenAtBarge: String = ""
-        /** ۲.۲۹.۱: چند میلی‌ثانیه از جوابِ ولورا لحظه‌ی قطع واقعاً پخش شده بود (‎-1 = قطع وسط جواب نبود) — BargeContinuation */
+        /** ۲.۲۹.۱: چند میلی‌ثانیه از جوابِ تیرالتا لحظه‌ی قطع واقعاً پخش شده بود (‎-1 = قطع وسط جواب نبود) — BargeContinuation */
         @Volatile var heardMsAtBarge: Long = -1L
-        /** ۲.۳۲.۲: میلی‌ثانیه‌های اولِ این صدا که پخش‌کننده‌ی ولورا هنوز صدا داشت (برای سنجش صدای صاحب گوشی کنار گذاشته می‌شود؛ ClipAudit) */
+        /** ۲.۳۲.۲: میلی‌ثانیه‌های اولِ این صدا که پخش‌کننده‌ی تیرالتا هنوز صدا داشت (برای سنجش صدای صاحب گوشی کنار گذاشته می‌شود؛ ClipAudit) */
         @Volatile var ownAudioMs: Long = 0L
         /** 2.32.24 §113: §109 cut this capture to the owner's part — other voices were in it (the kept part can still hold them under the owner) */
         @Volatile var otherVoices: Boolean = false
@@ -55,9 +55,9 @@ object AudioCapture {
         @Volatile var background: Boolean = false
         /** ۲.۳۲.۱۷ §90: سنجش صدای پنجره‌ی پس‌زمینه (برای لاگ کوتاه) */
         @Volatile var backgroundWhy: String = ""
-        /** ۲.۳۲.۱۷ §91: میلی‌ثانیه‌ای از ابتدای این صدا که بعدش صدای خود ولورا (TTS) نیست؛ ۰ = هم‌پوشانی نبود */
+        /** ۲.۳۲.۱۷ §91: میلی‌ثانیه‌ای از ابتدای این صدا که بعدش صدای خود تیرالتا (TTS) نیست؛ ۰ = هم‌پوشانی نبود */
         @Volatile var ownSpeechUntilMs: Long = 0L
-        /** ۲.۳۲.۲: هم‌زمان با گفتن ولورا ضبط شد (حرف وسط جواب) */
+        /** ۲.۳۲.۲: هم‌زمان با گفتن تیرالتا ضبط شد (حرف وسط جواب) */
         val bargeIn get() = heardMsAtBarge >= 0 || spokenAtBarge.isNotBlank()
     }
 
@@ -91,7 +91,7 @@ object AudioCapture {
     /** ۲.۳۲.۲۳ §109 (OwnerTrack): سنجش پنجره‌های کوتاه با صدای ثبت‌شده؛ null یا نتیجه‌ی null = قفل خاموش/CAM++ نیست ⇒ رفتار قبلی */
     @Volatile var ownerScorer: (() -> OwnerTrack.Scorer?)? = null
 
-    /** آخرین باری که صدای خود ولورا تمام شد (Speaker) */
+    /** آخرین باری که صدای خود تیرالتا تمام شد (Speaker) */
     @Volatile var ownPlaybackEndedAt = 0L
 
     /** نتیجه‌ی یک تلاش ضبط با یک منبع */
@@ -100,7 +100,7 @@ object AudioCapture {
     /**
      * @param waitForSpeechMs اگر در این مدت کسی حرف نزد، null برمی‌گردد.
      *
-     * ۲.۲۳: پخش‌کننده‌ی ولورا موقع گوش دادن مکث است (MediaFocus.hold)، پس تصمیم‌ها با «پخش واقعاً شنیدنی» گرفته می‌شوند
+     * ۲.۲۳: پخش‌کننده‌ی تیرالتا موقع گوش دادن مکث است (MediaFocus.hold)، پس تصمیم‌ها با «پخش واقعاً شنیدنی» گرفته می‌شوند
      * نه «فوکوس گرفته شده» ([TurnAudio]): منبع VOICE_RECOGNITION و VAD معمولی. اگر منبعی فقط صفر داد (میکروفون مرده)
      * بعد از ~۱ ثانیه منبع بعدی امتحان می‌شود ([SilentCaptureDetector]). همه‌ی رخدادها در «عیب‌یابی صدا» ([AudioDiag]).
      */
@@ -119,7 +119,7 @@ object AudioCapture {
         val minBuf = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val frame = RATE / 50 // ۲۰ میلی‌ثانیه
         val ownPlaying = LocalPlayer.isPlaying()
-        // ۲.۲۴: پخش اپ دیگر پیش از ضبط تشخیص داده می‌شود (سهم صدای خود ولورا کم می‌شود) و اول فوکوس موقت گرفته و کمی صبر می‌شود
+        // ۲.۲۴: پخش اپ دیگر پیش از ضبط تشخیص داده می‌شود (سهم صدای خود تیرالتا کم می‌شود) و اول فوکوس موقت گرفته و کمی صبر می‌شود
         // تا آن اپ مکث/آرام شود؛ بعد میکروفون باز می‌شود (MediaFocus.prepareCapture)
         val otherAudible = !ownPlaying && try { MediaFocus.prepareCapture(DastyarApp.app, "turn") } catch (_: Throwable) { false }
         // ۲.۲۵: اپ دیگر را همین گفت‌وگو مکث کرده (فوکوس موقت): VOICE_RECOGNITION اول (MicPolicy.forTurn)
@@ -135,7 +135,7 @@ object AudioCapture {
             var idx = 0
             while (idx < plan.sources.size) {
                 val src = plan.sources[idx]
-                // ۲.۳۲.۱۷ §96 (CaptureProfile): یک نمایه برای همه‌ی نوبت‌ها — AEC گوشی (جز وقتی AEC خود ولورا کار می‌کند)، NS و AGC گوشی خاموش
+                // ۲.۳۲.۱۷ §96 (CaptureProfile): یک نمایه برای همه‌ی نوبت‌ها — AEC گوشی (جز وقتی AEC خود تیرالتا کار می‌کند)، NS و AGC گوشی خاموش
                 // (line 30 ns=true در برابر ns=false بقیه؛ §76 NsChoice کنار رفت). بلندی با بهره‌ی نرم‌افزاری پیش از رونویسی (SoftAgc / StreamGain).
                 val fx = CaptureProfile.forTurn(src == MicPolicy.VOICE_COMMUNICATION, plan.ownAec)
                 // میکروفون گاهی چند صد میلی‌ثانیه هنوز دست اپ دیگری است؛ یک بار دیگر صبر و تلاش
@@ -205,7 +205,7 @@ object AudioCapture {
         // ۲.۳۲.۱۹ §101 (BackgroundRecheck): سنجش «نامطمئن» (بین مرز رد و پذیرش) دوباره روی پنجره‌ی ۳ ثانیه‌ای تازه
         var bgChecks = 0; var bgNextAt = 0L
         // ۲.۳۲.۲۳ §109 (OwnerTrack): با قفل روشن (CAM++) هر ۵۰۰ms آخرین ۱٫۵ ثانیه سنجیده می‌شود؛ صاحب گوشی شنیده شد و دیگر نیست ⇒ پایان ضبط
-        // (صداهای اطراف ضبط را باز نگه نمی‌دارند) و فقط بخش صاحب گوشی به رونویسی می‌رود. روی پخش خود ولورا خاموش (صدای آلوده، مثل §90).
+        // (صداهای اطراف ضبط را باز نگه نمی‌دارند) و فقط بخش صاحب گوشی به رونویسی می‌رود. روی پخش خود تیرالتا خاموش (صدای آلوده، مثل §90).
         val track = if (ownPlayingAtStart) null else try { ownerScorer?.invoke() } catch (_: Throwable) { null }
         // 2.32.39 §129: the live subtitle shows only words the owner track has scored as the owner's part
         OwnerTrackFeed.begin(track != null, System.currentTimeMillis())
@@ -240,12 +240,12 @@ object AudioCapture {
         val rawOnset = ArrayDeque<Double>()
         var rawSnr = 0.0
         var onsetRms = 0.0
-        // پخش‌کننده‌ی ولورا وسط حرف کاربر مکث کرد: پایان حرف با آستانه‌ی اتاق ساکت (PausedPlaybackGate)
+        // پخش‌کننده‌ی تیرالتا وسط حرف کاربر مکث کرد: پایان حرف با آستانه‌ی اتاق ساکت (PausedPlaybackGate)
         var pausedThr = 0.0
-        // ۲.۳۲.۲: تا کجای صدای ضبط‌شده پخش‌کننده‌ی ولورا هنوز صدا داشت (بایت)
+        // ۲.۳۲.۲: تا کجای صدای ضبط‌شده پخش‌کننده‌ی تیرالتا هنوز صدا داشت (بایت)
         var ownUntil = 0
         var warmHeldLogged = false
-        // ۲.۳۲.۵: مکث آهنگ خود ولورا بعد از شواهد کافی گفتار
+        // ۲.۳۲.۵: مکث آهنگ خود تیرالتا بعد از شواهد کافی گفتار
         var pauseGate: OwnEchoPause.Gate? = null
         AudioDiag.vad = "waiting"
         try {
@@ -290,14 +290,14 @@ object AudioCapture {
                     if (gate.zeroMs >= SILENCED_MS) throw MicSilencedException()
                     pre.addLast(bytes); preStrong.addLast(gate.lastStrong && n == frame); if (pre.size > 15) { pre.removeFirst(); preStrong.removeFirst() }
                     // پنجره‌ای (۵ قاب بلند از ۱۰ قاب اخیر)، نه ۶ قاب پشت‌سرهم که با افت هجاها مدام صفر می‌شد
-                    // ۲.۳۲.۴: روی آهنگ خود ولورا تا حذف پژواک آماده نشده، فقط صدای آشکارا بلندتر از آهنگ شروع حرف است
+                    // ۲.۳۲.۴: روی آهنگ خود تیرالتا تا حذف پژواک آماده نشده، فقط صدای آشکارا بلندتر از آهنگ شروع حرف است
                     // (لاگ ۲.۳۲.۳، ۱۵:۰۴:۴۶: ۶۴۰ میلی‌ثانیه بعد از شروع ضبط، ERLE=0 و تأخیر قفل‌نشده؛ ته آهنگ «شروع حرف» شد، آهنگ مکث کرد و رونویسی خالی بود)
                     val warmPlayback = ownPlayingAtStart && aec != null && LocalPlayer.isPlaying()
                     val onsetOk = loud && AecWarmup.onsetAllowed(rms, gate.threshold(), warmPlayback, aec?.onsetReady == true)
                     if (loud && !onsetOk && !warmHeldLogged) { warmHeldLogged = true; AudioDiag.log("turn", "onset held: own AEC not converged yet (rms=${rms.toInt()} < ${(gate.threshold() * AecWarmup.FACTOR).toInt()}) — music echo, not speech") }
                     if (onset.feed(onsetOk)) {
                         speaking = true; speechMs = 100; voicedMs = 20L * preStrong.count { it }; eos?.feed(true, 100)
-                        // ۲.۳۲.۵: روی آهنگ خود ولورا، مکث فقط بعد از شواهد گفتار (OwnEchoPause)، نه با اولین قاب بلند
+                        // ۲.۳۲.۵: روی آهنگ خود تیرالتا، مکث فقط بعد از شواهد گفتار (OwnEchoPause)، نه با اولین قاب بلند
                         if (ownPlayingAtStart && LocalPlayer.isPlaying()) pauseGate = OwnEchoPause.Gate() else onSpeechStart()
                         pre.forEach { out.write(it); tap(it) }; pre.clear()
                         preStrong.clear()
@@ -315,7 +315,7 @@ object AudioCapture {
                     out.write(bytes); tap(bytes)
                     val strongNow = (if (pausedThr > 0) rms > pausedThr else gate.lastStrong) && n == frame
                     if (ownPlayingAtStart && LocalPlayer.isPlaying()) ownUntil = out.size()
-                    // ۲.۲۵: پخش‌کننده‌ی ولورا برای شنیدن همین حرف مکث کرد → کف صدا دیگر آهنگ نیست
+                    // ۲.۲۵: پخش‌کننده‌ی تیرالتا برای شنیدن همین حرف مکث کرد → کف صدا دیگر آهنگ نیست
                     if (pausedThr == 0.0 && ownPlayingAtStart && plan.playbackSafeEnd && elapsed % 100 == 0L && !LocalPlayer.isPlaying()) {
                         val pn = if (System.currentTimeMillis() - lastNoiseAt < PRIOR_TTL_MS) lastNoise else 0.0
                         pausedThr = PausedPlaybackGate.threshold(pn, onsetRms)
@@ -484,10 +484,10 @@ object AudioCapture {
         endSilenceMs: Long = 1300,
         maxMs: Long = 30000,
         onLevel: (Float) -> Unit = {},
-        /** شروع احتمالی حرف کاربر (صدای ولورا فوراً آرام شود) / لغو آن (صدا برگردد) */
+        /** شروع احتمالی حرف کاربر (صدای تیرالتا فوراً آرام شود) / لغو آن (صدا برگردد) */
         onOnset: () -> Unit = {},
         onCancel: () -> Unit = {},
-        /** RMS پخشِ همین لحظه‌ی ولورا (مرجع رد صدای خودش)، ‎-1 نامعلوم */
+        /** RMS پخشِ همین لحظه‌ی تیرالتا (مرجع رد صدای خودش)، ‎-1 نامعلوم */
         playbackRef: () -> Double = { -1.0 },
         /** ۲.۲۴ گفت‌وگوی هم‌زمان: پارامترهای VAD (null = همان رفتار قدیمی barge-in بعد از جواب) */
         gate: DuplexPolicy.Gate? = null,
@@ -526,7 +526,7 @@ object AudioCapture {
         val aec = if (AcousticEchoCanceler.isAvailable()) try { AcousticEchoCanceler.create(rec.audioSessionId)?.apply { enabled = true } } catch (_: Exception) { null } else null
         if (needAec && aec == null && playbackRef() < 0) { rec.release(); return@withContext null }
         val ns = if (NoiseSuppressor.isAvailable()) try { NoiseSuppressor.create(rec.audioSessionId)?.apply { enabled = true } } catch (_: Exception) { null } else null
-        // رد صدای خود ولورا با مرجع پخش (OwnVoiceGate)؛ روی بلندگو حاشیه‌ی بیشتر
+        // رد صدای خود تیرالتا با مرجع پخش (OwnVoiceGate)؛ روی بلندگو حاشیه‌ی بیشتر
         val det = if (gate != null) OwnVoiceGate(needMs = gate.needMs, onsetMs = gate.onsetMs, minAbs = gate.minAbs, echoMargin = gate.echoMargin, strictWhenNoRef = gate.strictWhenNoRef)
             else OwnVoiceGate(echoMargin = if (needAec) (if (aec != null) 2.2 else 3.0) else 1.5, strictWhenNoRef = needAec)
         val eos = EndOfSpeech(prior = EndOfSpeech.learnedPause)
@@ -538,7 +538,7 @@ object AudioCapture {
         // بعد از قطع صدای دستیار، پایان حرف با سطح نویز نوبت قبل سنجیده می‌شود
         val endThr = if (lastNoise > 0 && System.currentTimeMillis() - lastNoiseAt < PRIOR_TTL_MS) maxOf(lastNoise * 2.6, 320.0) else 500.0
         val ownAec = OwnAecTap(rec, "barge")
-        // ۲.۲۴: پژواک صدای خود ولورا با PCM همان TTS (NLMS)، علاوه بر AEC گوشی
+        // ۲.۲۴: پژواک صدای خود تیرالتا با PCM همان TTS (NLMS)، علاوه بر AEC گوشی
         val ttsAec = OwnAecTap(rec, "barge-tts", TtsEchoReference)
         var voiced = 0L
         // ۲.۲۵: آمار و رخدادهای VAD (هر ۲ ثانیه یک خط، حداکثر ۳۰ رخداد در هر باز شدن)
@@ -563,7 +563,7 @@ object AudioCapture {
                     continue
                 }
                 readErrors = 0
-                // اگر پخش‌کننده‌ی ولورا هم‌زمان از بلندگو پخش می‌کند، پژواکش با مرجع دقیق کم می‌شود
+                // اگر پخش‌کننده‌ی تیرالتا هم‌زمان از بلندگو پخش می‌کند، پژواکش با مرجع دقیق کم می‌شود
                 ownAec.process(buf, n)
                 ttsAec.process(buf, n)
                 var sum = 0.0
@@ -615,7 +615,7 @@ object AudioCapture {
      * ۲.۲۵.۱ گفت‌وگوی هم‌زمان: منبع از [BargeMic] (با مرجع PCM: VOICE_RECOGNITION/MIC بدون AEC/NS گوشی + NLMS خودمان)،
      * تشخیص با قاعده‌ی پنجره‌ای [BargeVad] روی ته‌مانده‌ی بعد از NLMS. همه‌ی تصمیم‌ها در «عیب‌یابی صدا» (barge-vad).
      * Gemini Live این‌جا فقط TTS است (متن → صدا، بی‌میکروفون)، پس VAD/وقفه‌ی خود Live در دسترس نیست؛ فرستادن میکروفون خام
-     * به Live پژواک ولورا را هم به آن می‌داد.
+     * به Live پژواک تیرالتا را هم به آن می‌داد.
      */
     @SuppressLint("MissingPermission")
     private suspend fun duplexListen(
@@ -706,7 +706,7 @@ object AudioCapture {
                     val near = if (ttsAec.used) ttsAec.nearEndNow() else if (ownAec.used) ownAec.nearEndNow() else null
                     val f = BargeVad.Frame(rms, raw, ref, BargeVad.zcr(buf, n), ttsAec.used || ownAec.used, erleNow ?: Double.NaN, near,
                         aligned = if (ttsAec.used) ttsAec.delayKnown else if (ownAec.used) ownAec.delayKnown else true)
-                    // ۲.۳۲.۶ (A): صدای خود ولورا که در مرجع نیست (امضای «پایان کار») یا ۸۰۰ میلی‌ثانیه‌ی اول حرفش بی مرجع زنده: شروع حرف پذیرفته نمی‌شود
+                    // ۲.۳۲.۶ (A): صدای خود تیرالتا که در مرجع نیست (امضای «پایان کار») یا ۸۰۰ میلی‌ثانیه‌ی اول حرفش بی مرجع زنده: شروع حرف پذیرفته نمی‌شود
                     val held = selfHold(ref)
                     if (held && !heldLogged) { heldLogged = true; AudioDiag.log(tag, "onset hold: Velora's own sound (earcon ${Sounds.ownSoundUntil.let { u -> if (u <= 0L) "none" else "until +${u - System.currentTimeMillis()}ms" }}, ref=${ref.toInt()}, speaking ${try { System.currentTimeMillis() - DastyarApp.app.speaker.speakStartedAt } catch (_: Throwable) { -1 }}ms) → no barge-in yet") }
                     val ev = if (held) BargeVad.Event.NONE else vad.feed(f)
@@ -757,7 +757,7 @@ object AudioCapture {
             ns?.release(); aec?.release()
             session.release()
             voskText = vosk?.close() ?: ""
-            // ۲.۲۵.۲: ERLE مؤثر این ضبط برای انتخاب AEC (فقط وقتی صدای ولورا با مرجع PCM پخش شد)
+            // ۲.۲۵.۲: ERLE مؤثر این ضبط برای انتخاب AEC (فقط وقتی صدای تیرالتا با مرجع PCM پخش شد)
             if (arbiterOn && ttsAec.used) {
                 val eff = AecArbiter.shared.report(arbMode, vad.rawCoupling(), ttsAec.erleDb, vad.echoFrames)
                 if (!eff.isNaN()) AudioDiag.log(tag, "AEC ${arbMode.name.lowercase()}: effective ERLE ${"%.1f".format(eff)}dB (NLMS ${"%.1f".format(ttsAec.erleDb)}dB, input coupling ${"%.2f".format(vad.rawCoupling())}, " +
@@ -769,7 +769,7 @@ object AudioCapture {
         if (!triggered || out.size() < RATE / 2) null else Result(out.toByteArray(), voiced, voskWords = voskWords, voskText = voskText)
     }
 
-    /** ۲.۳۲.۶ (A): [SelfSoundHold] با وضعیت فعلی صدای ولورا */
+    /** ۲.۳۲.۶ (A): [SelfSoundHold] با وضعیت فعلی صدای تیرالتا */
     private fun selfHold(ref: Double): Boolean = try {
         val sp = DastyarApp.app.speaker
         SelfSoundHold.hold(System.currentTimeMillis(), Sounds.ownSoundUntil, sp.isSpeaking, sp.speakStartedAt, ref)
@@ -814,7 +814,7 @@ object AudioCapture {
 }
 
 
-/** ضبط‌های در جریانِ خود ولورا (بیدارباش، نوبت گفت‌وگو، barge-in) برای AudioModePolicy */
+/** ضبط‌های در جریانِ خود تیرالتا (بیدارباش، نوبت گفت‌وگو، barge-in) برای AudioModePolicy */
 object OwnCapture {
     private var count = 0
     /** شروع ضبط در جریان (۰ = ضبطی باز نیست) */
@@ -908,7 +908,7 @@ object MicField {
 
 
 /**
- * ۲.۳۲.۴: شروع حرف روی آهنگ خود ولورا وقتی حذف پژواک هنوز آماده نیست (منطق خالص، با تست). آن موقع آستانه از روی صدای آهنگ
+ * ۲.۳۲.۴: شروع حرف روی آهنگ خود تیرالتا وقتی حذف پژواک هنوز آماده نیست (منطق خالص، با تست). آن موقع آستانه از روی صدای آهنگ
  * است و ته آهنگ از آن رد می‌شود؛ فقط صدایی [FACTOR] برابر آستانه (حرف نزدیک به گوشی ≈ ۴–۷ برابر) شروع حرف حساب می‌شود.
  */
 object AecWarmup {

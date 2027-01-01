@@ -69,7 +69,7 @@ object BackgroundMedia {
         }
     }
 
-    /** کنترل نشست آخرین اپی که ولورا در آن پخش کرد (بعد از بسته شدن اتصال MediaBrowser هم معتبر است تا نشست زنده است). */
+    /** کنترل نشست آخرین اپی که تیرالتا در آن پخش کرد (بعد از بسته شدن اتصال MediaBrowser هم معتبر است تا نشست زنده است). */
     @Volatile private var controller: MediaController? = null
     @Volatile var controllerPkg: String? = null
         private set

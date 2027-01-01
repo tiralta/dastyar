@@ -29,7 +29,7 @@ object StageDirections {
         Regex("\\[([^\\[\\]\\n]{1,$MAXC})]"),
         Regex("<([^<>\\n]{1,$MAXC})>"),
         // ۲.۳۰.۲ — علت کرش‌های ۲.۳۰.۱: «}» آزاد (بی‌بک‌اسلش) را JVM می‌پذیرد ولی موتور regex اندروید (ICU) نه؛ کل شیء
-        // StageDirections هنگام اولین استفاده PatternSyntaxException می‌داد (ChatStore.add، Speaker، onReply ⇒ «ولورا متوقف شد»).
+        // StageDirections هنگام اولین استفاده PatternSyntaxException می‌داد (ChatStore.add، Speaker، onReply ⇒ «تیرالتا متوقف شد»).
         Regex("\\{([^{}\\n]{1,$MAXC})\\}"),
         Regex("(?<![*\\w])\\*{1,2}([^*\\n]{1,$MAXC})\\*{1,2}(?![*\\w])"),
     )

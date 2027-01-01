@@ -22,7 +22,7 @@ class CallSessionService : Service() {
             ACT_TAKEOVER -> { SmartCall.takeOver(this); return START_NOT_STICKY }
             ACT_STOP -> { SmartCall.stopCall(this); return START_NOT_STICKY }
         }
-        val n = build(this, "ولورا داخل تماس با ${SmartCall.contact} حرف می‌زند", "هر وقت خواستید یک لمس: خودتان ادامه دهید یا قطع کنید.", true)
+        val n = build(this, "تیرالتا داخل تماس با ${SmartCall.contact} حرف می‌زند", "هر وقت خواستید یک لمس: خودتان ادامه دهید یا قطع کنید.", true)
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(ID, n)
         } catch (_: Exception) { stopSelf() }

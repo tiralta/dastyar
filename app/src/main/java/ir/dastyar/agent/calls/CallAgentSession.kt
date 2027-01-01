@@ -13,9 +13,9 @@ import java.util.Base64
 import java.util.concurrent.TimeUnit
 
 /**
- * نشست دوطرفه‌ی Gemini Live برای تماس: صدای ۱۶ کیلوهرتز طرف مقابل می‌رود، صدای ۲۴ کیلوهرتز ولورا برمی‌گردد،
+ * نشست دوطرفه‌ی Gemini Live برای تماس: صدای ۱۶ کیلوهرتز طرف مقابل می‌رود، صدای ۲۴ کیلوهرتز تیرالتا برمی‌گردد،
  * با رونویسی دو طرف و ابزارهای end_call / handoff_to_user. (LiveTts فقط متن‌به‌گفتار است و برای این کار نیست.)
- * اگر نشست وسط تماس افتاد، SmartCall با همان دستورالعمل و خلاصه‌ی گفت‌وگو دوباره وصل می‌شود (CallBridge.resumePrompt)؛ فقط اگر نشد، ولورا کنار می‌رود و تماس دست کاربر می‌ماند.
+ * اگر نشست وسط تماس افتاد، SmartCall با همان دستورالعمل و خلاصه‌ی گفت‌وگو دوباره وصل می‌شود (CallBridge.resumePrompt)؛ فقط اگر نشد، تیرالتا کنار می‌رود و تماس دست کاربر می‌ماند.
  */
 class CallAgentSession(private val prefs: Prefs, private val log: (String) -> Unit) {
     interface Listener {
@@ -61,7 +61,7 @@ class CallAgentSession(private val prefs: Prefs, private val log: (String) -> Un
 
     /**
      * باز کردن نشست: مدل‌ها به ترتیب (gemini-4-live اول) و دوباره از اول، هر تلاش با سقف setup، تا سقف کل (LiveRetry).
-     * قبلاً setup هیچ سقفی نداشت (نشست نیمه‌باز تا ابد منتظر می‌ماند) و اولین شکستِ کامل نشست، ولورا را از تماس بیرون می‌برد.
+     * قبلاً setup هیچ سقفی نداشت (نشست نیمه‌باز تا ابد منتظر می‌ماند) و اولین شکستِ کامل نشست، تیرالتا را از تماس بیرون می‌برد.
      */
     fun open(system: String, l: Listener) {
         val models = (listOf(prefs.liveModel) + Prefs.LIVE_FALLBACKS).distinct()
@@ -158,7 +158,7 @@ class CallAgentSession(private val prefs: Prefs, private val log: (String) -> Un
         ws?.send(m.toString())
     }
 
-    /** پیش از آماده شدن نشست در صف می‌ماند (قبلاً گم می‌شد و ولورا بعد از «الو» ساکت می‌ماند). */
+    /** پیش از آماده شدن نشست در صف می‌ماند (قبلاً گم می‌شد و تیرالتا بعد از «الو» ساکت می‌ماند). */
     fun sendText(text: String) {
         if (!ready) { pendingTexts.add(text); log("live prompt queued until ready"); return }
         sendTextNow(text)

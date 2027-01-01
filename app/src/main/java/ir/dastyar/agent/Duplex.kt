@@ -3,16 +3,16 @@ package ir.dastyar.agent
 /**
  * ۲.۲۴: گفت‌وگوی هم‌زمان (full-duplex، مثل حالت صوتی ChatGPT) — منطق خالص، با تست.
  *
- * تا ۲.۲۳ میکروفون وقتی ولورا حرف می‌زد یا کار می‌کرد بسته بود و فقط بعد از پایان کار باز می‌شد. حالا در تمام مدت حرف زدن ولورا
+ * تا ۲.۲۳ میکروفون وقتی تیرالتا حرف می‌زد یا کار می‌کرد بسته بود و فقط بعد از پایان کار باز می‌شد. حالا در تمام مدت حرف زدن تیرالتا
  * و اجرای کار باز است (منبع VOICE_COMMUNICATION + AEC گوشی، و NLMS خودمان با PCM همان TTS/آهنگ به‌عنوان مرجع)، و:
- *   ولورا حرف می‌زند → شروع احتمالی حرف کاربر (ONSET، صدای ولورا آرام) → حرفِ پیوسته‌ی ~۲۰۰ میلی‌ثانیه (CONFIRMED) →
+ *   تیرالتا حرف می‌زند → شروع احتمالی حرف کاربر (ONSET، صدای تیرالتا آرام) → حرفِ پیوسته‌ی ~۲۰۰ میلی‌ثانیه (CONFIRMED) →
  *   TTS فوراً قطع → ضبط تا پایان حرف → مسیر: نوبت بعدی گفت‌وگو (جواب/دستور تازه)، یا اگر کاری در جریان است تصمیم
  *   TaskInterrupt (اصلاح / لغو / صف / جواب) — کار هرگز کورکورانه لغو نمی‌شود.
  * محافظ خودبیداری: آستانه‌ی پژواک باقی‌مانده (نسبت میکروفون به مرجع پخش، OwnVoiceGate) و لزوم حرف پیوسته.
  */
 object DuplexPolicy {
 
-    /** روشن بودن کلی: کلید «گفت‌وگوی هم‌زمان» و «قطع حرف ولورا» (off همه را خاموش می‌کند، auto فقط با هدفون) */
+    /** روشن بودن کلی: کلید «گفت‌وگوی هم‌زمان» و «قطع حرف تیرالتا» (off همه را خاموش می‌کند، auto فقط با هدفون) */
     fun enabled(fullDuplex: Boolean, bargeIn: String, headphones: Boolean): Boolean =
         fullDuplex && when (bargeIn) { "off" -> false; "auto" -> headphones; else -> true }
 
@@ -52,7 +52,7 @@ object DuplexPolicy {
     data class Gate(val needMs: Int, val onsetMs: Int, val echoMargin: Double, val strictWhenNoRef: Boolean, val minAbs: Double = 900.0)
 
     /**
-     * پارامترهای VAD گفت‌وگوی هم‌زمان. با مرجع PCM صدای ولورا (و AEC): حرف پیوسته‌ی ۲۰۰ میلی‌ثانیه کافی است (قطع TTS در
+     * پارامترهای VAD گفت‌وگوی هم‌زمان. با مرجع PCM صدای تیرالتا (و AEC): حرف پیوسته‌ی ۲۰۰ میلی‌ثانیه کافی است (قطع TTS در
      * ~۲۲۰-۲۶۰ میلی‌ثانیه). بدون مرجع روی بلندگو سخت‌گیرتر (۲۵۰ + ۱۰۰ OwnVoiceGate). با هدفون پژواکی نیست.
      */
     fun gate(haveRef: Boolean, onSpeaker: Boolean, platformAec: Boolean): Gate = when {
@@ -61,12 +61,12 @@ object DuplexPolicy {
         else -> Gate(needMs = 250, onsetMs = 80, echoMargin = if (platformAec) 2.4 else 3.0, strictWhenNoRef = true, minAbs = 900.0)
     }
 
-    /** کمترین حرف واقعی برای اجرا: وسط حرف ولورا کوتاه‌تر؛ برای لغو کاری که بی‌صدا در جریان است بیشتر (صدای اتاق کار را نکُشد) */
+    /** کمترین حرف واقعی برای اجرا: وسط حرف تیرالتا کوتاه‌تر؛ برای لغو کاری که بی‌صدا در جریان است بیشتر (صدای اتاق کار را نکُشد) */
     const val MIN_VOICED_SPEAKING_MS = 300L
     const val MIN_VOICED_TASK_MS = 500L
 }
 
-/** ماشین حالت قطع حرف ولورا (speaking → user speech → TTS stopped → capture → route). */
+/** ماشین حالت قطع حرف تیرالتا (speaking → user speech → TTS stopped → capture → route). */
 class DuplexMachine {
     enum class State { IDLE, SPEAKING, WORKING, USER_ONSET, INTERRUPTED, CAPTURED }
     enum class Effect { NONE, DUCK, UNDUCK, STOP_TTS, ROUTE, DECIDE, DROP }
@@ -80,7 +80,7 @@ class DuplexMachine {
         private set
     var stoppedAt = 0L
         private set
-    /** آیا این قطع، صدای ولورا را برید (برای یادداشت «تا کجا شنید») */
+    /** آیا این قطع، صدای تیرالتا را برید (برای یادداشت «تا کجا شنید») */
     var cutSpeech = false
         private set
 
@@ -90,7 +90,7 @@ class DuplexMachine {
     fun assistantSpeaking(on: Boolean) { speaking = on; if (!listeningForUser() && state != State.CAPTURED) state = base() }
     fun taskRunning(on: Boolean) { working = on; if (!listeningForUser() && state != State.CAPTURED) state = base() }
 
-    /** شروع احتمالی حرف کاربر. [speakingNow]: ولورا همین لحظه حرف می‌زند؟ (۲.۳۲.۸: حالت لحظه‌ی تصمیم، نه حالت لحظه‌ی باز شدن میکروفون) */
+    /** شروع احتمالی حرف کاربر. [speakingNow]: تیرالتا همین لحظه حرف می‌زند؟ (۲.۳۲.۸: حالت لحظه‌ی تصمیم، نه حالت لحظه‌ی باز شدن میکروفون) */
     fun onset(now: Long, speakingNow: Boolean = speaking): Effect {
         assistantSpeaking(speakingNow)
         if (state != State.SPEAKING && state != State.WORKING) return Effect.NONE
@@ -109,7 +109,7 @@ class DuplexMachine {
 
     /**
      * حرف پیوسته‌ی کاربر تأیید شد: TTS همین حالا قطع می‌شود. [speakingNow] حالتِ همین لحظه (۲.۳۲.۸): لاگ ۱۹:۲۱:۰۴ ۲.۳۲.۷ — میکروفون
-     * «وسط کار» باز شد (ولورا هنوز ساکت)، جواب ۳ ثانیه بعد شروع شد و این ماشین هنوز «WORKING» بود ⇒ STOP_TTS برنگشت، صدای ولورا ۸ ثانیه‌ی
+     * «وسط کار» باز شد (تیرالتا هنوز ساکت)، جواب ۳ ثانیه بعد شروع شد و این ماشین هنوز «WORKING» بود ⇒ STOP_TTS برنگشت، صدای تیرالتا ۸ ثانیه‌ی
      * دیگر ادامه داشت و همان ضبط شد، در حالی که لاگ «voice stopped at 78%» می‌نوشت.
      */
     fun confirmed(now: Long, speakingNow: Boolean = speaking): Effect {
@@ -135,6 +135,6 @@ class DuplexMachine {
     /** نوبت بعدی شروع شد */
     fun reset() { state = base(); onsetAt = 0L; stoppedAt = 0L; cutSpeech = false }
 
-    /** تأخیر قطع صدای ولورا از شروع حرف کاربر */
+    /** تأخیر قطع صدای تیرالتا از شروع حرف کاربر */
     fun cutLatencyMs(): Long = if (onsetAt > 0 && stoppedAt >= onsetAt) stoppedAt - onsetAt else -1
 }

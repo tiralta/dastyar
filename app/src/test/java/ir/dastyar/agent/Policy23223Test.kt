@@ -6,7 +6,7 @@ import org.junit.Test
 /** 2.32.23 (vc113): §109–§112 table tests (docs/specs/policy-rules.md). Window scores replay the phone log of 2026-12-22 20:16–20:18 and
  *  the synthetic CAM++ evidence (/workspace/work/ev/track.py, numbers in the §109 comment). */
 class Policy23223Test {
-    private val W = WakeMatcher.DEFAULT_PHRASE  // never a literal assistant name
+    private val W = WakeMatcher.LEGACY_PHRASE  // never a literal assistant name
     private val ACC = 0.45; private val REJ = 0.33  // the phone profile's bars (diag: accept=0.45 reject=0.33)
 
     /** owner windows at level [LOUD], the rest at [QUIET] (−9.5 dB, as the CI clip's other voice) unless [level] is given */

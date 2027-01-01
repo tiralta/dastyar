@@ -35,7 +35,7 @@ class AudioDiagActivity : AppCompatActivity() {
             setPadding(UiKit.dp(ctx, 10), 0, 0, 0); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
         root.addView(top)
-        root.addView(UiKit.text(this, "وقتی ولورا گوش می‌دهد (بیدارباش یا گفت‌وگو)، این‌جا زنده نشان داده می‌شود. اگر ولورا وسط آهنگ صدایت را نشنید، " +
+        root.addView(UiKit.text(this, "وقتی تیرالتا گوش می‌دهد (بیدارباش یا گفت‌وگو)، این‌جا زنده نشان داده می‌شود. اگر تیرالتا وسط آهنگ صدایت را نشنید، " +
             "همان لحظه امتحان کن و بعد «ذخیره گزارش» را بزن و فایل را بفرست. صدایی ذخیره نمی‌شود.", 13f, UiKit.MUTED))
 
         val live = UiKit.card(this)
@@ -48,9 +48,9 @@ class AudioDiagActivity : AppCompatActivity() {
         meterBox.addView(meter)
         live.addView(meterBox)
         for ((k, label) in listOf(
-            "rms" to "RMS میکروفون", "owner" to "چه کسی گوش می‌دهد", "src" to "منبع ضبط", "aec" to "حذف پژواک ولورا",
+            "rms" to "RMS میکروفون", "owner" to "چه کسی گوش می‌دهد", "src" to "منبع ضبط", "aec" to "حذف پژواک تیرالتا",
             "delay" to "تأخیر پژواک (بعد از هم‌ترازی)", "erle" to "کاهش پژواک", "vad" to "تشخیص صحبت", "wake" to "آخرین بیدارباش",
-            "stt" to "آخرین رونویسی", "player" to "پخش‌کننده‌ی ولورا"
+            "stt" to "آخرین رونویسی", "player" to "پخش‌کننده‌ی تیرالتا"
         )) {
             val r = UiKit.row(this).apply { setPadding(0, UiKit.dp(ctx, 8), 0, 0) }
             r.addView(UiKit.text(this, label, 13f, UiKit.MUTED).apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
@@ -62,13 +62,13 @@ class AudioDiagActivity : AppCompatActivity() {
 
         val set = UiKit.card(this)
         val sw = MaterialSwitch(this).apply { isChecked = prefs.ownAec; setOnCheckedChangeListener { _, b -> prefs.ownAec = b; AudioDiag.log("settings", "ownAec=$b") } }
-        set.addView(UiKit.settingRow(this, "حذف پژواک آهنگ‌های ولورا", "بیدارباش وسط آهنگی که خود ولورا از بلندگو پخش می‌کند", sw))
+        set.addView(UiKit.settingRow(this, "حذف پژواک آهنگ‌های تیرالتا", "بیدارباش وسط آهنگی که خود تیرالتا از بلندگو پخش می‌کند", sw))
         set.addView(UiKit.divider(this))
         val swP = MaterialSwitch(this).apply { isChecked = prefs.platformAecBarge; setOnCheckedChangeListener { _, b -> prefs.platformAecBarge = b; AudioDiag.log("settings", "platformAecBarge=$b") } }
-        set.addView(UiKit.settingRow(this, "حذف پژواک گوشی هنگام قطع حرف", "خودکار: هر کدام (حذف پژواک گوشی یا ولورا) که پژواک را بیشتر کم کند", swP))
+        set.addView(UiKit.settingRow(this, "حذف پژواک گوشی هنگام قطع حرف", "خودکار: هر کدام (حذف پژواک گوشی یا تیرالتا) که پژواک را بیشتر کم کند", swP))
         set.addView(UiKit.divider(this))
         val volLabel = UiKit.text(this, "", 13f, UiKit.MUTED).apply { setPadding(0, UiKit.dp(ctx, 10), 0, 0) }
-        fun paintVol() { volLabel.text = "بلندی آهنگ‌های ولورا وقتی بیدارباش روشن است: ${prefs.playerListenVolume}٪" + if (prefs.playerListenVolume == 100) " (بدون تغییر)" else "" }
+        fun paintVol() { volLabel.text = "بلندی آهنگ‌های تیرالتا وقتی بیدارباش روشن است: ${prefs.playerListenVolume}٪" + if (prefs.playerListenVolume == 100) " (بدون تغییر)" else "" }
         paintVol()
         set.addView(volLabel)
         set.addView(SeekBar(this).apply {

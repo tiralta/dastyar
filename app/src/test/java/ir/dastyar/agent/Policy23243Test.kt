@@ -40,12 +40,12 @@ class Policy23243Test {
     }
 
     @Test fun nameSpanAndIndex() {
-        assertEquals(1 to 2, WakeMatcher.nameSpan("داد و لورا رفت", WakeMatcher.DEFAULT_PHRASE))
-        assertEquals(listOf("ولی", "و", "را"), WakeMatcher.nameTokens("ولی و را ندیده‌ام", WakeMatcher.DEFAULT_PHRASE))
-        assertEquals(null, WakeMatcher.nameSpan("ولی او را ندیدم", WakeMatcher.DEFAULT_PHRASE))
+        assertEquals(1 to 2, WakeMatcher.nameSpan("داد و لورا رفت", WakeMatcher.LEGACY_PHRASE))
+        assertEquals(listOf("ولی", "و", "را"), WakeMatcher.nameTokens("ولی و را ندیده‌ام", WakeMatcher.LEGACY_PHRASE))
+        assertEquals(null, WakeMatcher.nameSpan("ولی او را ندیدم", WakeMatcher.LEGACY_PHRASE))
         val alts = listOf("ولی او را ندیده‌ام" to 100.0, "ولی و را ندیده‌ام" to 99.5)
-        assertEquals(1, WakeMatcher.spotIndex(alts, WakeMatcher.DEFAULT_PHRASE, 60))
-        assertEquals(-1, WakeMatcher.spotIndex(listOf("امروز هوا سرده" to 100.0), WakeMatcher.DEFAULT_PHRASE, 100))
+        assertEquals(1, WakeMatcher.spotIndex(alts, WakeMatcher.LEGACY_PHRASE, 60))
+        assertEquals(-1, WakeMatcher.spotIndex(listOf("امروز هوا سرده" to 100.0), WakeMatcher.LEGACY_PHRASE, 100))
     }
 
     @Test fun quietBeforeTable() {
@@ -101,28 +101,28 @@ class Policy23243Test {
                         val alts = (0 until fa.length()).map { fa.getJSONArray(it).getString(0) to fa.getJSONArray(it).getDouble(1) }
                             .let { l -> if (l.all { it.first.isBlank() }) emptyList() else l }
                         if (alts.isEmpty()) continue
-                        val gi = WakeMatcher.spotIndex(alts, WakeMatcher.DEFAULT_PHRASE, s)
+                        val gi = WakeMatcher.spotIndex(alts, WakeMatcher.LEGACY_PHRASE, s)
                         if (gi >= 0) {
                             guessText = alts[gi].first
                             // the corpus clips are continuous speech (pauses ≤ 0.65 s): words in an earlier final are < 1.5 s before
-                            trustIn = WakeTrust.In(true, gi, WakeTrust.form(WakeMatcher.nameTokens(guessText, WakeMatcher.DEFAULT_PHRASE)),
-                                WakeMatcher.nameSpan(guessText, WakeMatcher.DEFAULT_PHRASE)?.first ?: 0, playback, if (prevWords) 0L else null)
+                            trustIn = WakeTrust.In(true, gi, WakeTrust.form(WakeMatcher.nameTokens(guessText, WakeMatcher.LEGACY_PHRASE)),
+                                WakeMatcher.nameSpan(guessText, WakeMatcher.LEGACY_PHRASE)?.first ?: 0, playback, if (prevWords) 0L else null)
                         }
                         prevWords = prevWords || alts.any { it.first.isNotBlank() }
                     } else if (playback) {
                         val p = ev.getString("partial")
-                        if (WakeMatcher.containsJoined(p, WakeMatcher.spotTargets(WakeMatcher.DEFAULT_PHRASE))) {
+                        if (WakeMatcher.containsJoined(p, WakeMatcher.spotTargets(WakeMatcher.LEGACY_PHRASE))) {
                             guessText = p
-                            trustIn = WakeTrust.In(false, -1, WakeTrust.form(WakeMatcher.nameTokens(p, WakeMatcher.DEFAULT_PHRASE)), 0, true, null)
+                            trustIn = WakeTrust.In(false, -1, WakeTrust.form(WakeMatcher.nameTokens(p, WakeMatcher.LEGACY_PHRASE)), 0, true, null)
                         }
                     }
                     val ti = trustIn ?: continue
                     // first hit decides (the listener stops at a hit)
                     val strong = WakeTrust.decide(ti).trusted
-                    val why = WakeMatcher.verifyReason(said, WakeMatcher.DEFAULT_PHRASE)
+                    val why = WakeMatcher.verifyReason(said, WakeMatcher.LEGACY_PHRASE)
                     outcome = if (why == null) "wake" else {
                         val strongNow = strong && !WakeTrust.cloudHeardSimilar(why, said)
-                        val voskAfter = WakeMatcher.textAfterWake(guessText, WakeMatcher.DEFAULT_PHRASE).orEmpty()
+                        val voskAfter = WakeMatcher.textAfterWake(guessText, WakeMatcher.LEGACY_PHRASE).orEmpty()
                         val wv = if (!strongNow) WakeVerify.Decision.REJECT else WakeVerify.decideWithVosk(false, said, voskAfter)
                         when (wv) {
                             WakeVerify.Decision.REJECT -> if (GreetFlow.afterReject(said, strongNow) == GreetFlow.Step.CLOSE_QUIET) "quiet" else "greeting"

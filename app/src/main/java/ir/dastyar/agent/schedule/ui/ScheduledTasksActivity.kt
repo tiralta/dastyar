@@ -80,9 +80,9 @@ class ScheduledTasksActivity : AppCompatActivity() {
             val notif = ScheduleNotifier.enabled(ctx)
             req.addView(UiKit.settingRow(ctx, "اعلان‌ها", if (notif) "نتیجه‌ی هر تماس اعلان می‌شود" else "خاموش: نتیجه فقط همین‌جا دیده می‌شود", UiKit.pill(ctx, if (notif) "روشن" else "خاموش", notif)) { Perms.openAppInfo(ctx) })
             val a11y = Perms.a11y(ctx)
-            req.addView(UiKit.settingRow(ctx, "دسترس‌پذیری ولورا", if (a11y) "روشن" else "خاموش: تماس زمان‌بندی‌شده زده نمی‌شود", UiKit.pill(ctx, if (a11y) "روشن" else "خاموش", a11y)) { Perms.openA11y(ctx) })
+            req.addView(UiKit.settingRow(ctx, "دسترس‌پذیری تیرالتا", if (a11y) "روشن" else "خاموش: تماس زمان‌بندی‌شده زده نمی‌شود", UiKit.pill(ctx, if (a11y) "روشن" else "خاموش", a11y)) { Perms.openA11y(ctx) })
             val battery = try { getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) } catch (_: Exception) { false }
-            req.addView(UiKit.settingRow(ctx, "بهینه‌سازی باتری", if (battery) "ولورا محدود نیست" else "محدود است: لمس کن و «بدون محدودیت» را بزن. در سامسونگ: تنظیمات › مراقبت از دستگاه › باتری › برنامه‌هایی که هرگز به خواب نمی‌روند › ولورا",
+            req.addView(UiKit.settingRow(ctx, "بهینه‌سازی باتری", if (battery) "تیرالتا محدود نیست" else "محدود است: لمس کن و «بدون محدودیت» را بزن. در سامسونگ: تنظیمات › مراقبت از دستگاه › باتری › برنامه‌هایی که هرگز به خواب نمی‌روند › تیرالتا",
                 UiKit.pill(ctx, if (battery) "خوب" else "محدود", battery)) {
                 try { startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } catch (_: Exception) { Perms.openAppInfo(ctx) }
             })

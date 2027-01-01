@@ -1,7 +1,7 @@
 package ir.dastyar.agent
 
 /**
- * 2.26 (#3): ۱۹ گوی قابل انتخاب ولورا (فایل‌های velora_orb_*.webp در drawable-nodpi، ۱۰۲۴px روی زمینه‌ی مشکی).
+ * 2.26 (#3): ۱۹ گوی قابل انتخاب تیرالتا (فایل‌های velora_orb_*.webp در drawable-nodpi، ۱۰۲۴px روی زمینه‌ی مشکی).
  * منطق خالص (بدون اندروید، با تست): فهرست، گروه‌ها، نام فارسی و پیش‌فرض (دود طلایی).
  */
 object OrbCatalog {
@@ -12,21 +12,21 @@ object OrbCatalog {
     }
 
     data class Orb(val id: String, val fa: String, val group: Group) {
-        /** نام منبع drawable: velora_orb_<id> (نشان ولورا: vl_emblem_brand، همان نشان سربرگ) */
+        /** نام منبع drawable: velora_orb_<id> (نشان تیرالتا: vl_emblem_brand، همان نشان سربرگ) */
         val resName: String get() = if (id == EMBLEM) "vl_emblem_brand" else "velora_orb_$id"
         /** نشان رنگش را از رنگ اصلی (شخصی‌سازی) می‌گیرد؛ ردیف «رنگ گوی» فقط برای گوی‌های دیگر است */
         val followsAccent: Boolean get() = id == EMBLEM
     }
 
-    /** ۲.۲۹.۳: نشان طلایی ولورا (همان نشان سربرگ که اُرب وسط می‌شود) */
+    /** ۲.۲۹.۳: نشان طلایی تیرالتا (همان نشان سربرگ که اُرب وسط می‌شود) */
     const val EMBLEM = "emblem"
 
-    /** پیش‌فرض (۲.۲۹.۳): نشان ولورا. کسی که قبلاً گوی دیگری انتخاب کرده (orb_style نوشته شده) همان را نگه می‌دارد. */
+    /** پیش‌فرض (۲.۲۹.۳): نشان تیرالتا. کسی که قبلاً گوی دیگری انتخاب کرده (orb_style نوشته شده) همان را نگه می‌دارد. */
     const val DEFAULT = EMBLEM
 
     val ALL: List<Orb> = listOf(
-        // ۸ گوی امضا (اول: نشان ولورا)
-        Orb(EMBLEM, "نشان ولورا", Group.SIGNATURE),
+        // ۸ گوی امضا (اول: نشان تیرالتا)
+        Orb(EMBLEM, "نشان تیرالتا", Group.SIGNATURE),
         Orb("crescent_glass", "هلال طلایی شیشه‌ای", Group.SIGNATURE),
         Orb("frosted", "شیشه‌ی مات", Group.SIGNATURE),
         Orb("crystal", "کریستال", Group.SIGNATURE),

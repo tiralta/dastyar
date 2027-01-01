@@ -206,11 +206,11 @@ object MicMute {
     /** while muted nothing opens the mic: no wake listening, no voice conversation (typing still works) */
     fun micAllowed(muted: Boolean): Boolean = !muted
 
-    const val SHOWN_OFF = "میکروفون خاموش شد؛ دیگه گوش نمی‌دم. برای روشن کردن، از اعلان، کاشی تنظیمات سریع یا تنظیمات ولورا."
+    const val SHOWN_OFF = "میکروفون خاموش شد؛ دیگه گوش نمی‌دم. برای روشن کردن، از اعلان، کاشی تنظیمات سریع یا تنظیمات تیرالتا."
     const val SPOKEN_OFF = "میکروفون خاموش شد؛ دیگه گوش نمی‌دَم. بَرایِ روشَن کَردَن، از اِعلان یا کاشیِ تَنظیماتِ سَریع."
-    const val REFUSED = "میکروفون ولورا خاموش است؛ از اعلان، کاشی تنظیمات سریع یا تنظیمات روشنش کن، یا تایپ کن."
-    const val NOTIF_TITLE = "میکروفون ولورا خاموش است"
-    const val NOTIF_TEXT = "ولورا اصلاً گوش نمی‌دهد"
+    const val REFUSED = "میکروفون تیرالتا خاموش است؛ از اعلان، کاشی تنظیمات سریع یا تنظیمات روشنش کن، یا تایپ کن."
+    const val NOTIF_TITLE = "میکروفون تیرالتا خاموش است"
+    const val NOTIF_TEXT = "تیرالتا اصلاً گوش نمی‌دهد"
     const val ACTION_ON = "روشن کردن میکروفون"
     const val ACTION_OFF = "خاموش کردن میکروفون"
 }

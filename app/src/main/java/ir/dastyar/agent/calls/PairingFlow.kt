@@ -75,8 +75,8 @@ object PairingFlow {
 
     fun message(s: State): String = when (s) {
         State.Idle -> "جفت نشده"
-        State.Searching -> "در «اشکال‌زدایی بی‌سیم» روی «جفت کردن دستگاه با کد» بزنید؛ ولورا منتظر است…"
-        is State.AwaitingCode -> "کد ۶ رقمی را از اعلان ولورا وارد کنید (پنجره‌ی کد را نبندید)."
+        State.Searching -> "در «اشکال‌زدایی بی‌سیم» روی «جفت کردن دستگاه با کد» بزنید؛ تیرالتا منتظر است…"
+        is State.AwaitingCode -> "کد ۶ رقمی را از اعلان تیرالتا وارد کنید (پنجره‌ی کد را نبندید)."
         is State.Pairing -> "در حال جفت کردن…"
         State.Paired -> "✓ جفت شد. حالا «روشن کردن» را بزنید."
         is State.Failed -> when (s.why) {
@@ -91,7 +91,7 @@ object PairingFlow {
 }
 
 /**
- * چرخه‌ی عمر دستیار ممتاز (helper) داخل ولورا (منطق خالص، با تست واحد).
+ * چرخه‌ی عمر دستیار ممتاز (helper) داخل تیرالتا (منطق خالص، با تست واحد).
  * بعد از هر ری‌استارت فرایند helper از بین می‌رود؛ دکمه‌ی «روشن کردن» این قدم‌ها را دوباره می‌رود:
  * EnablingWireless → FindingPort → Connecting → Launching → Verifying → Running
  */
@@ -157,7 +157,7 @@ object HelperLifecycle {
             Step.ENABLING_WIRELESS -> "روشن کردن اشکال‌زدایی بی‌سیم…"
             Step.FINDING_PORT -> "پیدا کردن درگاه اشکال‌زدایی…"
             Step.CONNECTING -> "اتصال امن به گوشی…"
-            Step.LAUNCHING -> "راه‌اندازی دستیار ممتاز ولورا…"
+            Step.LAUNCHING -> "راه‌اندازی دستیار ممتاز تیرالتا…"
             Step.VERIFYING -> "بررسی دستیار…"
         }
         is State.Running -> buildString {

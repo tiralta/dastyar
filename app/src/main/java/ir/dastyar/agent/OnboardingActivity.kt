@@ -78,11 +78,11 @@ class OnboardingActivity : AppCompatActivity() {
             })
         }
         if (icon == null && orb == OrbView.Mode.SPEAKING) {
-            // سرصفحه‌ی خوش‌آمد: لوگوی ولورا کنار نام
+            // سرصفحه‌ی خوش‌آمد: لوگوی تیرالتا کنار نام
             body.addView(UiKit.row(this).apply {
                 gravity = Gravity.CENTER
                 addView(UiKit.logoBadge(context, 40).apply { (layoutParams as LinearLayout.LayoutParams).marginEnd = UiKit.dp(context, 10) })
-                addView(UiKit.text(context, "ولورا", 20f, UiKit.PRIMARY2, true))
+                addView(UiKit.text(context, "تیرالتا", 20f, UiKit.PRIMARY2, true))
                 setPadding(0, 0, 0, UiKit.dp(context, 10))
             })
         }
@@ -101,19 +101,19 @@ class OnboardingActivity : AppCompatActivity() {
         if (step in 1..4) body.addView(UiKit.text(this, "شروع سریع  •  گام ${"۰۱۲۳۴"[step]} از ۴", 14f, UiKit.PRIMARY2, true).apply { gravity = Gravity.CENTER })
         when (step) {
             0 -> {
-                header(null, "سلام! من ولورا هستم", "با صدا یا متن بگو چه کار کنم؛ خودم صفحه را می‌بینم، تپ و تایپ می‌کنم و با صدای فارسی جواب می‌دهم.", OrbView.Mode.SPEAKING)
+                header(null, "سلام! من تیرالتا هستم", "با صدا یا متن بگو چه کار کنم؛ خودم صفحه را می‌بینم، تپ و تایپ می‌کنم و با صدای فارسی جواب می‌دهم.", OrbView.Mode.SPEAKING)
                 body.addView(UiKit.primaryButton(this, "شروع سریع") { go(1) })
             }
             1 -> {
                 val ok = Perms.a11y(this)
                 val st = A11yCheck.state(this)
-                header(R.drawable.ic_touch, "اجازه‌ی کنترل صفحه", "ولورا با «دسترس‌پذیری» صفحه را می‌بیند و تپ می‌کند. رمزها هرگز خوانده نمی‌شوند و قبل از پرداخت، ارسال پیام، حذف یا نصب از شما می‌پرسد." +
-                    (if (!ok && android.os.Build.VERSION.SDK_INT >= 33) "\nاندروید ۱۳ به بعد، برای برنامه‌ی نصب‌شده خارج از فروشگاه: اول اطلاعات برنامه › ⋮ (بالا) › «اجازه دادن به تنظیمات محدودشده»، بعد دسترس‌پذیری › ولورا را روشن کنید." else ""))
+                header(R.drawable.ic_touch, "اجازه‌ی کنترل صفحه", "تیرالتا با «دسترس‌پذیری» صفحه را می‌بیند و تپ می‌کند. رمزها هرگز خوانده نمی‌شوند و قبل از پرداخت، ارسال پیام، حذف یا نصب از شما می‌پرسد." +
+                    (if (!ok && android.os.Build.VERSION.SDK_INT >= 33) "\nاندروید ۱۳ به بعد، برای برنامه‌ی نصب‌شده خارج از فروشگاه: اول اطلاعات برنامه › ⋮ (بالا) › «اجازه دادن به تنظیمات محدودشده»، بعد دسترس‌پذیری › تیرالتا را روشن کنید." else ""))
                 body.addView(UiKit.pill(this, if (ok) "✓ فعال است" else if (st == A11yCheck.State.ENABLED_NOT_RUNNING) "روشن است ولی اجرا نمی‌شود؛ یک بار خاموش و روشن کنید" else "هنوز فعال نشده", ok).apply { gravity = Gravity.CENTER })
                 if (!ok) {
                     body.addView(UiKit.primaryButton(this, "باز کردن دسترس‌پذیری") { Perms.openA11y(this) })
                     val help = UiKit.card(this)
-                    help.addView(UiKit.text(this, "اگر «ولورا» خاکستری بود:", 14f, isBold = true))
+                    help.addView(UiKit.text(this, "اگر «تیرالتا» خاکستری بود:", 14f, isBold = true))
                     help.addView(UiKit.text(this, "۱. یک بار رویش بزنید و پیغام را ببندید.\n۲. دکمه‌ی پایین ← منوی ⋮ بالا ← «اجازه دادن به تنظیمات محدودشده».\n۳. برگردید و روشنش کنید.", 13f, UiKit.MUTED))
                     help.addView(UiKit.secondaryButton(this, "اطلاعات برنامه") { Perms.openAppInfo(this) })
                     body.addView(help)
@@ -122,7 +122,7 @@ class OnboardingActivity : AppCompatActivity() {
             }
             2 -> {
                 val ok = android.provider.Settings.canDrawOverlays(this)
-                header(R.drawable.ic_touch, "نمایش روی برنامه‌ها", "این مجوز اختیاری است و به ولورا اجازه می‌دهد روی برنامه‌های دیگر نمایش داده شود.")
+                header(R.drawable.ic_touch, "نمایش روی برنامه‌ها", "این مجوز اختیاری است و به تیرالتا اجازه می‌دهد روی برنامه‌های دیگر نمایش داده شود.")
                 if (!ok) body.addView(UiKit.primaryButton(this, "باز کردن تنظیمات نمایش") { UiKit.overlaySettings(this) })
                 else body.addView(UiKit.pill(this, "✓ فعال است", true))
                 body.addView(UiKit.secondaryButton(this, if (ok) "ادامه" else "فعلاً نه") { go(3) })
@@ -135,7 +135,7 @@ class OnboardingActivity : AppCompatActivity() {
                 body.addView(if (ok) UiKit.primaryButton(this, "ادامه") { go(4) } else UiKit.secondaryButton(this, "بعداً") { go(4) })
             }
             4 -> {
-                header(R.drawable.ic_key, "کلید Gemini", "ولورا برای فهمیدن و فکر کردن از مدل Gemini گوگل استفاده می‌کند که سهمیه‌ی رایگان دارد. کلید فقط روی همین گوشی و رمزگذاری‌شده ذخیره می‌شود.")
+                header(R.drawable.ic_key, "کلید Gemini", "تیرالتا برای فهمیدن و فکر کردن از مدل Gemini گوگل استفاده می‌کند که سهمیه‌ی رایگان دارد. کلید فقط روی همین گوشی و رمزگذاری‌شده ذخیره می‌شود.")
                 val key = UiKit.input(this, if (prefs.apiKey.isNotBlank()) "•••• ذخیره شده" else "کلید API (AIza…)", ltr = true, password = true)
                 body.addView(key)
                 body.addView(UiKit.secondaryButton(this, "گرفتن کلید رایگان از AI Studio") {
@@ -165,8 +165,8 @@ class OnboardingActivity : AppCompatActivity() {
                 body.addView(UiKit.secondaryButton(this, "بعداً") { go(5) })
             }
             5 -> {
-                header(R.drawable.ic_sparkle, "کلمه‌ی بیدارباش", "هر وقت این کلمه را بگویید، ولورا خودش بیدار می‌شود؛ بدون آیکون روی صفحه. تشخیص آفلاین روی خود گوشی است.")
-                val phrase = UiKit.input(this, "مثلاً: ولورا", prefs.wakePhrase)
+                header(R.drawable.ic_sparkle, "کلمه‌ی بیدارباش", "هر وقت این کلمه را بگویید، تیرالتا خودش بیدار می‌شود؛ بدون آیکون روی صفحه. تشخیص آفلاین روی خود گوشی است.")
+                val phrase = UiKit.input(this, "مثلاً: تیرالتا", prefs.wakePhrase)
                 body.addView(phrase)
                 val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                     max = 100; visibility = View.GONE

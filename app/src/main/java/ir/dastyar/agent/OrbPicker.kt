@@ -20,7 +20,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * ۲.۳۲.۱۵ §75 — صفحه‌ی «گوی ولورا» (طراحی تازه، تأیید صاحب پروژه ۱۲:۴۰–۱۲:۴۵؛ عکس: docs/specs/evidence/orb-picker-2.32.14.jpg).
+ * ۲.۳۲.۱۵ §75 — صفحه‌ی «گوی تیرالتا» (طراحی تازه، تأیید صاحب پروژه ۱۲:۴۰–۱۲:۴۵؛ عکس: docs/specs/evidence/orb-picker-2.32.14.jpg).
  * همه‌ی اندازه‌ها از [OrbPickerSpec] و اندازه‌ی دایره‌ی دیده‌شده‌ی گوی از [OrbArt.CIRCLE_FRAC] (همان عددی که ابزار norm.py می‌خواند).
  *  - برگه‌ی تمام‌قد، سربرگ خودش (بی سربرگ AlertDialog که پیش‌نمایش را می‌برید)، پیش‌نمایش بزرگ با هاله‌ی نرم و جای کافی؛
  *  - شبکه‌ی ۴ ستونه با پهنای برابر (بی ردیف افقی و بی بریدگی لبه)، برچسب وسطِ زیر هر گوی؛
@@ -56,7 +56,7 @@ object OrbPicker {
         }
         // ───── سربرگ: عنوان راست، «بستن» چپ (بی سربرگ دیالوگ)
         val bar = FrameLayout(ctx).apply { setPadding(dpi(20), dpi(14), dpi(20), dpi(10)) }
-        bar.addView(text(ctx, "گوی ولورا", 20f, CREAM, true), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.RIGHT))
+        bar.addView(text(ctx, "گوی تیرالتا", 20f, CREAM, true), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.RIGHT))
         bar.addView(text(ctx, "بستن", 15f, GOLD, true).apply {
             setPadding(dpi(14), dpi(8), dpi(14), dpi(8)); isClickable = true; isFocusable = true
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(18); setStroke(dpi(1), Color.argb(110, 0xF5, 0xD2, 0x7A)) }
@@ -116,7 +116,7 @@ object OrbPicker {
             }) { cb.pickOrb(it) }
         }
         section("رنگ گوی")
-        val tintNote = text(ctx, "رنگ نشان ولورا همان «رنگ اصلی» در شخصی‌سازی است.", 12f, MUTED, false).apply { gravity = Gravity.CENTER; setPadding(0, dpi(4), 0, dpi(4)) }
+        val tintNote = text(ctx, "رنگ نشان تیرالتا همان «رنگ اصلی» در شخصی‌سازی است.", 12f, MUTED, false).apply { gravity = Gravity.CENTER; setPadding(0, dpi(4), 0, dpi(4)) }
         body.addView(tintNote, LinearLayout.LayoutParams(-1, -2))
         val tintStart = body.childCount
         grid(OrbTint.ALL.map { t ->

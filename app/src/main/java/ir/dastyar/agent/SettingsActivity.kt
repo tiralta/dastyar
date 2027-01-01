@@ -53,7 +53,7 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         look = VeloraLook.load(this)
         frame = FrameLayout(this).apply { setBackgroundColor(SettingsInk.BG) }
-        home = SettingsHomeView(this, env(), this, footerText = "ولورا ${FaDigits.toFa(BuildConfig.VERSION_NAME)}، نسخه‌ی شخصی").apply { accent = look.accent }
+        home = SettingsHomeView(this, env(), this, footerText = "تیرالتا ${FaDigits.toFa(BuildConfig.VERSION_NAME)}، نسخه‌ی شخصی").apply { accent = look.accent }
         frame.addView(home, FrameLayout.LayoutParams(-1, -1))
         // کادر جستجوی واقعی روی همان جای کشیده‌شده؛ متن راهنما را خود صفحه می‌کشد (مثل InkText)
         search = EditText(this).apply {
@@ -187,10 +187,10 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
             "voice.orb" -> orbDialog()
             "voice.voice" -> pickVoice()
             "voice.wake" -> if (ctrl == Ctrl.Need) ActivityCompat.requestPermissions(this, Perms.runtime, 4) else toggleWake(!prefs.wakeEnabled)
-            "voice.phrase" -> editText("کلمه‌ی بیدارباش", "مثلاً: ولورا", prefs.wakePhrase) { t -> prefs.wakePhrase = t.trim(); if (prefs.wakeEnabled) enableWake {} }
+            "voice.phrase" -> editText("کلمه‌ی بیدارباش", "مثلاً: تیرالتا", prefs.wakePhrase) { t -> prefs.wakePhrase = t.trim(); if (prefs.wakeEnabled) enableWake {} }
             "voice.sens" -> slider("حساسیت بیدارباش", 0, 100, prefs.wakeSensitivity) { prefs.wakeSensitivity = it }
             "voice.sound" -> choose("صدای بیدار شدن", Sounds.WAKE.map { it.first }, prefs.wakeSound, { k -> Sounds.WAKE.firstOrNull { it.first == k }?.second ?: k }) { prefs.wakeSound = it; Sounds.wake(this, it) }
-            "voice.barge" -> choose("قطع حرف ولورا با صحبت شما", listOf("on", "auto", "off"), prefs.bargeIn, SettingsState::bargeLabel) { prefs.bargeIn = it }
+            "voice.barge" -> choose("قطع حرف تیرالتا با صحبت شما", listOf("on", "auto", "off"), prefs.bargeIn, SettingsState::bargeLabel) { prefs.bargeIn = it }
             "look.bg", "look.photo" -> startActivity(Intent(this, PersonalizeActivity::class.java))
             "look.bubble" -> slider("شیشه‌ی حباب‌ها", 40, 100, look.bubblePct) { saveLook(look.copy(bubblePct = it)) }
             "look.accent" -> startActivity(Intent(this, PersonalizeActivity::class.java))
@@ -199,7 +199,7 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
                 try { com.google.android.material.snackbar.Snackbar.make(frame, "ظاهر به پیش‌فرض برگشت", 5000).setAction("برگردان") { saveLook(old); refresh() }.show() } catch (_: Throwable) {} }
             // ۲.۳۰.۲: راهنمای درست (روشن ولی اجرا نمی‌شود / خاموش + تنظیمات محدودشده) به‌جای باز کردن بی‌توضیح
             "perm.a11y" -> if (ctrl is Ctrl.Ok) Perms.openA11y(this) else A11yCheck.guide(this)
-            "perm.restricted" -> { if (ctrl !is Ctrl.Ok) Toast.makeText(this, "اطلاعات برنامه › ⋮ (بالا) › «اجازه دادن به تنظیمات محدودشده»؛ بعد دسترس‌پذیری › ولورا را روشن کنید.", Toast.LENGTH_LONG).show(); Perms.openAppInfo(this) }
+            "perm.restricted" -> { if (ctrl !is Ctrl.Ok) Toast.makeText(this, "اطلاعات برنامه › ⋮ (بالا) › «اجازه دادن به تنظیمات محدودشده»؛ بعد دسترس‌پذیری › تیرالتا را روشن کنید.", Toast.LENGTH_LONG).show(); Perms.openAppInfo(this) }
             "perm.overlay" -> UiKit.overlaySettings(this)
             "perm.mic", "bell.notif" -> if (ctrl is Ctrl.Ok) Perms.openAppInfo(this) else ActivityCompat.requestPermissions(this, Perms.runtime, 4)
             "perm.files" -> if (android.os.Build.VERSION.SDK_INT >= 30) try {
@@ -214,8 +214,8 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
             "call.smart" -> startActivity(Intent(this, ir.dastyar.agent.calls.CallSetupActivity::class.java))
             "call.alias" -> SettingsDialogs.aliases(this) { refresh() }
             "call.sim" -> { val cur = SimChoice.decode(prefs.callSim)
-                AlertDialog.Builder(this).setTitle("سیم‌کارت تماس ولورا")
-                    .setMessage(if (cur == null) "تنظیم نشده؛ وقتی گوشی «هر بار بپرس» است، ولورا اولین بار می‌پرسد." else "سیم ${FaDigits.toFa(cur.third)}. پاک شود تا دوباره بپرسد؟")
+                AlertDialog.Builder(this).setTitle("سیم‌کارت تماس تیرالتا")
+                    .setMessage(if (cur == null) "تنظیم نشده؛ وقتی گوشی «هر بار بپرس» است، تیرالتا اولین بار می‌پرسد." else "سیم ${FaDigits.toFa(cur.third)}. پاک شود تا دوباره بپرسد؟")
                     .setPositiveButton(if (cur == null) "باشه" else "پاک کن") { _, _ -> if (cur != null) { prefs.callSim = ""; refresh() } }
                     .setNegativeButton("بستن", null).show() }
             "bell.tasks" -> startActivity(Intent(this, ir.dastyar.agent.schedule.ui.ScheduledTasksActivity::class.java))
@@ -226,7 +226,7 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
             "lock.memview" -> SettingsDialogs.memory(this) { refresh() }
             "lock.memclear" -> SettingsDialogs.clearMemory(this) { refresh() }
             "lock.log" -> SettingsDialogs.actionLog(this)
-            "info.version" -> Toast.makeText(this, "ولورا ${FaDigits.toFa(BuildConfig.VERSION_NAME)} (vc${BuildConfig.VERSION_CODE})", Toast.LENGTH_SHORT).show()
+            "info.version" -> Toast.makeText(this, "تیرالتا ${FaDigits.toFa(BuildConfig.VERSION_NAME)} (vc${BuildConfig.VERSION_CODE})", Toast.LENGTH_SHORT).show()
             "info.diag" -> startActivity(Intent(this, AudioDiagActivity::class.java))
             "info.copy" -> { copy("tts", DastyarApp.app.speaker.diagnostics()); Toast.makeText(this, "گزارش صدا کپی شد", Toast.LENGTH_SHORT).show() }
             "info.crash" -> DastyarApp.app.lastCrash()?.let { crash ->
@@ -280,7 +280,7 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
 
     private fun pickVoice() {
         val all = Prefs.VOICES_FEMALE.map { it.first to "زن · ${it.second}" } + Prefs.VOICES_MALE.map { it.first to "مرد · ${it.second}" }
-        AlertDialog.Builder(this).setTitle("گوینده‌ی ولورا (در همه‌ی گفت‌وگوها ثابت می‌ماند)")
+        AlertDialog.Builder(this).setTitle("گوینده‌ی تیرالتا (در همه‌ی گفت‌وگوها ثابت می‌ماند)")
             .setSingleChoiceItems(all.map { it.second }.toTypedArray(), all.indexOfFirst { it.first == prefs.ttsVoice }) { _, i ->
                 prefs.ttsVoice = all[i].first; DastyarApp.app.speaker.resetEngine(); testVoice(); refresh()
             }
@@ -305,7 +305,7 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
         enableWake { refresh() }
     }
 
-    /** ۲.۳۲.۱۵ §75: برگه‌ی تمام‌قد تازه‌ی «گوی ولورا» (OrbPicker)؛ منطق انتخاب همان OrbArt.select/setTint */
+    /** ۲.۳۲.۱۵ §75: برگه‌ی تمام‌قد تازه‌ی «گوی تیرالتا» (OrbPicker)؛ منطق انتخاب همان OrbArt.select/setTint */
     private fun orbDialog() {
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         var h: OrbPicker.Handle? = null
@@ -397,8 +397,8 @@ class SettingsActivity : AppCompatActivity(), SettingsActions {
         // ───── ردیف رنگ (#4): رنگ همین گوی، همان لحظه
         tintTitle = UiKit.text(this, "رنگ گوی", 12f, UiKit.MUTED).apply { setPadding(0, UiKit.dp(ctx, 14), 0, 0) }
         card.addView(tintTitle)
-        // ۲.۲۹.۳: نشان ولورا رنگ خودش را از «رنگ اصلی» شخصی‌سازی می‌گیرد
-        tintNote = UiKit.text(this, "رنگ نشان ولورا همان «رنگ اصلی» در شخصی‌سازی است.", 12f, UiKit.MUTED).apply { setPadding(0, UiKit.dp(ctx, 14), 0, 0) }
+        // ۲.۲۹.۳: نشان تیرالتا رنگ خودش را از «رنگ اصلی» شخصی‌سازی می‌گیرد
+        tintNote = UiKit.text(this, "رنگ نشان تیرالتا همان «رنگ اصلی» در شخصی‌سازی است.", 12f, UiKit.MUTED).apply { setPadding(0, UiKit.dp(ctx, 14), 0, 0) }
         card.addView(tintNote)
         val tints = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         OrbTint.ALL.forEach { t ->

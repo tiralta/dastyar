@@ -10,7 +10,7 @@ package ir.dastyar.agent
  *    ذخیره‌شده (PCM محلی) و بعد گوش دادن؛ بی انتظار برای دستور، بی رونویسی ابری اسم.
  *  - [StageTiming]: زمان هر مرحله در «عیب‌یابی صدا».
  *  - [SttLatency]: مدل رونویسیِ سریع‌تر اول (میانگین نمایی زمان هر مدل) و درخواست دوم فقط بعد از زمانی که واقعاً کند حساب می‌شود.
- *  - [ClipAudit]: کدام بخش صدای یک نوبت برای بردار صدا «تمیز» است (نه صدای خود ولورا، نه آهنگ).
+ *  - [ClipAudit]: کدام بخش صدای یک نوبت برای بردار صدا «تمیز» است (نه صدای خود تیرالتا، نه آهنگ).
  */
 
 /**
@@ -266,14 +266,14 @@ class SttLatency(private val alpha: Double = 0.35) {
 
 /**
  * ۲.۳۲.۲: کدام بخش صدای یک نوبت برای سنجش صدای صاحب گوشی قابل اعتماد است؟
- * لاگ ۲.۳۲.۱: همه‌ی «رد»های صاحب گوشی روی صدای آلوده بودند: حرف وسط جواب ولورا (۸٫۴ ثانیه که صدای خود ولورا در آن بود، 0.08)،
+ * لاگ ۲.۳۲.۱: همه‌ی «رد»های صاحب گوشی روی صدای آلوده بودند: حرف وسط جواب تیرالتا (۸٫۴ ثانیه که صدای خود تیرالتا در آن بود، 0.08)،
  * اسم روی آهنگ (پیش‌صدا از بافر بیدارباش با آهنگ، 0.06–0.16)، و دستور اول بعد از سلام که با صدای اسمِ روی آهنگ یکی شده بود (0.09).
- * بردار صدا آن‌جا بیشتر مال آهنگ/ولورا بود. حالا آن بخش‌ها اصلاً سنجیده نمی‌شوند.
+ * بردار صدا آن‌جا بیشتر مال آهنگ/تیرالتا بود. حالا آن بخش‌ها اصلاً سنجیده نمی‌شوند.
  */
 object ClipAudit {
     /** [cleanFromBytes]: از این بایت به بعد تمیز است؛ [whole]: کل صدا آلوده است */
     data class Clip(val cleanFromBytes: Int, val whole: Boolean, val why: String,
-                    /** ۲.۳۲.۸: آلودگی فقط آهنگِ پخش‌کننده‌ی خود ولوراست (مرجع پخش دارد؛ OwnerGate.Input.ownPlaybackOnly) */
+                    /** ۲.۳۲.۸: آلودگی فقط آهنگِ پخش‌کننده‌ی خود تیرالتاست (مرجع پخش دارد؛ OwnerGate.Input.ownPlaybackOnly) */
                     val ownPlaybackOnly: Boolean = false) {
         val partial get() = !whole && cleanFromBytes > 0
     }
@@ -285,17 +285,17 @@ object ClipAudit {
     const val BYTES_PER_MS = 32
 
     /**
-     * یک نوبت گفت‌وگو. [bargeIn]: هم‌زمان با گفتن ولورا ضبط شد (صدای خودش در آن است) → کلش؛ [ownAudioMs]: میلی‌ثانیه‌های اول که پخش‌کننده‌ی
-     * ولورا هنوز صدا داشت → از بعدش.
+     * یک نوبت گفت‌وگو. [bargeIn]: هم‌زمان با گفتن تیرالتا ضبط شد (صدای خودش در آن است) → کلش؛ [ownAudioMs]: میلی‌ثانیه‌های اول که پخش‌کننده‌ی
+     * تیرالتا هنوز صدا داشت → از بعدش.
      */
     fun forTurn(totalBytes: Int, bargeIn: Boolean, ownAudioMs: Long, otherAudio: Boolean = false,
-                /** ۲.۳۲.۱۷ §91 (TtsOverlap): ولورا تا این میلی‌ثانیه‌ی ضبط حرف زد (۰ = نه) */
+                /** ۲.۳۲.۱۷ §91 (TtsOverlap): تیرالتا تا این میلی‌ثانیه‌ی ضبط حرف زد (۰ = نه) */
                 ownSpeechUntilMs: Long = 0L): Clip = when {
         bargeIn -> Clip(totalBytes, true, "barge-in during Velora's own speech")
         // ۲.۳۲.۸: پخش اپ دیگری (بی مرجع) در همین ضبط: کل صدا آلوده. تا ۲.۳۲.۷ این را «unreliableAudio» از وضعیت کل گفت‌وگو (mediaFollowUp)
         // می‌گرفت، نه از همین ضبط: لاگ ۱۹:۲۲:۲۸ — پخش‌کننده مکث بود (ownPlaying=false) ولی امتیاز VERIFIED 0.50 «آلوده» شد
         otherAudio -> Clip(totalBytes, true, "other app's playback (no echo reference)")
-        // ۲.۳۲.۱۷ §91: سؤال/جواب خود ولورا وسط این ضبط — فقط بعد از پایانش سنجیده می‌شود (هرگز «فقط آهنگ خودش»)
+        // ۲.۳۲.۱۷ §91: سؤال/جواب خود تیرالتا وسط این ضبط — فقط بعد از پایانش سنجیده می‌شود (هرگز «فقط آهنگ خودش»)
         ownSpeechUntilMs > 0 -> clip(totalBytes, (maxOf(ownSpeechUntilMs, ownAudioMs) + MARGIN_MS) * BYTES_PER_MS, "Velora's own speech until ${ownSpeechUntilMs}ms of this capture")
         ownAudioMs > 0 -> clip(totalBytes, (ownAudioMs + MARGIN_MS) * BYTES_PER_MS, "own playback in the first ${ownAudioMs}ms").copy(ownPlaybackOnly = true)
         else -> CLEAN
@@ -318,7 +318,7 @@ object ClipAudit {
 
     /**
      * ۲.۳۲.۳: اسم + دستور فقط وقتی هر دو تمیزند. تا ۲.۳۲.۲ صدای چسبیده همیشه CLEAN حساب می‌شد، حتی اگر خود دستور وسط سلام/جواب
-     * ولورا (barge-in) یا روی پخش‌کننده‌ی ولورا گفته شده بود → صدای ولورا با ≥ ۲ ثانیه «تمیز» سنجیده می‌شد و می‌توانست «صدای دیگر» شود.
+     * تیرالتا (barge-in) یا روی پخش‌کننده‌ی تیرالتا گفته شده بود → صدای تیرالتا با ≥ ۲ ثانیه «تمیز» سنجیده می‌شد و می‌توانست «صدای دیگر» شود.
      */
     fun joinName(nameClean: Boolean, command: Clip): Boolean = nameClean && command == CLEAN
 

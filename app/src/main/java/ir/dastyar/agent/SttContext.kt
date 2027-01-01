@@ -7,7 +7,7 @@ import org.json.JSONObject
  * برای انتشار عمومی OpenAI در نظر است). این فایل فقط متن پرامپت را می‌سازد و JSON جواب را می‌خواند؛ هیچ وابستگی به
  * Gemini/OkHttp/Android ندارد و با تست واحد آزموده می‌شود. پیاده‌سازی ارسال: [ContextTranscriber] (امروز GeminiClient).
  *
- * ورودی متنی کنار صوت: چند نوبت آخر گفت‌وگو، سؤال باز ولورا (اگر هست) و واژه‌نامه‌ی کوتاه (نام مخاطب‌ها و اسم‌های
+ * ورودی متنی کنار صوت: چند نوبت آخر گفت‌وگو، سؤال باز تیرالتا (اگر هست) و واژه‌نامه‌ی کوتاه (نام مخاطب‌ها و اسم‌های
  * یادگرفته، نام اپ‌ها، آهنگ‌های اخیر، حداکثر ۱۰۰). خروجی: `{"text": "...", "confidence": 0..1, "uncertain": [{"heard","guess","p"}]}`.
  * زنده (کلمه‌به‌کلمه) نیست؛ همان رونویسی بعد از پایان جمله.
  */
@@ -15,7 +15,7 @@ object SttContext {
     data class Turn(val role: String, val text: String)
     data class Request(
         val turns: List<Turn> = emptyList(),
-        /** سؤالی که ولورا پرسیده و منتظر جوابش است (مثلاً «به کدوم علی؟») */
+        /** سؤالی که تیرالتا پرسیده و منتظر جوابش است (مثلاً «به کدوم علی؟») */
         val pendingQuestion: String? = null,
         val vocabulary: List<String> = emptyList(),
         val wakeWord: String? = null,

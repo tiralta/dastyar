@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 
-/** ابزارهای طراحی (تم پیش‌فرض برند ولورا = مشکی + طلایی، فونت وزیرمتن، راست‌به‌چپ). */
+/** ابزارهای طراحی (تم پیش‌فرض برند تیرالتا = مشکی + طلایی، فونت وزیرمتن، راست‌به‌چپ). */
 object UiKit {
     /** زمینه‌ی عمیق صفحه‌ها */
     const val BG_DEEP = "#060605"
@@ -226,7 +226,7 @@ object UiKit {
             .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
     }
 
-    /** لوگوی ولورا (velora_logo) در دایره با حاشیه‌ی طلایی کم‌رنگ (لوگو / آواتار). */
+    /** لوگوی تیرالتا (velora_logo) در دایره با حاشیه‌ی طلایی کم‌رنگ (لوگو / آواتار). */
     fun logoBadge(ctx: Context, sizeDp: Int) = android.widget.ImageView(ctx).apply {
         setImageResource(R.drawable.velora_mark)
         scaleType = android.widget.ImageView.ScaleType.CENTER_CROP

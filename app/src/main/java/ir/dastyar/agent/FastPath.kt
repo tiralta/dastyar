@@ -20,7 +20,7 @@ object WakeName {
     @Volatile private var cache: Pair<String, Set<String>>? = null
     fun words(p: String = phrase): Set<String> {
         cache?.let { if (it.first == p) return it.second }
-        val w = (WakeMatcher.aliases(p.ifBlank { WakeMatcher.DEFAULT_PHRASE }) + listOf(WakeMatcher.DEFAULT_PHRASE, "velora"))
+        val w = (WakeMatcher.aliases(p.ifBlank { WakeMatcher.DEFAULT_PHRASE }) + listOf(WakeMatcher.DEFAULT_PHRASE, WakeMatcher.LEGACY_PHRASE, "tiralta", "velora"))
             .flatMap { VoiceText.normFa(it).split(' ') }.filter { it.isNotBlank() }.toSet()
         cache = p to w
         return w
@@ -31,7 +31,7 @@ object WakeName {
     /** اسم (و «،» بعدش) از اول جمله برداشته می‌شود: «سارا، زنگ بزن یوسف» → «زنگ بزن یوسف» */
     fun stripLead(text: String, p: String = phrase): String {
         var t = text.trim()
-        val names = (WakeMatcher.aliases(p.ifBlank { WakeMatcher.DEFAULT_PHRASE }) + listOf(WakeMatcher.DEFAULT_PHRASE, "velora")).distinct()
+        val names = (WakeMatcher.aliases(p.ifBlank { WakeMatcher.DEFAULT_PHRASE }) + listOf(WakeMatcher.DEFAULT_PHRASE, WakeMatcher.LEGACY_PHRASE, "tiralta", "velora")).distinct()
             .sortedByDescending { it.length }
         var changed = true
         while (changed) {

@@ -74,7 +74,7 @@ class SettingsPainter(val ctx: Context, val accent: VeloraLook.Accent = VeloraLo
         // پِینت جدا: textSize پینت رسم دست نمی‌خورد (دور ۱: اولین متن هر وزن ۱۰۰px کشیده می‌شد)
         val k = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = VeloraType.of(ctx, bold); textSize = 100f }
         val b = Rect()
-        listOf("تنظیمات", "ولورا", "صدای من", "حساب و هوش").map { w -> k.getTextBounds(w, 0, w.length, b); -(b.top + b.bottom) / 2f / 100f }.average().toFloat()
+        listOf("تنظیمات", "تیرالتا", "صدای من", "حساب و هوش").map { w -> k.getTextBounds(w, 0, w.length, b); -(b.top + b.bottom) / 2f / 100f }.average().toFloat()
     }
 
     fun width(t: String, size: Float, bold: Boolean = false): Float { tp.typeface = VeloraType.of(ctx, bold); tp.textSize = size; return Layout.getDesiredWidth(t, tp) }
@@ -423,7 +423,7 @@ abstract class SettingsCanvasView(ctx: Context) : View(ctx) {
     fun scrollToEndForTest() { scrollYf = max(0f, contentHeight - height); invalidate() }
 
     /**
-     * پانویس (مثلاً «ولورا ۲.۳۲.۱۷، نسخه‌ی شخصی»). ۲.۳۲.۱۷ §97 (FooterPlace): جای ثابتش ته صفحه است مگر محتوا به آن برسد؛ آن‌وقت بعد از
+     * پانویس (مثلاً «تیرالتا ۲.۳۲.۱۷، نسخه‌ی شخصی»). ۲.۳۲.۱۷ §97 (FooterPlace): جای ثابتش ته صفحه است مگر محتوا به آن برسد؛ آن‌وقت بعد از
      * محتوا ([contentBottom]) با فاصله — هرگز روی کارت‌ها (صاحب پروژه ۱۴:۵۰: «شماره نسخه با متن‌ها روی هم افتاده»).
      */
     protected fun footer(c: Canvas, t: String, contentBottom: Float) {
@@ -461,7 +461,7 @@ class SettingsSectionView(ctx: Context, val section: SettingsCatalog.Section, va
     var highlight: String? = null
 
     /** برچسب‌های کوتاه نوار گوی (همان پیش‌نمایش؛ اسم کامل در «همه‌ی گوی‌ها») */
-    private val ORB_SHORT = mapOf(OrbCatalog.EMBLEM to "نشان ولورا", "crescent_glass" to "هلال شیشه‌ای", "smoke" to "دود طلایی", "crystal" to "کریستال",
+    private val ORB_SHORT = mapOf(OrbCatalog.EMBLEM to "نشان تیرالتا", "crescent_glass" to "هلال شیشه‌ای", "smoke" to "دود طلایی", "crystal" to "کریستال",
         "cres_liquidgold" to "طلای مایع", "silk_champagne" to "شامپاینی", "nightsky" to "آسمان شب")
 
     private val ORB_H get() = painter.dp(46f + 48f + 34f + 4f)
@@ -575,7 +575,7 @@ class SettingsSectionView(ctx: Context, val section: SettingsCatalog.Section, va
         }
     }
 
-    /** «گوی ولورا»: ردیف عنوان + نوار افقی گوی‌ها (لبه‌ی چپ محو = ادامه دارد) */
+    /** «گوی تیرالتا»: ردیف عنوان + نوار افقی گوی‌ها (لبه‌ی چپ محو = ادامه دارد) */
     private fun orbBlock(c: Canvas, y: Float, item: SettingsCatalog.Item) {
         val P = painter; val ty = y + P.dp(19f)
         val cw = P.chevron(c, CX0 + P.dp(2f), ty + P.dp(10.5f))
@@ -651,7 +651,7 @@ class SettingsSectionView(ctx: Context, val section: SettingsCatalog.Section, va
         val ew = P.dp(76f); val eh = ew * e.height / e.width
         P.haloCircle(c, W / 2, y + eh / 2, ew * .6f, 40, 30f)
         P.drawBitmap(c, e, RectF(W / 2 - ew / 2, y, W / 2 + ew / 2, y + eh))
-        P.text(c, "ولورا", W / 2, y + eh + P.dp(20f), P.T_HERO, true, VeloraLook.color(accent, Color.rgb(243, 202, 93)), SettingsPainter.A.C)
+        P.text(c, "تیرالتا", W / 2, y + eh + P.dp(20f), P.T_HERO, true, VeloraLook.color(accent, Color.rgb(243, 202, 93)), SettingsPainter.A.C)
         P.text(c, "دستیار صوتی فارسی، نسخه‌ی ${FaDigits.toFa(env.versionName)}", W / 2, y + eh + P.dp(46f), P.T_DESC, false, SettingsInk.SUB, SettingsPainter.A.C)
         return eh + P.dp(64f)
     }
@@ -712,7 +712,7 @@ class SettingsHomeView(ctx: Context, var env: SettingsEnv, val actions: Settings
         val need = SettingsState.needTotal(env); val total = SettingsCatalog.TOTAL
         val tr = CX1 - P.dp(76f)
         val bw = if (need > 0) P.pill(c, "بررسی", CX0, y + P.dp(34f), filled = true, h = P.dp(36f), size = P.sp(13.5f)).also { hit(it, "بررسی موارد نیازمند دسترسی") { actions.review() } }.width() else 0f
-        P.text(c, if (need > 0) "ولورا تقریباً آماده است" else "ولورا آماده است", tr, y + P.dp(25f), P.T_HERO, true, SettingsInk.CREAM, minX = CX0 + bw + P.dp(12f))
+        P.text(c, if (need > 0) "تیرالتا تقریباً آماده است" else "تیرالتا آماده است", tr, y + P.dp(25f), P.T_HERO, true, SettingsInk.CREAM, minX = CX0 + bw + P.dp(12f))
         P.text(c, if (need > 0) "${FaDigits.toFa(need)} مورد نیاز به دسترسی دارد" else "همه‌ی دسترسی‌ها داده شده", tr, y + P.dp(50f), P.T_VAL, false,
             if (need > 0) SettingsInk.AMBER else SettingsInk.SUB, minX = CX0 + bw + P.dp(12f))
         val py = y + P.dp(80f)
@@ -801,7 +801,7 @@ class VeloraDrawerView(ctx: Context, var needTotal: Int, var versionName: String
         P.haloCircle(c, ecx, ecy, P.dp(34f), 55, 20f)
         P.emblem()?.let { e -> val ew = P.dp(60f); val eh = ew * e.height / e.width; P.drawBitmap(c, e, RectF(ecx - ew / 2, ecy - eh / 2, ecx + ew / 2, ecy + eh / 2)) }
         val tr = cx1 - P.dp(76f)
-        P.text(c, "ولورا", tr, ecy - P.dp(11f), P.sp(20f), true, VeloraLook.color(accent, Color.rgb(243, 202, 93)), minX = cx0)
+        P.text(c, "تیرالتا", tr, ecy - P.dp(11f), P.sp(20f), true, VeloraLook.color(accent, Color.rgb(243, 202, 93)), minX = cx0)
         val st = if (needTotal > 0) "${FaDigits.toFa(needTotal)} مورد نیاز به دسترسی" else "همه‌چیز آماده است"
         val dx = tr - P.dp(4f)
         if (needTotal > 0) P.rrect(c, RectF(dx - P.dp(4f), ecy + P.dp(10f), dx + P.dp(4f), ecy + P.dp(18f)), P.dp(4f), Color.rgb(10, 9, 7), SettingsInk.AMBER, P.dp(1.3f))
@@ -820,13 +820,13 @@ class VeloraDrawerView(ctx: Context, var needTotal: Int, var versionName: String
         y += bh + P.dp(12f)
         val rh = P.dp(64f)
         val groups = listOf(
-            "ولورا" to listOf(Link("search", "گفت‌وگوهای قبلی", "دیدن، ادامه دادن و جست‌وجو", 0) { cb.history() },
+            "تیرالتا" to listOf(Link("search", "گفت‌وگوهای قبلی", "دیدن، ادامه دادن و جست‌وجو", 0) { cb.history() },
                 Link("look", "شخصی‌سازی گفتگو", "پس‌زمینه، رنگ اصلی و حباب‌ها", 0) { cb.personalize() },
-                Link("memory", "حافظه ولورا", "دیدن، افزودن یا فراموش کردن", 0) { cb.memory() },
+                Link("memory", "حافظه تیرالتا", "دیدن، افزودن یا فراموش کردن", 0) { cb.memory() },
                 Link("clock", "کارهای زمان‌بندی‌شده", "تماس، پیام و یادآوری سر وقت", 0) { cb.scheduled() },
-                Link("log", "گزارش اقدام‌ها", "آنچه ولورا انجام داد، بی‌محتوا", 0) { cb.actionLog() }),
+                Link("log", "گزارش اقدام‌ها", "آنچه تیرالتا انجام داد، بی‌محتوا", 0) { cb.actionLog() }),
             "" to listOf(Link("gear", "تنظیمات", "همه‌ی تنظیمات در هشت بخش", needTotal) { cb.settings() },
-                Link("info", "درباره‌ی ولورا", "نسخه و عیب‌یابی صدا", 0) { cb.about() }))
+                Link("info", "درباره‌ی تیرالتا", "نسخه و عیب‌یابی صدا", 0) { cb.about() }))
         for ((cap, rows) in groups) {
             if (cap.isNotEmpty()) { P.text(c, cap, cx1, y + P.dp(14f), P.sp(12f), true, P.cap, maxX = PW); y += P.dp(28f) } else y += P.dp(12f)
             P.card(c, RectF(gx0, y, gx1, y + rh * rows.size))
@@ -844,14 +844,14 @@ class VeloraDrawerView(ctx: Context, var needTotal: Int, var versionName: String
             }
         }
         // ۲.۳۲.۱۷ §97 (FooterPlace): خط نسخه جای ثابتش را دارد مگر ردیف‌ها به آن برسند (۲.۳۲.۱۶ ردیف «گفت‌وگوهای قبلی» اضافه شد)؛ آن‌وقت
-        // بعد از آخرین کارت و منو اسکرول می‌شود — هرگز روی «درباره‌ی ولورا»
+        // بعد از آخرین کارت و منو اسکرول می‌شود — هرگز روی «درباره‌ی تیرالتا»
         val vyFixed = H - insetBottom - P.dp(28f)
         val vy = FooterPlace.y(vyFixed, y + P.dp(22f), P.dp(30f))
         overflowPx = max(0f, y - (vyFixed - P.dp(30f)))
         contentHeight = FooterPlace.contentHeight(vy, vyFixed, insetBottom + P.dp(28f))
         contentBottomPx = y
         P.hairline(c, gx0, gx1, vy - P.dp(22f))
-        footerLabel = "ولورا ${FaDigits.toFa(versionName)}، نسخه‌ی شخصی"
+        footerLabel = "تیرالتا ${FaDigits.toFa(versionName)}، نسخه‌ی شخصی"
         footerRect.set(P.text(c, footerLabel, PW / 2, vy, P.T_SMALL, false, Color.rgb(150, 142, 126), SettingsPainter.A.C, minX = gx0, maxX = gx1))
         c.restore()
     }

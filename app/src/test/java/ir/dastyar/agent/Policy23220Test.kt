@@ -5,7 +5,7 @@ import org.junit.Test
 
 class Policy23220Test {
     private val W = "سارا"   // a user-configured name: the rules never hardcode the app's default name
-    private val D = WakeMatcher.DEFAULT_PHRASE
+    private val D = WakeMatcher.LEGACY_PHRASE
 
     /** §103: the text §102 judges is the script-rule result; with it §102 needs no second opinion when Vosk agrees */
     @Test fun scriptRuleBeforeSecondOpinion() {

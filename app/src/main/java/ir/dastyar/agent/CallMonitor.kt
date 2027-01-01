@@ -20,7 +20,7 @@ import java.util.concurrent.CopyOnWriteArraySet
  * وقتی تماسی (تلفنی یا VoIP مثل واتساپ) شروع می‌شود، بیدارباش و گفت‌وگوی صوتی میکروفون را رها می‌کنند و بعد از پایان تماس برمی‌گردند.
  *
  * صادق بودن: از این منابع فقط «شماره‌گیری / خط باز است (off-hook) / تمام شد» معلوم می‌شود.
- * «جواب داد»، «اشغال بود» یا «رد کرد» را فقط اپ تلفن پیش‌فرض می‌فهمد؛ ولورا هرگز این‌ها را ادعا نمی‌کند.
+ * «جواب داد»، «اشغال بود» یا «رد کرد» را فقط اپ تلفن پیش‌فرض می‌فهمد؛ تیرالتا هرگز این‌ها را ادعا نمی‌کند.
  */
 object CallMonitor {
     enum class Line { UNKNOWN, IDLE, RINGING, OFFHOOK }
@@ -37,10 +37,10 @@ object CallMonitor {
     @Volatile private var lastInCall = false
     private val listeners = CopyOnWriteArraySet<(Boolean) -> Unit>()
 
-    /** تماسی که خود ولورا گرفته؛ برای گزارش صادقانه‌ی پایان آن. */
+    /** تماسی که خود تیرالتا گرفته؛ برای گزارش صادقانه‌ی پایان آن. */
     private class Tracked(val label: String, val at: Long) { @Volatile var offhookAt = 0L; @Volatile var sawCall = false }
     @Volatile private var tracked: Tracked? = null
-    /** وقتی تماسِ گرفته‌شده توسط ولورا تمام شد: (اسم، چند ثانیه خط باز بود یا ‎-1 اگر نامعلوم) */
+    /** وقتی تماسِ گرفته‌شده توسط تیرالتا تمام شد: (اسم، چند ثانیه خط باز بود یا ‎-1 اگر نامعلوم) */
     @Volatile var onTrackedEnded: ((String, Long) -> Unit)? = null
 
     fun addListener(l: (Boolean) -> Unit) { listeners.add(l) }
@@ -57,13 +57,13 @@ object CallMonitor {
 
     private fun am(): AudioManager? = app?.getSystemService(AudioManager::class.java)
 
-    /** حالت صدا: زنگ، تماس، تماس اینترنتی، غربالگری… (هر چیزی جز عادی). حالتی که ضبط خود ولورا روی موزیک ساخته تماس نیست. */
+    /** حالت صدا: زنگ، تماس، تماس اینترنتی، غربالگری… (هر چیزی جز عادی). حالتی که ضبط خود تیرالتا روی موزیک ساخته تماس نیست. */
     fun audioModeInCall(): Boolean = try {
         val m = am()?.mode ?: AudioManager.MODE_NORMAL
         val now = System.currentTimeMillis()
         if (m != lastMode) {
             lastMode = m; modeChangedAt = now
-            // تصمیم «کار خود ولوراست؟» همین لحظه‌ی تغییر گرفته می‌شود و تا تغییر بعدی می‌ماند (AudioModePolicy.attributeChange)
+            // تصمیم «کار خود تیرالتاست؟» همین لحظه‌ی تغییر گرفته می‌شود و تا تغییر بعدی می‌ماند (AudioModePolicy.attributeChange)
             ownMode = AudioModePolicy.attributeChange(m, now, OwnCapture.active, OwnCapture.chainStart, OwnCapture.endedAt, mediaPlaying())
             log("audio mode → $m (own capture ${if (OwnCapture.active) "${now - OwnCapture.since}ms" else "off"}, attributed to Velora=$ownMode)")
             ensurePoll()
@@ -81,10 +81,10 @@ object CallMonitor {
         am()?.activePlaybackConfigurations?.map { it.audioAttributes.usage } ?: emptyList()
     } catch (_: Throwable) { emptyList() }
 
-    /** صدای واقعی تماس (USAGE_VOICE_COMMUNICATION) الان پخش می‌شود؟ (صدای خود ولورا USAGE_MEDIA/ASSISTANT است) */
+    /** صدای واقعی تماس (USAGE_VOICE_COMMUNICATION) الان پخش می‌شود؟ (صدای خود تیرالتا USAGE_MEDIA/ASSISTANT است) */
     private fun voiceCallAudio(): Boolean = PlaybackUsage.voiceCall(usages())
 
-    /** موزیک/ویدیو در حال پخش (اپ دیگر یا پخش‌کننده‌ی داخلی ولورا) */
+    /** موزیک/ویدیو در حال پخش (اپ دیگر یا پخش‌کننده‌ی داخلی تیرالتا) */
     private fun mediaPlaying(): Boolean = try { LocalPlayer.isPlaying() || am()?.isMusicActive == true || PlaybackUsage.media(usages()) } catch (_: Throwable) { false }
 
     private fun audioModeIsCall(): Boolean = try { am()?.mode == AudioManager.MODE_IN_CALL } catch (_: Exception) { false }
@@ -179,7 +179,7 @@ object CallMonitor {
         } else if (lastInCall) {
             main.removeCallbacks(endCheck); main.postDelayed(endCheck, 1500)
         } else {
-            // تماسی که ولورا گرفت ولی هیچ‌وقت شروعش دیده نشد: بعد از ۲ دقیقه فراموش شود
+            // تماسی که تیرالتا گرفت ولی هیچ‌وقت شروعش دیده نشد: بعد از ۲ دقیقه فراموش شود
             tracked?.let { t -> if (!t.sawCall && System.currentTimeMillis() - t.at > 120_000) tracked = null }
         }
     }
@@ -197,7 +197,7 @@ object CallMonitor {
         try { onTrackedEnded?.invoke(t.label, secs) } catch (_: Throwable) {}
     }
 
-    /** ولورا همین الان تماسی فرستاد؛ پایانش گزارش شود. */
+    /** تیرالتا همین الان تماسی فرستاد؛ پایانش گزارش شود. */
     fun trackOutgoing(label: String) { tracked = Tracked(label, System.currentTimeMillis()) }
 
     enum class Evidence { LINE_OFFHOOK, AUDIO_MODE, NONE }

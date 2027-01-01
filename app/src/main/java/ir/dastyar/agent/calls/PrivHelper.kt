@@ -12,10 +12,10 @@ import java.security.SecureRandom
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
- * «دستیار ممتاز» داخلی ولورا (شبیه شیزوکو، بدون اپ جدا):
+ * «دستیار ممتاز» داخلی تیرالتا (شبیه شیزوکو، بدون اپ جدا):
  *  ۱) جفت کردن یک‌باره با «اشکال‌زدایی بی‌سیم» (AdbPairing)
- *  ۲) «روشن کردن»: روشن کردن اشکال‌زدایی بی‌سیم (اگر ولورا اجازه‌ی WRITE_SECURE_SETTINGS را گرفته)، پیدا کردن درگاه،
- *     اتصال ADB روی TLS، و اجرای HelperMain با app_process و dex خود ولورا با کاربر shell.
+ *  ۲) «روشن کردن»: روشن کردن اشکال‌زدایی بی‌سیم (اگر تیرالتا اجازه‌ی WRITE_SECURE_SETTINGS را گرفته)، پیدا کردن درگاه،
+ *     اتصال ADB روی TLS، و اجرای HelperMain با app_process و dex خود تیرالتا با کاربر shell.
  */
 object PrivHelper {
     @Volatile var state: HelperLifecycle.State = HelperLifecycle.State.Stopped
@@ -94,7 +94,7 @@ object PrivHelper {
         if (!wifiConnected(ctx)) return@withContext fail("وای‌فای وصل نیست")
         val wifiAdbOn = try { Settings.Global.getInt(ctx.contentResolver, "adb_wifi_enabled", 0) == 1 } catch (_: Exception) { false }
         if (!wifiAdbOn) {
-            if (!canWriteSecure(ctx)) return@withContext fail("خاموش است و ولورا هنوز اجازه‌ی روشن کردنش را ندارد")
+            if (!canWriteSecure(ctx)) return@withContext fail("خاموش است و تیرالتا هنوز اجازه‌ی روشن کردنش را ندارد")
             try { Settings.Global.putInt(ctx.contentResolver, "adb_wifi_enabled", 1) } catch (e: Exception) { return@withContext fail(e.javaClass.simpleName) }
             delay(2500)
         }
@@ -112,7 +112,7 @@ object PrivHelper {
         val id = AdbIdentity.load(p)
         val conn = try {
             try { AdbConnection.open(id, host, port) } catch (e: java.net.ConnectException) { if (host != "127.0.0.1") AdbConnection.open(id, "127.0.0.1", port) else throw e }
-        } catch (e: AdbConnection.Companion.NotAuthorized) { return@withContext fail("گوشی کلید ولورا را نشناخت") }
+        } catch (e: AdbConnection.Companion.NotAuthorized) { return@withContext fail("گوشی کلید تیرالتا را نشناخت") }
           catch (e: Exception) { return@withContext fail(e.javaClass.simpleName) }
         move(HelperLifecycle.Event.AdbConnected)
 
@@ -122,7 +122,7 @@ object PrivHelper {
         val hport = 20000 + SecureRandom().nextInt(40000)
         val cmd = try {
             HelperProtocol.launchCommand(ctx.applicationInfo.sourceDir, MAIN, hport, tokenHex, ctx.applicationInfo.uid, ctx.packageName)
-        } catch (e: IllegalArgumentException) { conn.close(); return@withContext fail("مسیر نصب ولورا غیرعادی است") }
+        } catch (e: IllegalArgumentException) { conn.close(); return@withContext fail("مسیر نصب تیرالتا غیرعادی است") }
         val outText = try { conn.use { it.shell(cmd, 12000) } } catch (e: Exception) { return@withContext fail(e.javaClass.simpleName) }
         if (!outText.contains("VELORA_LAUNCHED")) return@withContext fail(outText.take(120).ifBlank { "بی‌جواب" })
         p.helperPort = hport; p.helperToken = tokenHex

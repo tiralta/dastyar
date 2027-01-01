@@ -45,7 +45,7 @@ class ScheduleActions(private val service: AgentService) {
     @Volatile var contactSimOffer: ContactSimOffer? = null
     @Volatile var pendingSim: PendingSim? = null
     fun pendingSimValid(now: Long = System.currentTimeMillis()) = pendingSim?.let { now - it.time < SIM_WAIT_MS } == true
-    /** ۲.۲۸.۱: پیشنهاد «این سیم رو برای تماس‌های ولورا یادم بمونه؟» بعد از انتخاب سیم */
+    /** ۲.۲۸.۱: پیشنهاد «این سیم رو برای تماس‌های تیرالتا یادم بمونه؟» بعد از انتخاب سیم */
     @Volatile var rememberOffer: Pair<ir.dastyar.agent.SimChoice.Sim, Long>? = null
     /** لحظه‌ی آخرین زمان‌بندیِ تأییدشده (ذخیره + آلارم) — برای ClaimGuard */
     @Volatile var lastCreatedAt: Long = 0L
@@ -68,10 +68,10 @@ class ScheduleActions(private val service: AgentService) {
         if (num == null) return msg ?: "خطا"
         // مخاطب بی LOOKUP_KEY مثل شماره‌ی خام رفتار می‌کند (در لحظه‌ی اجرا لمس لازم است)
         val raw = PhoneUtil.looksLikeNumber(call.who) || num.lookupKey.isBlank()
-        // ۲.۲۸.۱: سیم‌کارت. صریح (در جمله یا جواب سؤال) ← سیمِ ذخیره‌شده‌ی ولورا ← اگر گوشی «هر بار بپرس» است: یک سؤال
+        // ۲.۲۸.۱: سیم‌کارت. صریح (در جمله یا جواب سؤال) ← سیمِ ذخیره‌شده‌ی تیرالتا ← اگر گوشی «هر بار بپرس» است: یک سؤال
         var sims = ir.dastyar.agent.SimProbe.list(ctx)
         if (sims == null && (simRef != null || PermissionProbe.sim(ctx) == SimPolicy.Verdict.NEEDS_USER))
-            if (ir.dastyar.agent.HelperActivity.ensure(service, "برای انتخاب سیم‌کارت تماس، ولورا به اجازه‌ی «وضعیت تلفن» نیاز دارد (به محتوای تماس دسترسی ندارد).", android.Manifest.permission.READ_PHONE_STATE))
+            if (ir.dastyar.agent.HelperActivity.ensure(service, "برای انتخاب سیم‌کارت تماس، تیرالتا به اجازه‌ی «وضعیت تلفن» نیاز دارد (به محتوای تماس دسترسی ندارد).", android.Manifest.permission.READ_PHONE_STATE))
                 sims = ir.dastyar.agent.SimProbe.list(ctx)
         val saved = sims?.let { ir.dastyar.agent.SimChoice.findSaved(service.prefs.callSim, it) }
         val needs = ir.dastyar.agent.SimProbe.needsChoice(ctx, sims)
@@ -126,14 +126,14 @@ class ScheduleActions(private val service: AgentService) {
         lastSpeech = sp
         lastCreatedAt = System.currentTimeMillis()
         val extra = buildString {
-            if (!ScheduleNotifier.enabled(ctx)) append(" اعلان‌های ولورا خاموش است؛ نتیجه فقط در «کارهای زمان‌بندی‌شده» دیده می‌شود.")
+            if (!ScheduleNotifier.enabled(ctx)) append(" اعلان‌های تیرالتا خاموش است؛ نتیجه فقط در «کارهای زمان‌بندی‌شده» دیده می‌شود.")
             if (simWarn) append(" سیم‌کارت پیش‌فرض تماس تنظیم نیست و سیم‌ها خوانده نشد؛ آن موقع فقط خبرت می‌کنم.")
-            // سیم را خود کاربر همین الان انتخاب کرد و ولورا هنوز سیم ذخیره‌شده ندارد: یک پیشنهاد
+            // سیم را خود کاربر همین الان انتخاب کرد و تیرالتا هنوز سیم ذخیره‌شده ندارد: یک پیشنهاد
             if (sim != null && (simPicked != null || simRef != null) && service.prefs.callSim.isBlank()) {
                 rememberOffer = sim to System.currentTimeMillis()
-                append(" ${sim.label()} رو برای تماس‌های ولورا یادم بمونه؟")
+                append(" ${sim.label()} رو برای تماس‌های تیرالتا یادم بمونه؟")
             } else if (sim != null && (simPicked != null || simRef != null) && !raw && contactSim == null) {
-                // ۲.۲۹: سیم پیش‌فرض ولورا هست ولی برای این مخاطب سیم دیگری گفت: پیشنهاد به‌خاطرسپردن برای همین مخاطب
+                // ۲.۲۹: سیم پیش‌فرض تیرالتا هست ولی برای این مخاطب سیم دیگری گفت: پیشنهاد به‌خاطرسپردن برای همین مخاطب
                 contactSimOffer = ContactSimOffer(sim, CallParams.hashNumber(num.number), num.name, System.currentTimeMillis())
                 append(" ${sim.label()} رو برای ${num.name} یادم بمونه؟")
             }
@@ -182,9 +182,9 @@ class ScheduleActions(private val service: AgentService) {
             val raw = PhoneUtil.looksLikeNumber(spec.who) || num.lookupKey.isBlank()
             params = CallParams(num.name, num.type, num.number, CallParams.hashNumber(num.number), num.lookupKey, raw, text = spec.text, extra = spec.extra)
             if (op == ir.dastyar.agent.schedule.OpType.SMS && !raw) {
-                if (!ir.dastyar.agent.HelperActivity.ensure(service, "برای فرستادن خودکار پیامک سر وقت، ولورا به اجازه‌ی «ارسال پیامک» نیاز دارد (پیام‌هایت را نمی‌خواند).", android.Manifest.permission.SEND_SMS))
+                if (!ir.dastyar.agent.HelperActivity.ensure(service, "برای فرستادن خودکار پیامک سر وقت، تیرالتا به اجازه‌ی «ارسال پیامک» نیاز دارد (پیام‌هایت را نمی‌خواند).", android.Manifest.permission.SEND_SMS))
                     return "NEED_PERMISSION: اجازه‌ی «ارسال پیامک» داده نشد؛ پیامک زمان‌بندی نشد. صادقانه بگو بدون این اجازه نمی‌شود خودکار فرستاد."
-                // سیم: دستور همین نوبت ← سیمِ به‌خاطرسپرده‌ی همین مخاطب ← سیم ذخیره‌شده‌ی ولورا ← گوشی دوسیمِ بی‌پیش‌فرض پیامک: یک سؤال
+                // سیم: دستور همین نوبت ← سیمِ به‌خاطرسپرده‌ی همین مخاطب ← سیم ذخیره‌شده‌ی تیرالتا ← گوشی دوسیمِ بی‌پیش‌فرض پیامک: یک سؤال
                 val sims = ir.dastyar.agent.SimProbe.list(ctx)
                 if (sims != null && sims.size >= 2) {
                     val saved = ir.dastyar.agent.SimChoice.findSaved(service.prefs.callSim, sims)
@@ -239,7 +239,7 @@ class ScheduleActions(private val service: AgentService) {
         val extra = buildString {
             if (spec.intervalRaised) append(" کمترین فاصله‌ی تکرار ${ir.dastyar.agent.FaDigits.toFa(ir.dastyar.agent.schedule.Recurrence.MIN_INTERVAL_MIN)} دقیقه است (برای باتری)، پس همان را گذاشتم.")
             if (draft.recurrence.kind == ir.dastyar.agent.schedule.Recurrence.Kind.INTERVAL) append(" تکرار فاصله‌دار با آلارم غیردقیق اجرا می‌شه (چند دقیقه جابه‌جایی ممکنه).")
-            if (!ScheduleNotifier.enabled(ctx)) append(" اعلان‌های ولورا خاموش است؛ " + if (op == ir.dastyar.agent.schedule.OpType.SMS) "نتیجه فقط در «کارهای زمان‌بندی‌شده» دیده می‌شود." else "بدون اعلان، این کار سر وقت دیده نمی‌شود؛ از تنظیمات روشنش کن.")
+            if (!ScheduleNotifier.enabled(ctx)) append(" اعلان‌های تیرالتا خاموش است؛ " + if (op == ir.dastyar.agent.schedule.OpType.SMS) "نتیجه فقط در «کارهای زمان‌بندی‌شده» دیده می‌شود." else "بدون اعلان، این کار سر وقت دیده نمی‌شود؛ از تنظیمات روشنش کن.")
             if (op == ir.dastyar.agent.schedule.OpType.ALARM && !WakeAlarm.canFullScreen(ctx)) append(" اجازه‌ی «اعلان تمام‌صفحه» نیست؛ آلارم با اعلان و صدا می‌آید، نه صفحه‌ی کامل.")
             if (sim != null && contactSim == null && (simPicked != null || simRef != null) && !params.raw) {
                 contactSimOffer = ContactSimOffer(sim!!, params.numberHash, params.name, System.currentTimeMillis())
@@ -250,7 +250,7 @@ class ScheduleActions(private val service: AgentService) {
         return "${FinishGate.VERIFIED} SCHEDULED ${Schedule.short(t.id)}: $reply$extra"
     }
 
-    /** ۲.۲۹.۱: بعد از کارت تأیید: همین الان در تلگرام زمان‌بندی؛ «شد» فقط با مدرک (TelegramScheduler)، بعد سابقه در ولورا */
+    /** ۲.۲۹.۱: بعد از کارت تأیید: همین الان در تلگرام زمان‌بندی؛ «شد» فقط با مدرک (TelegramScheduler)، بعد سابقه در تیرالتا */
     private suspend fun telegramNow(pkg: String, params: CallParams, draft: ir.dastyar.agent.schedule.TaskDraft, at: TimeExprFa.Result.At, now: LocalDateTime): String {
         service.notifyStep("زمان‌بندی پیام در تلگرام…")
         val r = try { TelegramScheduler(service) { Schedule.log(it) }.run(pkg, params.name, params.number, null, params.text, at.at) }

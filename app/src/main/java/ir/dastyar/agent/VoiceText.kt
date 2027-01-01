@@ -72,7 +72,7 @@ object VoiceText {
     private val stopNorm = stopWords.map { normFa(it) }.distinct()
 
     /** کلمه‌هایی که کنار یک کلمه‌ی توقف معنی جمله را عوض نمی‌کنند («بسه دیگه»، «تمومش کن لطفاً»). */
-    private val softWords = (setOf("دیگه", "دیگ", "لطفا", "مرسی", "ممنون", "خب", "باشه", "اره", "آره", "جان", "جون", "عزیزم", "پس", "فعلا", "دستیار", "ولورا", "velora", "please", "thanks", "ok", "okay") +
+    private val softWords = (setOf("دیگه", "دیگ", "لطفا", "مرسی", "ممنون", "خب", "باشه", "اره", "آره", "جان", "جون", "عزیزم", "پس", "فعلا", "دستیار", "ولورا", "تیرالتا", "tiralta", "velora", "please", "thanks", "ok", "okay") +
         stopWords).map { normFa(it) }.toSet()
 
     /**

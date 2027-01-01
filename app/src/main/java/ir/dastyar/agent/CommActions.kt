@@ -164,7 +164,7 @@ class CommActions(private val service: AgentService) {
         autoPicked = null
         lastMatch = CallConfirm.Match.FUZZY
         if (PhoneUtil.looksLikeNumber(who)) { lastMatch = CallConfirm.Match.NUMBER; return Num(who, PhoneUtil.clean(who), "") to null }
-        if (!HelperActivity.ensure(service, "ولورا برای پیدا کردن مخاطب به اجازه‌ی مخاطبین نیاز دارد", Manifest.permission.READ_CONTACTS))
+        if (!HelperActivity.ensure(service, "تیرالتا برای پیدا کردن مخاطب به اجازه‌ی مخاطبین نیاز دارد", Manifest.permission.READ_CONTACTS))
             return null to "NEED_PERMISSION: اجازه‌ی مخاطبین داده نشد. یا با ask_user شماره را بپرس، یا اپ مخاطبین/تلفن را باز کن و دستی پیدا کن."
         // ۲.۲۸.۱: اسم گفتاری/نسبت/نام مستعار یادگرفته (ContactMatch)؛ «اسم دقیق را بگو» دیگر نه
         val tq = System.currentTimeMillis()
@@ -249,7 +249,7 @@ class CommActions(private val service: AgentService) {
         var refSim: SimChoice.Sim? = null
         if (account == null && simRef != null) {
             var sims0 = SimProbe.list(service)
-            if (sims0 == null && interactive && HelperActivity.ensure(service, "برای تماس با سیم‌کارتی که گفتی، ولورا به اجازه‌ی «وضعیت تلفن» نیاز دارد (به محتوای تماس دسترسی ندارد).", Manifest.permission.READ_PHONE_STATE))
+            if (sims0 == null && interactive && HelperActivity.ensure(service, "برای تماس با سیم‌کارتی که گفتی، تیرالتا به اجازه‌ی «وضعیت تلفن» نیاز دارد (به محتوای تماس دسترسی ندارد).", Manifest.permission.READ_PHONE_STATE))
                 sims0 = SimProbe.list(service)
             if (sims0 == null) { AudioDiag.log("call", "stage=sim result=no-phone-state"); return "$SIM_UNKNOWN: اجازه‌ی «وضعیت تلفن» نیست؛ سیم‌کارت‌ها خوانده نشد و زنگ نزدم. به کاربر بگو اجازه را بدهد یا بی سیم مشخص بگوید." }
             refSim = SimChoice.resolve(simRef, sims0)
@@ -270,7 +270,7 @@ class CommActions(private val service: AgentService) {
             return ActionExecutor.REJECTED
         }
         val had = HelperActivity.has(service, Manifest.permission.CALL_PHONE)
-        val canCall = if (interactive) HelperActivity.ensure(service, "برای این‌که ولورا مستقیم تماس بگیرد، اجازه‌ی «تماس تلفنی» را بدهید", Manifest.permission.CALL_PHONE)
+        val canCall = if (interactive) HelperActivity.ensure(service, "برای این‌که تیرالتا مستقیم تماس بگیرد، اجازه‌ی «تماس تلفنی» را بدهید", Manifest.permission.CALL_PHONE)
             else had
         AudioDiag.log("call", "stage=permission CALL_PHONE=${if (had) "granted" else if (canCall) "granted-now" else "denied"} interactive=$interactive")
         // بی‌حضور کاربر هرگز شماره‌گیر باز نمی‌ماند (تماس زده نشده ولی صفحه روشن)
@@ -278,14 +278,14 @@ class CommActions(private val service: AgentService) {
         // اختیاری و فقط یک بار: اجازه‌ی «وضعیت تلفن» تا پایان تماس صادقانه گزارش شود
         if (interactive && canCall && !HelperActivity.has(service, Manifest.permission.READ_PHONE_STATE) && !service.prefs.phoneStateAsked) {
             service.prefs.phoneStateAsked = true
-            HelperActivity.ensure(service, "اختیاری: با اجازه‌ی «وضعیت تلفن»، ولورا می‌فهمد تماس کی شروع شد و کی تمام شد (به محتوای تماس دسترسی ندارد).", Manifest.permission.READ_PHONE_STATE)
+            HelperActivity.ensure(service, "اختیاری: با اجازه‌ی «وضعیت تلفن»، تیرالتا می‌فهمد تماس کی شروع شد و کی تمام شد (به محتوای تماس دسترسی ندارد).", Manifest.permission.READ_PHONE_STATE)
             CallMonitor.refreshTelephony()
         }
         // ۲.۳۲.۱۰ §13 (SimRule): همیشه سیم با یک قانون انتخاب و با TelecomManager.placeCall + EXTRA_PHONE_ACCOUNT_HANDLE زده می‌شود
         var sims = SimProbe.list(service)
         if (sims == null && interactive && canCall && !service.prefs.phoneStateAsked) {
             service.prefs.phoneStateAsked = true
-            if (HelperActivity.ensure(service, "برای این‌که ولورا سیم‌کارت تماس را خودش انتخاب کند، اجازه‌ی «وضعیت تلفن» لازم است (به محتوای تماس دسترسی ندارد).", Manifest.permission.READ_PHONE_STATE)) sims = SimProbe.list(service)
+            if (HelperActivity.ensure(service, "برای این‌که تیرالتا سیم‌کارت تماس را خودش انتخاب کند، اجازه‌ی «وضعیت تلفن» لازم است (به محتوای تماس دسترسی ندارد).", Manifest.permission.READ_PHONE_STATE)) sims = SimProbe.list(service)
         }
         val defH = SimProbe.defaultOutgoing(service)
         val sysDefault = sims?.firstOrNull { s -> defH != null && s.accountId == defH.id && s.accountComponent == defH.componentName.flattenToString() }
@@ -479,7 +479,7 @@ class CommActions(private val service: AgentService) {
     }
 
     /**
-     * smart_call (شاخه‌ی تماس هوشمند): ولورا خودش با طرف مقابل حرف می‌زند (ir.dastyar.agent.calls.SmartCall).
+     * smart_call (شاخه‌ی تماس هوشمند): تیرالتا خودش با طرف مقابل حرف می‌زند (ir.dastyar.agent.calls.SmartCall).
      * اگر ممکن نیست (helper خاموش، اندروید قدیمی، گوشی پشتیبانی نمی‌کند، Wi-Fi Calling)، صادقانه می‌گوید چرا و با تأیید کاربر تماس عادی می‌گیرد.
      */
     suspend fun smartCall(who: String, goal: String, choice: Int, confirm: suspend (SafetyGuard.Risk, String, String, String) -> Boolean, guard: CallGuard? = null,
@@ -499,17 +499,17 @@ class CommActions(private val service: AgentService) {
                     SmartCallText.offerSpeech(why.orEmpty()))) return ActionExecutor.REJECTED
             // همان یک تأیید بالا: تماس عادی دیگر پرسیده نمی‌شود
             val r = placeCall(num.number, 0, always, guard, interactive, labelOverride ?: num.name, account, simRef)
-            return "SMART_CALL_UNAVAILABLE: $why. به‌جایش تماس عادی: $r\nبه کاربر صادقانه بگو ولورا این بار نمی‌تواند خودش حرف بزند (دلیل بالا) و خودش باید صحبت کند. هرگز نگو ولورا دارد حرف می‌زند. place_call را دوباره نزن؛ تماس گرفته شده."
+            return "SMART_CALL_UNAVAILABLE: $why. به‌جایش تماس عادی: $r\nبه کاربر صادقانه بگو تیرالتا این بار نمی‌تواند خودش حرف بزند (دلیل بالا) و خودش باید صحبت کند. هرگز نگو تیرالتا دارد حرف می‌زند. place_call را دوباره نزن؛ تماس گرفته شده."
         }
         // ۲.۳۲.۱۲ §28: مخاطب قطعی + هدف گفته‌شده‌ی خود کاربر + صدای کافی ⇒ بی «زنگ بزنم و بپرسم؟»
         val smartPlan = if (!interactive) ConfirmPolicy.D.ASK_ONE else ConfirmPolicy.decide(ConfirmPolicy.In(SafetyGuard.Risk.CALL,
             targetCertain = lastMatch == CallConfirm.Match.EXACT || lastMatch == CallConfirm.Match.PICKED, voiceOk = service.security.voiceOkFor("smart_call")))
         AudioDiag.log("call", "stage=plan smart ${smartPlan.name} (match=${lastMatch.name.lowercase()})")
-        if (smartPlan == ConfirmPolicy.D.ASK_ONE && !confirm(SafetyGuard.Risk.CALL, "smartcall:$intl|" + goal.take(80), "ولورا به $label زنگ بزند و خودش بگوید/بپرسد:\n«${goal.take(140)}»\n(اول تماس می‌گوید دستیار هوش مصنوعی است؛ صدا ضبط نمی‌شود)",
+        if (smartPlan == ConfirmPolicy.D.ASK_ONE && !confirm(SafetyGuard.Risk.CALL, "smartcall:$intl|" + goal.take(80), "تیرالتا به $label زنگ بزند و خودش بگوید/بپرسد:\n«${goal.take(140)}»\n(اول تماس می‌گوید دستیار هوش مصنوعی است؛ صدا ضبط نمی‌شود)",
                 "بِه ${num.name} زَنگ بِزَنَم و خودَم بِپُرسَم؟")) { ready.client.close(); return ActionExecutor.REJECTED }
         val r = ir.dastyar.agent.calls.SmartCall.start(service, ready, num.name, goal) { placeCall(num.number, 0, always, guard, interactive, labelOverride ?: num.name, account, simRef) }
         if (!r.startsWith(FinishGate.VERIFIED)) return r
-        return "${FinishGate.VERIFIED} تماس هوشمند با $label فرستاده شد؛ ولورا بعد از جواب دادن طرف مقابل خودش را دستیار هوش مصنوعی معرفی می‌کند و حرف می‌زند. " +
+        return "${FinishGate.VERIFIED} تماس هوشمند با $label فرستاده شد؛ تیرالتا بعد از جواب دادن طرف مقابل خودش را دستیار هوش مصنوعی معرفی می‌کند و حرف می‌زند. " +
             "صفحه‌ی تماس هوشمند رونویسی زنده و دکمه‌های «خودم ادامه می‌دم» و «قطع تماس» را دارد؛ نتیجه بعد از تماس در گفت‌وگو می‌آید. " +
             "به کاربر فقط بگو «دارم زنگ می‌زنم و خودم می‌پرسم؛ نتیجه رو بعد از تماس می‌گم». نگو جواب داد یا نتیجه را حدس نزن."
     }

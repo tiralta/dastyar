@@ -73,7 +73,7 @@ class WakeWordService : Service() {
 
     /**
      * نگهبان: هر چند ثانیه اگر سرویس روشن است ولی حلقه‌ی گوش دادن نیست و دلیلی برای خاموش ماندن نیست (گفت‌وگو، تماس، صفحه‌ی خاموش)،
-     * دوباره گوش می‌دهد. هر مسیری که فراموش کند بیدارباش را برگرداند (مثلاً بعد از پخش موزیک) دیگر ولورا را کر نمی‌گذارد.
+     * دوباره گوش می‌دهد. هر مسیری که فراموش کند بیدارباش را برگرداند (مثلاً بعد از پخش موزیک) دیگر تیرالتا را کر نمی‌گذارد.
      */
     @Volatile private var destroyed = false
     private val watchdog = object : Runnable {
@@ -118,7 +118,7 @@ class WakeWordService : Service() {
     private fun buildNotification(text: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "گوش دادن ولورا", NotificationManager.IMPORTANCE_MIN).apply {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "گوش دادن تیرالتا", NotificationManager.IMPORTANCE_MIN).apply {
                 setShowBadge(false); setSound(null, null)
             })
         }
@@ -127,7 +127,7 @@ class WakeWordService : Service() {
         val muted = prefs.micMuted
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif_velora)
-            .setContentTitle(if (muted) MicMute.NOTIF_TITLE else "ولورا آماده است")
+            .setContentTitle(if (muted) MicMute.NOTIF_TITLE else "تیرالتا آماده است")
             .setContentText(if (muted) MicMute.NOTIF_TEXT else text)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOngoing(true).setSilent(true)
@@ -135,7 +135,7 @@ class WakeWordService : Service() {
             .apply {
                 if (muted) addAction(0, MicMute.ACTION_ON, MicMuteControl.pending(this@WakeWordService, false))
                 else {
-                    addAction(0, "صحبت با ولورا", PendingIntent.getActivity(this@WakeWordService, 2, VoiceLaunchActivity.talkIntent(this@WakeWordService), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                    addAction(0, "صحبت با تیرالتا", PendingIntent.getActivity(this@WakeWordService, 2, VoiceLaunchActivity.talkIntent(this@WakeWordService), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                     addAction(0, MicMute.ACTION_OFF, MicMuteControl.pending(this@WakeWordService, true))
                 }
             }
@@ -170,7 +170,7 @@ class WakeWordService : Service() {
             try {
                 val m = Model(dir.absolutePath)
                 val r = Recognizer(m, 16000f)
-                // چند حدس برتر هر جمله (n-best) برای تطبیق دقیق؛ «ولورا» در واژگان مدل نیست و به چند شکل نوشته می‌شود
+                // چند حدس برتر هر جمله (n-best) برای تطبیق دقیق؛ «تیرالتا» در واژگان مدل نیست و به چند شکل نوشته می‌شود
                 try { r.setMaxAlternatives(7) } catch (_: Throwable) {}
                 // ۲.۲۵.۲: زمان کلمه‌ها (شروع اسم) برای بریدن پیش‌صدای فرمان (WakeLead.nameStartSec)
                 try { r.setWords(true) } catch (_: Throwable) {}
@@ -232,7 +232,7 @@ class WakeWordService : Service() {
     }
 
     // حلقه‌ی ضبط خودمان با حذف پژواک (AEC): صدای آهنگی که خود گوشی پخش می‌کند از میکروفون کم می‌شود
-    // تا «ولورا» گفتن وسط موزیک هم شنیده شود.
+    // تا «تیرالتا» گفتن وسط موزیک هم شنیده شود.
     @Volatile private var loopRun = false
     private var loopThread: Thread? = null
 
@@ -248,7 +248,7 @@ class WakeWordService : Service() {
                 // OwnCapture پیش از شروع ضبط، تا تغییر حالت صدایی که خود همین ضبط می‌سازد «تماس» حساب نشود (AudioModePolicy)
                 OwnCapture.begin()
                 owning = true
-                // پخش‌کننده‌ی ولورا از بلندگو پخش می‌کند: AEC خودمان با مرجع دقیق؛ منبع خطی (VOICE_RECOGNITION) بدون AGC/NS.
+                // پخش‌کننده‌ی تیرالتا از بلندگو پخش می‌کند: AEC خودمان با مرجع دقیق؛ منبع خطی (VOICE_RECOGNITION) بدون AGC/NS.
                 // وگرنه VOICE_COMMUNICATION + AEC/NS/AGC گوشی (MicPolicy). منبعی که فقط صفر بدهد، بعد از ۱ ثانیه با بعدی عوض می‌شود.
                 val ownMode = prefs.ownAec && EchoReference.live()
                 // ۲.۲۹.۳: VOICE_RECOGNITION اول (میدان باز، بی سرکوب صدای دور)؛ VOICE_COMMUNICATION فقط وقتی اپ دیگری شنیده می‌شود
@@ -299,7 +299,7 @@ class WakeWordService : Service() {
                 AudioDiag.log("wake", "listening ${mic.describe()} ownAec=$ownMode")
                 // ۲.۳۲.۲: مدل CAM++ از پیش (اولین سنجش لحظه‌ی بیدارباش در ۲.۳۲.۱: ۱۴۱۶ میلی‌ثانیه)
                 try { if (AgentService.instance?.security?.lockOn() == true) thread(name = "spk-warm") { SherpaSpeaker.warm(this@WakeWordService) } } catch (_: Throwable) {}
-                // «ولورا، آهنگ فلان رو پخش کن» در یک نفس: صدای همین جمله (از پایان جمله‌ی قبلی) نگه داشته می‌شود و یک‌جا فرستاده می‌شود.
+                // «تیرالتا، آهنگ فلان رو پخش کن» در یک نفس: صدای همین جمله (از پایان جمله‌ی قبلی) نگه داشته می‌شود و یک‌جا فرستاده می‌شود.
                 // تشخیص فقط روی «نتیجه‌ی نهایی» هر جمله است (نه حدس‌های ناتمام که مدام عوض می‌شوند).
                 val utter = ArrayDeque<ByteArray>()      // قاب‌های جمله‌ی فعلی (حداکثر ۱۵ ثانیه)
                 val lead = ArrayDeque<ByteArray>()       // ۳۰۰ میلی‌ثانیه‌ی پیش از شروع جمله
@@ -343,7 +343,7 @@ class WakeWordService : Service() {
                         val f = firstFrames[fi++]; System.arraycopy(f, 0, buf, 0, f.size); n = f.size
                     } else n = rec.read(buf, 0, buf.size)
                     if (n <= 0) { Thread.sleep(20); continue }
-                    // حذف پژواک پخش‌کننده‌ی خود ولورا (فقط وقتی پخش می‌کند؛ وگرنه بی‌هزینه)
+                    // حذف پژواک پخش‌کننده‌ی خود تیرالتا (فقط وقتی پخش می‌کند؛ وگرنه بی‌هزینه)
                     tap.process(buf, n)
                     val bytes = ByteArray(n * 2)
                     var sum = 0.0
@@ -351,15 +351,15 @@ class WakeWordService : Service() {
                     val level = kotlin.math.sqrt(sum / n)
                     AudioDiag.mic("wake", level)
                     frame++
-                    // هر ثانیه بررسی پخش (موزیک ولورا یا صدای هر اپی مثل ویدیوی اینستاگرام؛ روی پخش پیوسته Vosk نتیجه‌ی نهایی نمی‌دهد؛ WakeArm)
+                    // هر ثانیه بررسی پخش (موزیک تیرالتا یا صدای هر اپی مثل ویدیوی اینستاگرام؛ روی پخش پیوسته Vosk نتیجه‌ی نهایی نمی‌دهد؛ WakeArm)
                     if (frame % 10 == 1) {
                         val m = MediaFocus.playbackActive(this@WakeWordService)
                         if (m != music) wlog("wake: playback ${if (m) "started" else "stopped"} (stage-1 sensitivity ${WakeArm.sensitivity(prefs.wakeSensitivity, m)})")
                         music = m; playbackNow = m
                         AudioDiag.aecOn = EchoReference.live() && tap.used
-                        // پخش‌کننده‌ی ولورا شروع/تمام شد: میکروفون با منبع مناسب دوباره باز شود (نه وسط ضبط دستور)
+                        // پخش‌کننده‌ی تیرالتا شروع/تمام شد: میکروفون با منبع مناسب دوباره باز شود (نه وسط ضبط دستور)
                         val want = prefs.ownAec && EchoReference.live()
-                        // ۲.۳۲.۱۰ §12 (WakeReopen): فقط وقتی منبع/جلوه‌ها واقعاً عوض می‌شوند؛ AEC خود ولورا روی همین ضبط با مرجع زنده خودش روشن می‌شود
+                        // ۲.۳۲.۱۰ §12 (WakeReopen): فقط وقتی منبع/جلوه‌ها واقعاً عوض می‌شوند؛ AEC خود تیرالتا روی همین ضبط با مرجع زنده خودش روشن می‌شود
                         // (لاگ ۲.۳۲.۹ ۲۲:۱۴:۱۲→۱۳، ۲۲:۱۵:۲۰→۲۱، ۲۲:۱۷:۲۰→۲۱: همان VOICE_RECOGNITION دوباره باز شد، ~۱ ثانیه کر)
                         val otherNow = !want && !LocalPlayer.isPlaying() && m
                         val wantSrc = MicPolicy.wakeSources(want, otherNow).first()
@@ -453,7 +453,7 @@ class WakeWordService : Service() {
                         if (hit) {
                             capturing = true
                             hitInProgress = true
-                            // پخش‌کننده‌ی ولورا همین لحظه کامل مکث می‌کند تا دستور بعد از اسم شنیده شود
+                            // پخش‌کننده‌ی تیرالتا همین لحظه کامل مکث می‌کند تا دستور بعد از اسم شنیده شود
                             val paused = LocalPlayer.holdForListening()
                             wlog("wake: hit (${if (final) "final" else "partial"})${if (music) " under playback" else ""}${if (paused) "; Velora player paused" else ""}")
                             AudioDiag.log("wake", "HIT (${if (final) "final" else "partial"}) music=$music ownPaused=$paused ${tap.summary()}")
@@ -683,7 +683,7 @@ class WakeWordService : Service() {
 
     /** نتیجه‌ی نهایی یک جمله از Vosk: آیا کلمه‌ی بیدارباش به‌صورت کلمه(های) کامل در یکی از حدس‌های برتر هست؟ */
     @Volatile private var playbackNow = false
-    /** ۲.۳۲.۱۰ (بازبینی e): آخرین تطبیق مرحله‌ی ۱ فقط «شکل اول‌پوشیده‌ی اسم» روی آهنگ خود ولورا بود ⇒ سنجش ابری اسم واقعاً تصمیم می‌گیرد */
+    /** ۲.۳۲.۱۰ (بازبینی e): آخرین تطبیق مرحله‌ی ۱ فقط «شکل اول‌پوشیده‌ی اسم» روی آهنگ خود تیرالتا بود ⇒ سنجش ابری اسم واقعاً تصمیم می‌گیرد */
     @Volatile private var lastSpotVariant = false
     @Volatile private var hitVariant = false
 
@@ -696,7 +696,7 @@ class WakeWordService : Service() {
         // ۲.۳۲.۶: اسم دلخواه با واکه‌ی آخر دیگر («ساره») فقط وقتی رونویسی ابری بعدش اسم را تأیید می‌کند (هرگز «مطمئن» نیست)
         val ok = WakeMatcher.spot(alts, prefs.wakePhrase, sens) ||
             (prefs.wakeVerify && WakeMatcher.spotFuzzy(alts, prefs.wakePhrase, sens).also { if (it) AudioDiag.log("wake", "stage-1 name-key match (other final vowel) → weak hit, cloud check decides") })
-        // ۲.۳۲.۱۰ §12: روی آهنگ خود ولورا (AEC زنده) شکل‌های اول‌پوشیده‌ی اسم = بیدارباش ضعیف؛ مرحله‌ی ۲ تصمیم می‌گیرد
+        // ۲.۳۲.۱۰ §12: روی آهنگ خود تیرالتا (AEC زنده) شکل‌های اول‌پوشیده‌ی اسم = بیدارباش ضعیف؛ مرحله‌ی ۲ تصمیم می‌گیرد
         val weakPlayback = !ok && prefs.wakeVerify && playbackNow && EchoReference.live() && WakeMatcher.spotPlayback(alts, prefs.wakePhrase, sens)
         if (weakPlayback) AudioDiag.log("wake", "stage-1 playback variant «${alts.firstOrNull()?.first?.take(30)}» over own music → weak hit, cloud name check decides")
         lastSpotVariant = weakPlayback
@@ -710,7 +710,7 @@ class WakeWordService : Service() {
         if (prefs.antiReplay) WakeEvidence.noteWake(this) else WakeEvidence.deviceSpeechAt = 0L
         // وسط پخش (موزیک یا ویدیوی هر اپی)، صدا «آرام» می‌شود تا دستور بعد از اسم شنیده شود (بعد از گفت‌وگو برمی‌گردد)؛
         // اگر آرام کردن ممکن نشد، پخش موقتاً مکث می‌کند
-        // وسط پخش: پخش‌کننده‌ی ولورا (همین الان در حلقه مکث شد) / اپ‌های دیگر با فوکوس موقت مکث می‌کنند تا دستور شنیده شود
+        // وسط پخش: پخش‌کننده‌ی تیرالتا (همین الان در حلقه مکث شد) / اپ‌های دیگر با فوکوس موقت مکث می‌کنند تا دستور شنیده شود
         if (music || LocalPlayer.heldForListening) wlog("wake under playback: ${MediaFocus.hold(this)}")
         SpeechLatency.mark("wake")
         // اتصال صدای Live همین حالا گرم شود تا جواب بی‌معطلی گفته شود

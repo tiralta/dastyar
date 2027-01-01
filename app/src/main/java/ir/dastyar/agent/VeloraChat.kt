@@ -200,7 +200,7 @@ class VeloraChatScreen(
         }
     }
 
-    /** یک ردیف: حباب نُه‌برشی + بدنه‌ی شیشه با شفافیت شخصی‌سازی + آواتار حلقه‌ی طلایی (+ کپی/بلندگو برای ولورا) */
+    /** یک ردیف: حباب نُه‌برشی + بدنه‌ی شیشه با شفافیت شخصی‌سازی + آواتار حلقه‌ی طلایی (+ کپی/بلندگو برای تیرالتا) */
     /** ۲.۲۹.۳: اندازه‌ی ناحیه‌ی لمس ابزار حباب (کپی/بلندگو): دست‌کم ۴۸dp */
     private fun toolHit(ic: Float) = maxOf(ic + px(20f), 48f * ctx.resources.displayMetrics.density)
 
@@ -360,7 +360,7 @@ class VeloraChatScreen(
         }
     }
     val input = EditText(ctx).apply {
-        hint = "از ولورا بپرسید..."; typeface = VeloraType.medium(ctx)
+        hint = "از تیرالتا بپرسید..."; typeface = VeloraType.medium(ctx)
         setTextColor(cream); setHintTextColor(Color.rgb(150, 146, 140))
         background = null; setPadding(0, 0, 0, 0); includeFontPadding = false
         maxLines = 3
@@ -375,7 +375,7 @@ class VeloraChatScreen(
 
     /** راهنمای جوهری (مثل compose): medium ۴۱، خاکستری گرم، راست‌چین تا ۳۰ پیکسل پیش از پیکان ارسال */
     val hintText = InkText(ctx, VeloraSpec.T(false, C.FONT, Color.rgb(150, 146, 140), VeloraSpec.Anchor.RIGHT, 0f, 0f), { px(C.FONT) }).apply {
-        text = "از ولورا بپرسید..."; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        text = "از تیرالتا بپرسید..."; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     init {
         input.setHintTextColor(Color.TRANSPARENT)

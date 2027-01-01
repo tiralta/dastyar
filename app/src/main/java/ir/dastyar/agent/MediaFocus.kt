@@ -6,8 +6,8 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 
 /**
- * لحظه‌ی بیدار شدن (یا تپ «صحبت با ولورا» / گوی) وسط پخش:
- *  - پخش‌کننده‌ی خود ولورا کامل «مکث» می‌شود (نه آرام): روی بلندگو حتی آهنگِ ۲۰٪ حرف کاربر را می‌پوشاند؛
+ * لحظه‌ی بیدار شدن (یا تپ «صحبت با تیرالتا» / گوی) وسط پخش:
+ *  - پخش‌کننده‌ی خود تیرالتا کامل «مکث» می‌شود (نه آرام): روی بلندگو حتی آهنگِ ۲۰٪ حرف کاربر را می‌پوشاند؛
  *  - اپ‌های دیگر با فوکوس موقت (GAIN_TRANSIENT) مکث می‌کنند؛ اگر نشد، آرام (MAY_DUCK).
  * بعد از پایان گفت‌وگو پخش ادامه پیدا می‌کند، مگر این‌که خود دستور پخش را عوض کرده باشد. وضعیت در [ListenHold] (با تست).
  */
@@ -18,7 +18,7 @@ object MediaFocus {
     val state get() = machine.state
     /** آخرین باری که موزیک در حال پخش دیده شد (برای «پخش کن» بعد از توقف) */
     @Volatile var lastMediaSeenAt = 0L
-    /** لحظه‌ی نگه داشتن، صاحب پخش پخش‌کننده‌ی داخلی ولورا بود؟ (null = نامعلوم) برای MediaRoute */
+    /** لحظه‌ی نگه داشتن، صاحب پخش پخش‌کننده‌ی داخلی تیرالتا بود؟ (null = نامعلوم) برای MediaRoute */
     @Volatile var lastOwnerLocal: Boolean? = null
 
     fun musicActive(ctx: Context): Boolean = try {
@@ -26,13 +26,13 @@ object MediaFocus {
     } catch (_: Exception) { false }.also { if (it) lastMediaSeenAt = System.currentTimeMillis() }
 
     /**
-     * پخش در هر اپی (نه فقط STREAM_MUSIC): ویدیوی اینستاگرام/یوتیوب و بازی هم حساب می‌شود. صدای خود ولورا حساب نمی‌شود.
+     * پخش در هر اپی (نه فقط STREAM_MUSIC): ویدیوی اینستاگرام/یوتیوب و بازی هم حساب می‌شود. صدای خود تیرالتا حساب نمی‌شود.
      */
     fun playbackActive(ctx: Context): Boolean {
         if (LocalPlayer.isPlaying()) { lastMediaSeenAt = System.currentTimeMillis(); return true }
         return try {
-            // ۲.۲۸.۱: صدای Live/TTS خود ولورا (USAGE_MEDIA + SPEECH) isMusicActive را روشن می‌کند؛ لاگ ۱۹:۱۴–۱۹:۱۵: هر جمله‌ی ولورا
-            // «playback started … other playback without echo reference» شد و بیدارباش به بخش‌بندی انرژی رفت. سهم خود ولورا کم می‌شود.
+            // ۲.۲۸.۱: صدای Live/TTS خود تیرالتا (USAGE_MEDIA + SPEECH) isMusicActive را روشن می‌کند؛ لاگ ۱۹:۱۴–۱۹:۱۵: هر جمله‌ی تیرالتا
+            // «playback started … other playback without echo reference» شد و بیدارباش به بخش‌بندی انرژی رفت. سهم خود تیرالتا کم می‌شود.
             val am = ctx.getSystemService(AudioManager::class.java)
             val own = OtherPlayback.ownSpeakingNow(try { DastyarApp.app.speaker.isSpeaking } catch (_: Throwable) { false }, AudioCapture.ownPlaybackEndedAt, System.currentTimeMillis())
             WakePlayback.active(am.activePlaybackConfigurations.map { OtherPlayback.Config(it.audioAttributes.usage, it.audioAttributes.contentType) }, own, am.isMusicActive)
@@ -41,8 +41,8 @@ object MediaFocus {
     }
 
     /**
-     * پخشی جز پخش‌کننده‌ی ولورا همین حالا شنیده می‌شود؟ (اپی که فوکوس را نادیده گرفت یا فقط آرام شد)
-     * ۲.۲۴: سهم خود ولورا از پیکربندی‌های پخش کم می‌شود ([OtherPlayback])؛ قبلاً وقتی ولورا حرف می‌زد کلاً false بود.
+     * پخشی جز پخش‌کننده‌ی تیرالتا همین حالا شنیده می‌شود؟ (اپی که فوکوس را نادیده گرفت یا فقط آرام شد)
+     * ۲.۲۴: سهم خود تیرالتا از پیکربندی‌های پخش کم می‌شود ([OtherPlayback])؛ قبلاً وقتی تیرالتا حرف می‌زد کلاً false بود.
      */
     fun otherAudible(ctx: Context): Boolean = observe(ctx).audible
 
@@ -149,7 +149,7 @@ object MediaFocus {
 
     @Synchronized fun release(ctx: Context) {
         val had = machine.onRelease()
-        // پخش‌کننده‌ی ولورا: فقط اگر هنوز «به‌خاطر گوش دادن» مکث است ادامه می‌دهد
+        // پخش‌کننده‌ی تیرالتا: فقط اگر هنوز «به‌خاطر گوش دادن» مکث است ادامه می‌دهد
         val resumed = LocalPlayer.releaseHold()
         val r = req
         req = null

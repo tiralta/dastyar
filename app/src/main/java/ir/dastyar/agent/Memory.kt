@@ -4,16 +4,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * حافظه‌ی ولورا (منطق خالص، بدون وابستگی به اندروید، با تست واحد).
+ * حافظه‌ی تیرالتا (منطق خالص، بدون وابستگی به اندروید، با تست واحد).
  *
  * هدف: مدل ادامه‌ی گفت‌وگو را بفهمد («بهش زنگ بزن»، «همونو بفرست») حتی بعد از قطع گفت‌وگو یا بسته شدن اپ.
  *
  * سه لایه، همه در EncryptedSharedPreferences (AES-256-GCM با کلید Android Keystore):
- *  1. [ConversationHistory]: نوبت‌های اخیر (حرف کاربر، جواب ولورا، ابزارها و نتیجه‌شان) کامل، و خلاصه‌ی یک‌خطیِ نوبت‌های قدیمی‌تر؛
+ *  1. [ConversationHistory]: نوبت‌های اخیر (حرف کاربر، جواب تیرالتا، ابزارها و نتیجه‌شان) کامل، و خلاصه‌ی یک‌خطیِ نوبت‌های قدیمی‌تر؛
  *     با بودجه‌ی توکن به مدل داده می‌شود. بعد از بسته شدن اپ و ری‌استارت گوشی هم می‌ماند.
  *  2. [ContextState]: آخرین شخص (اسم+شماره)، اپ، آهنگ، مکان، موضوع، آخرین اقدام و کار نیمه‌کاره؛
  *     هر نوبت به‌صورت بلوک «زمینه‌ی فعلی» در دستورالعمل سیستم می‌آید و [Coref] ضمیرها («بهش»، «همونو»، «ادامه بده») را با آن حل می‌کند.
- *  3. [UserFacts]: چیزهای پایداری که کاربر گفته (اسم و نسبت آدم‌ها، ترجیح‌ها)؛ در تنظیمات «حافظه ولورا» دیده و پاک می‌شود.
+ *  3. [UserFacts]: چیزهای پایداری که کاربر گفته (اسم و نسبت آدم‌ها، ترجیح‌ها)؛ در تنظیمات «حافظه تیرالتا» دیده و پاک می‌شود.
  * هیچ صدایی (نه صدای کاربر، نه صدای تماس) ذخیره نمی‌شود؛ فقط متن.
  */
 object MemText {
@@ -63,7 +63,7 @@ data class MemTurn(val ts: Long, val user: String, val assistant: String, val to
     fun line(): String {
         val tl = tools.map { it.name }.filter { it != "say" && it != "finish" && it != "ask_user" }.distinct()
         return "کاربر: «${MemText.short(user, 90)}»" + (if (tl.isNotEmpty()) " [${tl.joinToString("، ")}]" else "") +
-            " ← ولورا: «${MemText.short(assistant, 90)}»" + if (interrupted) " (نیمه‌کاره قطع شد)" else ""
+            " ← تیرالتا: «${MemText.short(assistant, 90)}»" + if (interrupted) " (نیمه‌کاره قطع شد)" else ""
     }
 
     companion object {
@@ -101,7 +101,7 @@ class ConversationHistory(private val verbatimMax: Int = 16, private val summary
         append("[").append(MemText.age(now, t.ts)).append("]\n")
         append("کاربر: ").append(MemText.short(t.user, 1200)).append('\n')
         t.tools.filter { it.name != "say" }.forEach { append("  ابزار: ").append(it.render()).append('\n') }
-        append("ولورا: ").append(MemText.short(t.assistant, 500))
+        append("تیرالتا: ").append(MemText.short(t.assistant, 500))
         if (t.interrupted) append(" (این کار نیمه‌کاره قطع شد)")
     }
 
@@ -529,7 +529,7 @@ object Continuity {
     /** جمله‌ی پیشنهاد (نمایش، گفتار) یا null اگر کار نیمه‌کاره‌ی تازه‌ای نیست یا قبلاً پیشنهاد شده. */
     fun offer(p: Pending?, now: Long): Pair<String, String>? {
         if (p == null || p.offered || now - p.ts > OFFER_WINDOW_MS || p.task.isBlank()) return null
-        // ۲.۳۲.۷ (قانون جمله‌های خود ولورا، SelfLine): متن خام کار نیمه‌کاره در جمله نمی‌آید؛ پرسش بله/نه چون تأیید یک اقدام (ادامه) است
+        // ۲.۳۲.۷ (قانون جمله‌های خود تیرالتا، SelfLine): متن خام کار نیمه‌کاره در جمله نمی‌آید؛ پرسش بله/نه چون تأیید یک اقدام (ادامه) است
         return SelfLine.vet(OFFER_SHOWN, OFFER_SPOKEN, SelfLine.Purpose.CONFIRM)
     }
 
@@ -709,7 +709,7 @@ class MemoryStore(private val kv: MemKV, private val clock: () -> Long = { Syste
     }
 
     /**
-     * چند نوبت آخر (حداکثر [n]، فقط ۳ روز اخیر) به شکل (حرف کاربر، جواب ولورا + یک خط کارها) برای ساختن پیام‌های واقعی user/model.
+     * چند نوبت آخر (حداکثر [n]، فقط ۳ روز اخیر) به شکل (حرف کاربر، جواب تیرالتا + یک خط کارها) برای ساختن پیام‌های واقعی user/model.
      */
     @Synchronized fun recentTurns(n: Int = RECENT_TURNS, maxAgeMs: Long = 3 * 86_400_000L): List<Pair<String, String>> {
         val now = clock()
@@ -798,7 +798,7 @@ class MemoryStore(private val kv: MemKV, private val clock: () -> Long = { Syste
     /** ۲.۳۲.۴: فراموش کردن سبک حرف زدن (با پاک کردن گفت‌وگوها/همه‌ی حافظه) */
     @Synchronized fun clearStyle() { val f = StyleProfile(); style.turns = f.turns; style.colloquial = f.colloquial; style.words = 0.0; style.english = 0.0; style.polite = 0.0; style.slang.clear(); style.address.clear(); kv.put(K_STYLE, style.toJson()) }
 
-    /** پاک کردن همه‌ی حافظه (تنظیمات › حافظه ولورا › پاک کردن همه). */
+    /** پاک کردن همه‌ی حافظه (تنظیمات › حافظه تیرالتا › پاک کردن همه). */
     @Synchronized fun clearAll() { clearConversation(); facts.clear(); save() }
 
     private fun argSummary(name: String, a: JSONObject): String {
@@ -821,7 +821,7 @@ object MemoryTools {
 
     fun remember(fact: String, store: MemoryStore = DastyarApp.app.memory, enabled: Boolean = DastyarApp.app.prefs.memoryEnabled,
                  kind: String = "", replaces: String = "", days: Int = 7): String {
-        if (!enabled) return "حافظه‌ی ولورا در تنظیمات خاموش است؛ چیزی ذخیره نشد. به کاربر بگو اگر می‌خواهد از تنظیمات › حافظه ولورا روشنش کند."
+        if (!enabled) return "حافظه‌ی تیرالتا در تنظیمات خاموش است؛ چیزی ذخیره نشد. به کاربر بگو اگر می‌خواهد از تنظیمات › حافظه تیرالتا روشنش کند."
         return when (store.remember(fact, FactKind.of(kind.ifBlank { "fact" }), replaces, days)) {
             UserFacts.AddResult.ADDED -> "${FinishGate.VERIFIED} در حافظه ذخیره شد: «${MemText.short(fact, 120)}»"
             UserFacts.AddResult.UPDATED -> "${FinishGate.VERIFIED} حافظه به‌روز شد: «${MemText.short(fact, 120)}»"

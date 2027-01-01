@@ -22,7 +22,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
- * صدای ولورا.
+ * صدای تیرالتا.
  * فقط Gemini Live (gemini-4-live، بعد gemini-3.1-flash-live-preview، بعد gemini-2.5-flash-native-audio-latest) با صدای
  * انتخابی کاربر. Gemini TTS و گوینده‌ی مایکروسافت (Edge) حذف شدند. اگر Live جواب نداد: صدای آفلاین گوشی تا آخر همان گفت‌وگو
  * (و اگر گوشی فارسی ندارد، جواب فقط نوشته می‌شود).
@@ -59,7 +59,7 @@ class Speaker(context: Context, private val prefs: Prefs) {
             if (v <= max / 8) {
                 am.setStreamVolume(st, (max * 0.5).toInt().coerceAtLeast(1), android.media.AudioManager.FLAG_SHOW_UI)
                 log("media volume was $v/$max → raised")
-                scope.launch { android.widget.Toast.makeText(appContext, "صدای مدیا خیلی کم بود؛ زیادش کردم تا صدای ولورا شنیده شود.", android.widget.Toast.LENGTH_LONG).show() }
+                scope.launch { android.widget.Toast.makeText(appContext, "صدای مدیا خیلی کم بود؛ زیادش کردم تا صدای تیرالتا شنیده شود.", android.widget.Toast.LENGTH_LONG).show() }
             }
         } catch (e: Exception) { log("volume check failed: ${e.message}") }
     }
@@ -267,7 +267,7 @@ class Speaker(context: Context, private val prefs: Prefs) {
                     // گوشی صدای فارسی ندارد: متن فارسی با صدای انگلیسی خوانده نمی‌شود (صدای نامفهوم و متفاوت)؛ متن روی صفحه هست
                     if (!warnedNoFa) {
                         warnedNoFa = true
-                        android.widget.Toast.makeText(appContext, "صدای ولورا پخش نشد (${lastError?.take(80) ?: "اینترنت در دسترس نیست"})؛ گوشی هم صدای فارسی ندارد. جواب‌ها روی صفحه نوشته می‌شوند.", android.widget.Toast.LENGTH_LONG).show()
+                        android.widget.Toast.makeText(appContext, "صدای تیرالتا پخش نشد (${lastError?.take(80) ?: "اینترنت در دسترس نیست"})؛ گوشی هم صدای فارسی ندارد. جواب‌ها روی صفحه نوشته می‌شوند.", android.widget.Toast.LENGTH_LONG).show()
                     }
                 } else speakSystemAndWait(say, mood)
             }
@@ -296,7 +296,7 @@ class Speaker(context: Context, private val prefs: Prefs) {
     /** ۲.۳۲.۱: فایل صدای ذخیره‌شده‌ی یک جمله‌ی کوتاه ثابت (سلام بعد از اسم) برای همین گوینده */
     /**
      * ۲.۳۲.۵ (بازبینی ریشه‌ای): کلید فایل صدای ذخیره‌شده شکلِ گفتاری نهایی را هم دارد (واژه‌نامه‌ی تلفظ، «گفت‌وگوی طبیعی»). تا ۲.۳۲.۴ فقط
-     * متن خام بود ⇒ بعد از اصلاح تلفظ («ولورا رو وِلورا بخون») سلام‌های ذخیره‌شده تا ابد با تلفظ قدیمی پخش می‌شدند.
+     * متن خام بود ⇒ بعد از اصلاح تلفظ («تیرالتا رو وِلورا بخون») سلام‌های ذخیره‌شده تا ابد با تلفظ قدیمی پخش می‌شدند.
      */
     private fun quickFile(spoken: String): java.io.File =
         // ۲.۳۲.۹: «v9_» — صداهای ذخیره‌شده‌ی پیش از بررسی کلمه‌به‌کلمه (مثلاً «صدامو نشناختم») دیگر پخش نمی‌شوند؛ از نو و سنجیده ساخته می‌شوند
@@ -361,7 +361,7 @@ class Speaker(context: Context, private val prefs: Prefs) {
     }
 
     /**
-     * ۲.۳۲.۲: صدای جمله‌های کوتاه ثابت (سلام‌ها) بی‌صدا از Live گرفته و ذخیره می‌شود تا اولین بار هم فوری پخش شود. فقط وقتی ولورا
+     * ۲.۳۲.۲: صدای جمله‌های کوتاه ثابت (سلام‌ها) بی‌صدا از Live گرفته و ذخیره می‌شود تا اولین بار هم فوری پخش شود. فقط وقتی تیرالتا
      * حرف نمی‌زند و گفت‌وگویی باز نیست ([idle]); یکی‌یکی و اگر در این بین حرفی شروع شد، می‌ایستد. تا ۲.۳۲.۱ اولین سلام هر جمله با
      * Live گفته می‌شد (۰٫۷ ثانیه تا اولین صدا، ۲–۲٫۸ ثانیه تا پایان).
      */
@@ -522,7 +522,7 @@ class Speaker(context: Context, private val prefs: Prefs) {
         else Interruption.fraction(System.currentTimeMillis() - speakStartedAt, -1, currentText)
     }
 
-    /** آرام کردن فوری صدای ولورا وقتی کاربر شروع به حرف زدن کرد (قبل از تأیید کامل). */
+    /** آرام کردن فوری صدای تیرالتا وقتی کاربر شروع به حرف زدن کرد (قبل از تأیید کامل). */
     fun duck(on: Boolean) {
         val v = if (on) 0.25f else 1f
         try { track?.setVolume(v) } catch (_: Exception) {}
