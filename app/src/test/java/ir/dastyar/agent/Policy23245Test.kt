@@ -137,7 +137,7 @@ class Policy23245Test {
         // the voice check keeps the kept range: Result.pcm is still pcmOut
         assertTrue(ac.contains("Result(pcmOut, voicedMs"))
         val svc = src("AgentService.kt")
-        assertTrue(svc.contains("sttInContext(heard.forStt,") && svc.contains("transcribeSecond(AudioCapture.wavForStt(heard.forStt)"))
+        assertTrue(svc.contains("sttInContext(twoPartPcm ?: heard.forStt,") && svc.contains("transcribeSecond(AudioCapture.wavForStt(heard.forStt)"))
     }
 
     // ───────── hands-e2e drag-path-holds: end dwell measured from the end point (PadHold)

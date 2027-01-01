@@ -45,7 +45,7 @@ class Policy23238Test {
     @Test fun wiring() {
         val root = listOf(java.io.File("src/main/java/ir/dastyar/agent"), java.io.File("app/src/main/java/ir/dastyar/agent")).first { it.isDirectory }
         val svc = java.io.File(root, "AgentService.kt").readText()
-        assertTrue(svc.contains("SttContext.Request(turns, if (contaminated) null else pendingQuestion, vocab, wake, otherVoices = otherVoices)"))
+        assertTrue(svc.contains("SttContext.Request(turns, if (contaminated) null else pendingQuestion, vocab, wake, otherVoices = otherVoices, twoPart = twoPart)"))
         assertTrue(svc.contains("stt.path, heard.otherVoices)"))
         assertTrue(svc.contains("main speaker only (§124)"))
         val gc = java.io.File(root, "GeminiClient.kt").readText()
