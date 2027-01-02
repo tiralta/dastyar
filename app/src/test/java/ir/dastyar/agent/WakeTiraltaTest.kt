@@ -50,7 +50,8 @@ class WakeTiraltaTest {
     }
 
     @Test fun spotFindsNewNameSplitByVosk() {
-        assertTrue(WakeMatcher.containsJoined(WakeMatcher.spotTargets(p)))
+        assertTrue(WakeMatcher.containsJoined("تیر ال تا ساعت چنده", WakeMatcher.spotTargets(p)))
+        assertTrue(WakeMatcher.containsJoined("تیرا لتا بعدی", WakeMatcher.spotTargets(p)))
         assertTrue(WakeMatcher.containsJoined("ولو را ساعت چنده", WakeMatcher.spotTargets(p)))
         assertFalse(WakeMatcher.containsJoined("امروز تیر ماه است", WakeMatcher.spotTargets(p)))
     }
