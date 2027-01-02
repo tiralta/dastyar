@@ -332,7 +332,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.build.outputs.ver }}
-          name: ولورا ${{ needs.build.outputs.ver }}
+          name: تیرالتا ${{ needs.build.outputs.ver }}
           files: Tiralta-${{ needs.build.outputs.ver }}.apk
           make_latest: true
 

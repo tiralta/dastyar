@@ -183,7 +183,7 @@
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
             android:taskAffinity=""
-            android:label="صحبت با ولورا"
+            android:label="صحبت با تیرالتا"
             android:theme="@style/Theme.Dastyar.Transparent">
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />

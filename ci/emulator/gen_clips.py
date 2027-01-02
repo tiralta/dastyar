@@ -21,8 +21,8 @@ def save(name,x):
     with wave.open(f"{OUT}/{name}.wav","wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((x*32767).astype(np.int16).tobytes())
     print(name, round(len(x)/R,2),"s")
-save("wake_owner", np.concatenate([sil(1.0),tts(OWN,"ولورا"),sil(2.0)]))
-save("wake_cmd_owner", np.concatenate([sil(1.0),tts(OWN,"ولورا"),sil(0.25),tts(OWN,"ساعت چنده؟"),sil(3.0)]))
+save("wake_owner", np.concatenate([sil(1.0),tts(OWN,"تیرالتا"),sil(2.0)]))
+save("wake_cmd_owner", np.concatenate([sil(1.0),tts(OWN,"تیرالتا"),sil(0.25),tts(OWN,"ساعت چنده؟"),sil(3.0)]))
 save("cmd_clock_owner", np.concatenate([sil(0.6),tts(OWN,"ساعت چنده؟"),sil(3.0)]))
 save("yes_owner", np.concatenate([sil(0.4),tts(OWN,"آره"),sil(2.5)]))
 # continuous fluent speech, ~14 s, no pauses > 120 ms
@@ -65,8 +65,8 @@ def flat(x):
     g=np.repeat(0.12/np.maximum(e,0.004),fr); y=x[:n*fr]*np.minimum(g,30); return np.clip(y,-0.7,0.7)
 save("speech_flat_owner", np.concatenate([sil(0.6),flat(x),sil(3.0)]))
 save("speech_flat_other", np.concatenate([sil(0.6),flat(np.concatenate(sum([[tts(OTH,p),sil(0.08)] for p in parts],[]))),sil(3.0)]))
-save("wake_cmd_other", np.concatenate([sil(1.0),tts(OTH,"ولورا"),sil(0.25),tts(OTH,"ساعت چنده؟"),sil(3.0)]))
-enr=["ولورا، امروز هوا چطوره و چی بپوشم؟","ولورا، یه آهنگ آروم و شاد برام پخش کن","ولورا، فردا ساعت هفت صبح بیدارم کن","ولورا، به مامان زنگ بزن و بگو دیرتر میام","ولورا، یه تایمر ده دقیقه‌ای برام بذار","ولورا، آخرین پیام‌هام رو برام بخون","ولورا، چراغ‌قوه‌ی گوشی رو روشن کن","ولورا، صدای آهنگ رو یه کم کمتر کن"]
+save("wake_cmd_other", np.concatenate([sil(1.0),tts(OTH,"تیرالتا"),sil(0.25),tts(OTH,"ساعت چنده؟"),sil(3.0)]))
+enr=["تیرالتا، امروز هوا چطوره و چی بپوشم؟","تیرالتا، یه آهنگ آروم و شاد برام پخش کن","تیرالتا، فردا ساعت هفت صبح بیدارم کن","تیرالتا، به مامان زنگ بزن و بگو دیرتر میام","تیرالتا، یه تایمر ده دقیقه‌ای برام بذار","تیرالتا، آخرین پیام‌هام رو برام بخون","تیرالتا، چراغ‌قوه‌ی گوشی رو روشن کن","تیرالتا، صدای آهنگ رو یه کم کمتر کن"]
 for i,s in enumerate(enr): save(f"enroll{i+1}_owner", np.concatenate([sil(0.8),tts(OWN,s),sil(2.5)]))
 # 2.32.23 §109: the owner's command with ANOTHER voice talking in the room from the same moment (−9 dB) and going on 8 s after the owner
 # stopped (phone 2026-12-22 20:16: end-of-speech never fired while people around the owner kept talking). manifest.json records where the

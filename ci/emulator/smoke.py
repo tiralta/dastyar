@@ -327,7 +327,7 @@ def _system_anr(nodes):
     """«Pixel Launcher isn't responding» (run 50834188818, API 35) covers the screen on a loaded runner: press «Wait».
     Never for Velora itself — that is a real ANR and `crashes()` fails the step from logcat."""
     t = [label(n) for n in nodes if "isn't responding" in label(n) or "پاسخ نمی‌دهد" in label(n)]
-    if not t or any(x in " ".join(t) for x in ("ولورا", "Velora", "دستیار", PKG)):
+    if not t or any(x in " ".join(t) for x in ("تیرالتا", "ولورا", "Velora", "دستیار", PKG)):
         return False
     w = next((n for n in nodes if label(n) in ("Wait", "صبر کنید", "منتظر بمانید")), None)
     if not w:
@@ -592,10 +592,10 @@ def set_edit_dialog(row_title, value, secret=False):
 
 
 def footer_check(nodes, where, ignore=frozenset(), ignore_b=frozenset()):
-    """footer node (ولورا x.y.z… / N مورد) below every row and inside the screen"""
+    """footer node (تیرالتا x.y.z… / N مورد) below every row and inside the screen"""
     w, h = screen_size()
     foot = [n for n in nodes if n["pkg"] == PKG and not n["click"] and (n["text"] or n["desc"]) and
-            (label(n).startswith("ولورا ") or re.search(r"مورد$|نمونه‌اند$", label(n) or ""))]
+            (label(n).startswith("تیرالتا ") or re.search(r"مورد$|نمونه‌اند$", label(n) or ""))]
     assert foot, f"{where}: version footer node not found (labels: {visible_labels(nodes)[-12:]})"
     f = foot[-1]
     # the footer is centred in its container (page or ≡ drawer): a row whose centre lies right of 2× the footer centre is outside
@@ -833,8 +833,8 @@ def stop_session():
 def start_listening():
     """mic button on the main screen → voice session (same path as a user tap)"""
     assert go_home(), "main screen not reachable"
-    n = find(dump(), "صحبت با ولورا")
-    assert n, "mic button «صحبت با ولورا» not on the main screen"
+    n = find(dump(), "صحبت با تیرالتا")
+    assert n, "mic button «صحبت با تیرالتا» not on the main screen"
     time.sleep(3)  # every uiautomator dump unbinds accessibility services for a moment (UiAutomation); let AgentService reconnect
     pos = logcat_pos()
     tap(n, 0.0)
