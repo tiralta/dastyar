@@ -82,6 +82,8 @@ android {
         unitTests.all {
             it.environment("VELORA_SHOT", System.getenv("VELORA_SHOT") ?: "")
             it.maxHeapSize = "2g"
+            // پیام و دلیل هر شکست تست در لاگ CI دیده شود (پیش‌تر فقط نام کلاس AssertionError می‌آمد)
+            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; events("failed") }
             // بی VELORA_SHOT=1 کلاس نما اصلاً بارگذاری نمی‌شود (Robolectric چیزی دانلود نمی‌کند؛ تست‌های CI مثل قبل)
             if (System.getenv("VELORA_SHOT") != "1") it.exclude("**/ScreenRenderTest*")
         }

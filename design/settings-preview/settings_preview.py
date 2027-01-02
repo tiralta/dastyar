@@ -93,7 +93,7 @@ def _baseline_k(weight):
     if weight not in _kbase:
         f = C.font(weight, 100); dr = ImageDraw.Draw(Image.new("L", (10, 10)))
         ks = []
-        for w in ("تنظیمات", "ولورا", "صدای من", "حساب و هوش"):
+        for w in ("تنظیمات", "تیرالتا", "صدای من", "حساب و هوش"):
             b = dr.textbbox((0, 0), w, font=f, anchor="ls", direction="rtl", language="fa")
             ks.append(-(b[1] + b[3]) / 2 / 100)
         _kbase[weight] = sum(ks) / len(ks)
@@ -435,19 +435,19 @@ SECTIONS = [
         ("گزارش صوتی کارها", "وسط کار با صدا می‌گوید چه می‌کند", "off"),
         ("حداکثر اقدام", "سقف قدم‌های هر کار", "on"),
     ]),
-    ("voice", "voice", "صدا و گوی", "گوی ولورا، گوینده، بیدارباش و گفت‌وگوی هم‌زمان", [
-        ("گوی ولورا", "شکل گوی هنگام گوش دادن؛ پیش‌فرض نشان ولورا", "on"),
+    ("voice", "voice", "صدا و گوی", "گوی تیرالتا، گوینده، بیدارباش و گفت‌وگوی هم‌زمان", [
+        ("گوی تیرالتا", "شکل گوی هنگام گوش دادن؛ پیش‌فرض نشان تیرالتا", "on"),
         ("جواب صوتی", "پاسخ‌ها با صدا خوانده شوند", "on"),
-        ("گوینده", "صدای ثابت ولورا (زن/مرد) و تست صدا", "on"),
+        ("گوینده", "صدای ثابت تیرالتا (زن/مرد) و تست صدا", "on"),
         ("اعراب‌گذاری کامل", "تلفظ دقیق‌تر کلمه‌ها", "on"),
-        ("گوش دادن به کلمه‌ی بیدارباش", "صدا زدن ولورا بی‌لمس، آفلاین", "need"),
+        ("گوش دادن به کلمه‌ی بیدارباش", "صدا زدن تیرالتا بی‌لمس، آفلاین", "need"),
         ("کلمه‌ی بیدارباش", "اسمی که با آن صدا می‌زنید", "on"),
         ("صفحه خاموش هم گوش بده", "مصرف باتری بیشتر", "off"),
         ("حساسیت", "کمتر یا بیشتر بیدار شدن", "on"),
         ("تأیید دوم کلمه (آنلاین)", "کمتر بیدار شدن بی‌جا", "on"),
         ("صدای بیدار شدن و لرزش", "بازخورد لحظه‌ی بیدار شدن", "on"),
-        ("گفت‌وگوی هم‌زمان", "وسط حرف ولورا هم می‌شنود", "on"),
-        ("قطع حرف ولورا", "همیشه، فقط با هدفون یا خاموش", "on"),
+        ("گفت‌وگوی هم‌زمان", "وسط حرف تیرالتا هم می‌شنود", "on"),
+        ("قطع حرف تیرالتا", "همیشه، فقط با هدفون یا خاموش", "on"),
     ]),
     ("look", "look", "ظاهر و شخصی‌سازی", "پس‌زمینه‌ی گفتگو، رنگ اصلی، شیشه‌ی حباب‌ها", [
         ("پس‌زمینه‌ی گفتگو", "طرح پیش‌فرض، شش رنگ تیره یا عکس خودتان", "on"),
@@ -469,7 +469,7 @@ SECTIONS = [
     ("call", "call", "تماس و پیام", "تماس هوشمند، اسم مخاطب‌ها، سیم‌کارت", [
         ("تماس هوشمند", "گرفتن تماس بی‌لمس صفحه؛ یک بار راه‌اندازی", "need"),
         ("اسم‌های یادگرفته‌ی مخاطب", "«مامان» یعنی کدام مخاطب؛ ویرایش و حذف", "on"),
-        ("سیم‌کارت تماس ولورا", "سیم‌کارت انتخاب‌شده برای تماس", "on"),
+        ("سیم‌کارت تماس تیرالتا", "سیم‌کارت انتخاب‌شده برای تماس", "on"),
         ("میکروفون وسط تماس خاموش", "حریم طرف تماس حفظ می‌شود", "on"),
     ]),
     ("bell", "bell", "اعلان‌ها و زنگ", "کارهای زمان‌بندی‌شده و صدای پایان کار", [
@@ -483,13 +483,13 @@ SECTIONS = [
         ("ثبت یا آزمایش صدای من", "چند جمله برای شناختن صدای شما", "on"),
         ("ضد پخش صدای ضبط‌شده", "صدای پخش‌شده از بلندگو دستور نیست", "on"),
         ("قفل سخت صفحه", "کار حساس وقتی گوشی قفل است نه", "off"),
-        ("به خاطر سپردن گفت‌وگوها", "ولورا گفت‌وگوها را به یاد دارد", "on"),
+        ("به خاطر سپردن گفت‌وگوها", "تیرالتا گفت‌وگوها را به یاد دارد", "on"),
         ("دیدن و ویرایش حافظه", "حذف تکی، افزودن و زمینه", "on"),
         ("پاک کردن همه‌ی حافظه", "همه‌ی چیزهای ذخیره‌شده پاک شود", "on"),
-        ("گزارش اقدام‌ها", "آنچه ولورا انجام داد، بی‌محتوا", "on"),
+        ("گزارش اقدام‌ها", "آنچه تیرالتا انجام داد، بی‌محتوا", "on"),
     ]),
     ("info", "info", "درباره و عیب‌یابی", "نسخه، عیب‌یابی صدا و گزارش خطا", [
-        ("نسخه‌ی ولورا", "۲.۲۹.۳ · نسخه‌ی شخصی", "on"),
+        ("نسخه‌ی تیرالتا", "۲.۲۹.۳ · نسخه‌ی شخصی", "on"),
         ("عیب‌یابی صدا", "میکروفون فعال، سطح صدا و رخدادها", "on"),
         ("کپی گزارش صدا", "برای فرستادن به پشتیبانی", "on"),
         ("گزارش خطا", "فقط بعد از یک خطا دیده می‌شود", "off"),
@@ -503,7 +503,7 @@ SEC = {s[1]: s for s in SECTIONS}
 CTRL = {
     "ai": ["value:ذخیره شده", "ltr:gemini-4-helium", "ltr:gemini-3.5-flash-lite", "value:خیلی سریع", "value:مستقیم",
            "btn:تست", "sw:on", "sw:on", "sw:off", "value:۲۵ قدم"],
-    "voice": ["orb", "sw:on", "value:صدای زن", "sw:on", "need", "value:ولورا|dim", "sw:off|dim", "slider:50/متوسط|dim",
+    "voice": ["orb", "sw:on", "value:صدای زن", "sw:on", "need", "value:تیرالتا|dim", "sw:off|dim", "slider:50/متوسط|dim",
               "sw:on|dim", "sw:on|dim", "sw:on", "value:همیشه"],
     "look": ["thumb:پیش‌فرض", "value:فقط با عکس|dim", "swatch", "slider:85/۸۵٪", "value:تهران", "btn:بازگشت"],
     "perm": ["need", "ok:داده شده", "ok:داده شده", "need", "ok:داده شده", "ok:داده شده", "ok:انجام شده"],
@@ -517,7 +517,7 @@ GROUPS = {
     "ai": [("حساب و اتصال", [0, 4, 5]), ("مدل‌ها", [1, 2, 3]), ("رفتار دستیار", [6, 7, 8, 9])],
     "voice": [("گوی، گوینده و گفت‌وگو", [0, 1, 2, 3, 10, 11]), ("بیدارباش", [4, 5, 6, 7, 8, 9])],
     "look": [("گفتگو", [0, 1, 3]), ("رنگ و کارت‌ها", [2, 4]), ("", [5])],
-    "perm": [("لازم برای کار ولورا", [0, 2, 3, 4]), ("اختیاری", [1, 5, 6])],
+    "perm": [("لازم برای کار تیرالتا", [0, 2, 3, 4]), ("اختیاری", [1, 5, 6])],
     "call": [("", [0, 1, 2, 3])],
     "bell": [("", [0, 1, 2, 3])],
     "lock": [("صدا و قفل", [0, 1, 2, 3]), ("حافظه و گزارش", [4, 5, 6, 7])],
@@ -531,7 +531,7 @@ def need_count(sid): return sum(1 for c in CTRL[sid] if c.split("|")[0] == "need
 TOTAL = sum(len(s[4]) for s in SECTIONS)
 NEED = sum(need_count(s[1]) for s in SECTIONS)
 
-ORBS = [("emblem", "نشان ولورا"), ("crescent_glass", "هلال شیشه‌ای"), ("smoke", "دود طلایی"), ("crystal", "کریستال"),
+ORBS = [("emblem", "نشان تیرالتا"), ("crescent_glass", "هلال شیشه‌ای"), ("smoke", "دود طلایی"), ("crystal", "کریستال"),
         ("cres_liquidgold", "طلای مایع"), ("silk_champagne", "شامپاینی"), ("nightsky", "آسمان شب")]
 ORB_COUNT = 20   # OrbCatalog.ALL (2.29.3): emblem + 19
 
@@ -613,7 +613,7 @@ def row(img, y, rh, title, desc, spec, sid, first):
 
 
 def orb_block(img, y, title, desc):
-    """«گوی ولورا»: title row + polished horizontal carousel (peeks off the left edge = scrollable)."""
+    """«گوی تیرالتا»: title row + polished horizontal carousel (peeks off the left edge = scrollable)."""
     g = gid(); where = "voice/orb"
     ty = y + dp(19)
     # trailing: «همه‌ی ۲۰ گوی ›»
@@ -697,7 +697,7 @@ def info_brand(img, y):
     G = Image.new("RGBA", img.size); ImageDraw.Draw(G).ellipse([W / 2 - ew * .6, y + eh / 2 - ew * .6, W / 2 + ew * .6, y + eh / 2 + ew * .6], fill=GOLD + (40,))
     img.alpha_composite(G.filter(ImageFilter.GaussianBlur(30)))
     img.alpha_composite(e.resize((ew, eh), Image.LANCZOS), (int(W / 2 - ew / 2), int(y)))
-    tx(img, "ولورا", W / 2, y + eh + dp(20), T_HERO, "bold", (243, 202, 93), anchor="c", where="info/brand")
+    tx(img, "تیرالتا", W / 2, y + eh + dp(20), T_HERO, "bold", (243, 202, 93), anchor="c", where="info/brand")
     tx(img, f"دستیار صوتی فارسی{DOT}نسخه‌ی ۲.۲۹.۳", W / 2, y + eh + dp(46), T_DESC, "regular", SUB, anchor="c", where="info/brand")
     return eh + dp(64)
 
@@ -760,7 +760,7 @@ def summary_card(img, y):
     reg("ctrl", (ecx - ew / 2, ecy - eh / 2, ecx + ew / 2, ecy + eh / 2), g, "summary/emblem")
     tr = CX1 - dp(76)
     bw = pill_button(img, "بررسی", CX0, y + dp(34), filled=True, h=dp(36), size=sp(13.5), group=g, where="summary")
-    tx(img, "ولورا تقریباً آماده است", tr, y + dp(25), T_HERO, "bold", CREAM, minx=CX0 + bw + dp(12), group=g, where="summary")
+    tx(img, "تیرالتا تقریباً آماده است", tr, y + dp(25), T_HERO, "bold", CREAM, minx=CX0 + bw + dp(12), group=g, where="summary")
     tx(img, f"{P.fa(NEED)} مورد نیاز به دسترسی دارد", tr, y + dp(50), T_VAL, "medium", AMBER, minx=CX0 + bw + dp(12), group=g, where="summary")
     # progress: ready items / total
     py = y + dp(80); bx0, bx1 = CX0, tr
@@ -816,12 +816,12 @@ def settings_main():
 
 # ─────────────────────────── chat ≡ drawer
 DRAWER_LINKS = [
-    ("ولورا", [("look", "شخصی‌سازی گفتگو", "پس‌زمینه، رنگ اصلی و حباب‌ها", 0),
-               ("memory", "حافظه ولورا", "دیدن، افزودن یا فراموش کردن", 0),
+    ("تیرالتا", [("look", "شخصی‌سازی گفتگو", "پس‌زمینه، رنگ اصلی و حباب‌ها", 0),
+               ("memory", "حافظه تیرالتا", "دیدن، افزودن یا فراموش کردن", 0),
                ("clock", "کارهای زمان‌بندی‌شده", "تماس، پیام و یادآوری سر وقت", 0),
-               ("log", "گزارش اقدام‌ها", "آنچه ولورا انجام داد، بی‌محتوا", 0)]),
+               ("log", "گزارش اقدام‌ها", "آنچه تیرالتا انجام داد، بی‌محتوا", 0)]),
     ("", [("gear", "تنظیمات", "همه‌ی تنظیمات در هشت بخش", NEED),
-          ("info", "درباره‌ی ولورا", "نسخه و عیب‌یابی صدا", 0)]),
+          ("info", "درباره‌ی تیرالتا", "نسخه و عیب‌یابی صدا", 0)]),
 ]
 
 
@@ -861,7 +861,7 @@ def drawer_menu():
     img.alpha_composite(e.resize((ew, eh), Image.LANCZOS), (int(ecx - ew / 2), int(ecy - eh / 2)))
     reg("ctrl", (ecx - ew / 2, ecy - eh / 2, ecx + ew / 2, ecy + eh / 2), g, "drawer/emblem")
     tr = cx1 - dp(76)
-    tx(img, "ولورا", tr, ecy - dp(11), sp(20), "bold", (243, 202, 93), minx=cx0, maxx=PW, group=g, where="drawer/name")
+    tx(img, "تیرالتا", tr, ecy - dp(11), sp(20), "bold", (243, 202, 93), minx=cx0, maxx=PW, group=g, where="drawer/name")
     st = f"{P.fa(NEED)} مورد نیاز به دسترسی"
     sw_, _ = measure(st, T_SMALL, "medium")
     dx = tr - dp(4)
@@ -902,7 +902,7 @@ def drawer_menu():
     # version at the bottom of the panel
     vy = H - BOT - dp(28)
     hairline(img, gx0, gx1, vy - dp(22))
-    tx(img, f"ولورا ۲.۲۹.۳{DOT}نسخه‌ی شخصی", PW / 2, vy, T_SMALL, "regular", (150, 142, 126), anchor="c", minx=0, maxx=PW, where="drawer/version")
+    tx(img, f"تیرالتا ۲.۲۹.۳{DOT}نسخه‌ی شخصی", PW / 2, vy, T_SMALL, "regular", (150, 142, 126), anchor="c", minx=0, maxx=PW, where="drawer/version")
     if y > vy - dp(30): PROBLEMS.append(f"drawer: links end at {y:.0f}, collide with version line")
     F.status_bar(img, PF); F.nav_bar(img, PF)
     return img

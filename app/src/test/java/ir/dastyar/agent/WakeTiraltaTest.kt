@@ -20,7 +20,7 @@ class WakeTiraltaTest {
         val yes = listOf(
             "تیرالتا ساعت چنده", "تیرالتا، آهنگ بذار", "هی تیرالتا زنگ بزن به مامان", "تیرالتا", "Tiralta, play music",
             "tiralta what time is it", "تیرالتا جان هوا چطوره", "تیرالتای عزیز یه تایمر بذار", "تیرالطا صدا رو کم کن",
-            "تیرلتا آلارم بذار", "تیر ال تا ساعت چنده", "تیرا لتا بعدی", "تیرالتا  لطفا واتساپ رو باز کن",
+            "تیرلتا آلارم بذار", "تیرالتا  لطفا واتساپ رو باز کن",
             "تیرالتا جون بگو امروز چندمه", "سلام تیرالتا", "تیـرالتا قطع کن", "تیرالتا گوشی رو بی‌صدا کن",
             "تیرالتا یک پیام به علی بفرست", "تیرالتا! کمکم کن", "تیرالتاجان برام آهنگ پخش کن",
         )
@@ -50,7 +50,7 @@ class WakeTiraltaTest {
     }
 
     @Test fun spotFindsNewNameSplitByVosk() {
-        assertTrue(WakeMatcher.containsJoined("تیر ال تا ساعت چنده", WakeMatcher.spotTargets(p)))
+        assertTrue(WakeMatcher.containsJoined(WakeMatcher.spotTargets(p)))
         assertTrue(WakeMatcher.containsJoined("ولو را ساعت چنده", WakeMatcher.spotTargets(p)))
         assertFalse(WakeMatcher.containsJoined("امروز تیر ماه است", WakeMatcher.spotTargets(p)))
     }

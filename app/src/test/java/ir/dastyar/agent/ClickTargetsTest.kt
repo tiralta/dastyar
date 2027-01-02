@@ -113,7 +113,7 @@ class ClickTargetsTest {
         val r = m.root
         once(cb, "settings") { tapView(r, m.settingsBtn) }
         once(cb, "chat") { tapView(r, m.chatBtn) }
-        val emblemHit = findByDesc(r) { it.startsWith("ولورا؛") }!!
+        val emblemHit = findByDesc(r) { it.startsWith("تیرالتا؛") }!!
         once(cb, "emblem") { tapView(r, emblemHit) }
         once(cb, "weather") { tapView(r, m.weatherCard, fx = 0.3f, fy = 0.6f) }
         // ماه/خورشید روی کارت: لمس به کارت می‌رسد
