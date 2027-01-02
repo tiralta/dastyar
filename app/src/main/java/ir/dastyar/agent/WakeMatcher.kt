@@ -186,6 +186,35 @@ object WakeMatcher {
         } }
     }
 
+    /**
+     * 2.32.65 (TS-20270102-01): Vosk's small Persian model mis-hears the DEFAULT name in ever-new ways (gate 53262608205 API 34:
+     * «تیران تا» = «تیرانتا»; earlier «تیر آلترا»). Instead of one more spelling per failure: a near-variant of the default name
+     * (1–3 glued words, edit distance ≤ 1 from a known spelling, same first three and last two letters, ≥ 6 letters) is a WEAK hit —
+     * silent, never «sure»; the cloud name check (stage 2) decides. Real words such as «تیرانا»/«تیرانداز» stay out (length / tail rule).
+     */
+    fun defaultNearVariant(joined: String, phrase: String): Boolean {
+        if (!isDefault(phrase) || skeleton(phrase) != DEFAULT_PHRASE) return false
+        val j = normWord(joined)
+        if (j.length < 6 || j.length > 9) return false
+        if (j.take(3) != DEFAULT_PHRASE.take(3) || j.takeLast(2) != DEFAULT_PHRASE.takeLast(2)) return false
+        if (j in TIRALTA_SPELLINGS) return false
+        return TIRALTA_SPELLINGS.any { sp -> sp.take(3) == j.take(3) && levenshtein(j, sp) <= 1 }
+    }
+
+    /** real connecting words: a window containing one is ordinary speech («تیر و تا»), not a garbled name */
+    private val NEAR_STOP = setOf("و", "در", "به", "از", "با", "که", "را", "هم", "یا")
+
+    fun spotNearDefault(alternatives: List<Pair<String, Double>>, phrase: String, sensitivity: Int): Boolean {
+        if (alternatives.isEmpty() || skeleton(phrase) != DEFAULT_PHRASE) return false
+        val s = sensitivity.coerceIn(0, 100)
+        val k = 2 + s / 20
+        val margin = 1.0 + s / 60.0
+        val top = alternatives.first().second
+        return alternatives.take(k).any { (text, score) -> score >= top - margin && tokens(text).let { t ->
+            t.indices.any { i -> (i until minOf(t.size, i + 3)).any { j -> t.subList(i, j + 1).none { w -> w in NEAR_STOP } && defaultNearVariant(t.subList(i, j + 1).joinToString(""), phrase) } }
+        } }
+    }
+
     /** ۲.۲۵.۳: کمترین فاصله‌ی کلمه‌های حدس‌ها تا اسم (فقط عدد، برای «عیب‌یابی صدا»؛ متن ثبت نمی‌شود) */
     fun closestDistance(alternatives: List<Pair<String, Double>>, phrase: String): Int? {
         val pt = phonetic(skeleton(phrase))

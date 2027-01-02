@@ -699,8 +699,11 @@ class WakeWordService : Service() {
         // ۲.۳۲.۱۰ §12: روی آهنگ خود تیرالتا (AEC زنده) شکل‌های اول‌پوشیده‌ی اسم = بیدارباش ضعیف؛ مرحله‌ی ۲ تصمیم می‌گیرد
         val weakPlayback = !ok && prefs.wakeVerify && playbackNow && EchoReference.live() && WakeMatcher.spotPlayback(alts, prefs.wakePhrase, sens)
         if (weakPlayback) AudioDiag.log("wake", "stage-1 playback variant «${alts.firstOrNull()?.first?.take(30)}» over own music → weak hit, cloud name check decides")
-        lastSpotVariant = weakPlayback
-        return (ok || weakPlayback) && System.currentTimeMillis() - lastTrigger > 2500
+        // 2.32.65: near-variant of the default name (Vosk mis-hearing, e.g. «تیران تا») = weak hit; the cloud name check decides
+        val weakNear = !ok && !weakPlayback && prefs.wakeVerify && WakeMatcher.spotNearDefault(alts, prefs.wakePhrase, sens)
+        if (weakNear) AudioDiag.log("wake", "stage-1 near-variant of the name «${alts.firstOrNull()?.first?.take(30)}» → weak hit, cloud name check decides")
+        lastSpotVariant = weakPlayback || weakNear
+        return (ok || weakPlayback || weakNear) && System.currentTimeMillis() - lastTrigger > 2500
     }
 
     /** [silent] ۲.۳۲.۱۱ §26 (WakeConfirm): بیدارباش ضعیف — بی بوق و بی گوی تا سنجش ابری اسم را تأیید کند (فقط مکث پخش برای شنیدن دستور) */
